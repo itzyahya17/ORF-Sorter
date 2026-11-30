@@ -254,7 +254,7 @@ code{font-family:var(--mono);font-size:12.5px;background:var(--hover);padding:1p
 .tabs button{border:0;background:none;padding:7px 12px;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:550}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--std)}
 .seqbox.tall{max-height:none}
-.sv{position:relative;width:100%;height:max(300px,calc(100vh - 350px));border:1px solid var(--rule2);border-radius:12px;overflow:hidden}
+.sv{position:relative;width:100%;height:max(220px,calc(100vh - 350px));border:1px solid var(--rule2);border-radius:12px;overflow:hidden}
 .sv-big{height:auto;flex:1;min-height:220px;border-radius:14px}
 .big-main{display:flex;flex-direction:column;overflow:hidden!important}
 #bigView:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}
@@ -262,6 +262,12 @@ code{font-family:var(--mono);font-size:12.5px;background:var(--hover);padding:1p
 html.lock{overflow:hidden}
 .big-main{overflow:auto}
 #bigOther .seqbox{font-size:14px}
+/* gene panel never scrolls as a whole: long sequences scroll inside their own box */
+.drawer .db{display:flex;flex-direction:column;overflow:hidden}
+.drawer .db>*{flex:none}
+.drawer .db>.tp:not([hidden]){flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.drawer .db>.tp>*{flex:none}
+.drawer .db>.tp>.seqbox,.drawer .db>.tp .seqbox{flex:0 1 auto;min-height:70px;overflow:auto}
 .sv-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .sv-bar .btn[aria-pressed=true]{background:var(--sel);border-color:var(--std)}
 .sv-foot{margin-top:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
