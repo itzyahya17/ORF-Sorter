@@ -30,7 +30,7 @@ Any of these work:
 | GeneMark LST output | `.lst` file + genome FASTA |
 | GeneMark gene sequences | the gene nucleotide FASTA (`.fnn`) on its own |
 
-The app works out which file is which by itself. Sample data for *Mycobacterium tuberculosis* strain TDR188 (NCBI `NZ_CP154657.1`) is in `sample_data`, with more examples (*E. coli* K-12, *Bacillus subtilis* 168 and *Staphylococcus aureus*) in `sample_data/More examples`.
+The app works out which file is which by itself. Sample data for *Mycobacterium tuberculosis* strain TDR188 (NCBI `NZ_CP154657.1`) is in `sample_data`, with more examples, including *Thermus aquaticus*, in `sample_data/More examples`.
 
 ## Running it
 
@@ -88,4 +88,4 @@ ORF-Sorter/
 
 ## Licence
 
-MIT. © 2026 Yahya Automation
+MIT. © YahyaAutomation
