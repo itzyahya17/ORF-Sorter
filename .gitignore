@@ -1,0 +1,12 @@
+# made by the app on your computer, not part of the project
+app/structure_cache/
+app/history_files/
+app/orf_sorter_history.json
+app/orf_sorter_settings.json
+app/__pycache__/
+__pycache__/
+*.pyc
+Output/
+*results*/
+Thumbs.db
+.DS_Store
