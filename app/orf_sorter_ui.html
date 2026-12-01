@@ -1027,8 +1027,8 @@ function drawAll(){ if(!D) return; $("#miniMap").innerHTML=mapSVG(520,false); $(
 function buildProp(){
   const g=D.groups, t=D.total, segs=["Standard","Alternative","Incomplete"].filter(k=>g[k]);
   $("#prop").innerHTML=`<div class="bar" role="img" aria-label="${segs.map(k=>GLABEL[k]+" "+g[k]).join(", ")}">${segs.map(k=>`<div style="flex:${g[k]};background:${css(GCOL[k])}" title="${GLABEL[k]}: ${fmt(g[k])}"></div>`).join("")}</div>
-  <div class="legend">${segs.map(k=>`<div><b>${fmt(g[k])}</b><span><i class="sw" style="background:${css(GCOL[k])}"></i>${k==="Standard"?"start with ATG":k==="Alternative"?"use an alternative start":"incomplete or pseudogene"}, ${(100*g[k]/t).toFixed(1)}%</span></div>`).join("")}
-  <div><b>${fmt(t)}</b><span>predicted genes in total</span></div></div>`;
+  <div class="legend">${segs.map(k=>`<div><b>${fmt(g[k])}</b><span><i class="sw" style="background:${css(GCOL[k])}"></i>${k==="Standard"?"Start with ATG":k==="Alternative"?"Use an Alternative Start":"Incomplete or Pseudogene"}, ${(100*g[k]/t).toFixed(1)}%</span></div>`).join("")}
+  <div><b>${fmt(t)}</b><span>Predicted Genes in Total</span></div></div>`;
 }
 function buildFacts(){
   const L=D.largest,S=D.smallest;
