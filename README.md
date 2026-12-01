@@ -88,4 +88,4 @@ ORF-Sorter/
 
 ## Licence
 
-MIT. © YahyaAutomation
+MIT. © Yahya Automation

@@ -1,6 +1,6 @@
 """
 ORF Sorter
-© YahyaAutomation. Released under the MIT License.
+© Yahya Automation. Released under the MIT License.
 
 Reads GeneMark output files and separates the predicted genes/ORFs into
 standard start codon (ATG) and alternative start codon files.
@@ -420,7 +420,7 @@ def write_fasta(path, genes, protein=False):
 def report_text(st, genes, sources):
     L = []
     L.append("ORF SORTER - RESULTS REPORT")
-    L.append("Made with ORF Sorter, © YahyaAutomation")
+    L.append("Made with ORF Sorter, © Yahya Automation")
     L.append("Generated: " + datetime.now().strftime("%d %B %Y, %I:%M %p"))
     L.append("")
     L.append("Input files:")
