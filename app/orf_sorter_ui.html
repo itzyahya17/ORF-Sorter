@@ -35,6 +35,11 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--std);outline-offset:2px;border-radius:6px}
 :root{--sbw:282px}
 html.mini{--sbw:62px}
+@property --sbw{syntax:'<length>';inherits:true;initial-value:282px}
+html.sbanim{transition:--sbw .24s cubic-bezier(.4,0,.2,1)}
+html.sbanim aside,html.sbanim body{overflow:hidden}
+html.sbanim aside *{scrollbar-width:none}
+aside nav button,aside .brand,aside .theme,aside .side-foot{white-space:nowrap}
 .app{display:grid;grid-template-columns:var(--sbw) 1fr;min-height:100vh}
 aside{border-right:1px solid var(--rule);background:var(--panel);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
 .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
@@ -820,11 +825,15 @@ function geneColor(g){ if(colorMode==="codon"&&g[13]!=="Incomplete") return codo
 /* theme */
 function setTheme(t){document.documentElement.dataset.theme=t;$("#themeBtn span").textContent=t==="dark"?"Light mode":"Dark mode";try{localStorage.setItem("orf-theme",t)}catch(e){} if(D){drawAll()}}
 // side bar: full, or small with only the icons (remembered for next time)
-function setMini(on){ document.documentElement.classList.toggle("mini",on); const b=$("#sideBtn"), t=on?"Expand the side bar":"Collapse the side bar"; b.title=t; b.setAttribute("aria-label",t);
-  try{ localStorage.setItem("orf-mini",on?"1":"0") }catch(e){} setTimeout(()=>{ dispatchEvent(new Event("resize")); if(D) drawAll() },60) }
+function setMini(on,anim){ const h=document.documentElement;
+  // slide the width instead of jumping, and hide scroll bars while it moves
+  if(anim){ h.classList.add("sbanim"); clearTimeout(setMini.t) }
+  h.classList.toggle("mini",on); const b=$("#sideBtn"), t=on?"Expand the side bar":"Collapse the side bar"; b.title=t; b.setAttribute("aria-label",t);
+  try{ localStorage.setItem("orf-mini",on?"1":"0") }catch(e){}
+  setMini.t=setTimeout(()=>{ h.classList.remove("sbanim"); dispatchEvent(new Event("resize")); if(D) drawAll() },anim?270:60) }
 $$("#nav button").forEach(b=>b.title=b.textContent.trim());
 $("#tourAgain").title="Walkthrough"; $("#themeBtn").title="Dark or light mode";
-$("#sideBtn").onclick=()=>setMini(!document.documentElement.classList.contains("mini"));
+$("#sideBtn").onclick=()=>setMini(!document.documentElement.classList.contains("mini"),true);
 try{ if(localStorage.getItem("orf-mini")==="1") setMini(true) }catch(e){}
 $("#themeBtn").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
 try{ if(localStorage.getItem("orf-theme")==="dark") setTheme("dark") }catch(e){}
@@ -1101,7 +1110,7 @@ async function openGene(i,tab){
    </div>
    <div class="tp" data-t="structure"><div id="dStruct"></div></div>
    <div class="tp" data-t="dna">
-     <div class="lbl">DNA, 5′ to 3′ <span class="muted" style="font-weight:400">grey is the 25 nt upstream, the orange box is a Shine–Dalgarno-like site</span></div>
+     <div class="lbl">DNA, 5′ to 3′ <span class="muted" style="font-weight:400">Grey is the 25 nt upstream, and the orange box is a Shine–Dalgarno-like site</span></div>
      <div class="seqbox tall"><span class="up">${upHtml}</span><span class="st ${alt?"a":""}">${seq.slice(0,3)}</span>${esc(seq.slice(3,stopOk?-3:undefined))}${stopOk?`<span class="sp">${seq.slice(-3)}</span>`:""}</div>
      <div class="dl"><button class="btn small" data-act="cpF">Copy FASTA</button><button class="btn small" data-act="dlF">Download FASTA</button></div>
    </div>
