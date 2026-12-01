@@ -34,7 +34,7 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--std);outline-offset:2px;border-radius:6px}
 :root{--sbw:282px}
-html.mini{--sbw:76px}
+html.mini{--sbw:62px}
 .app{display:grid;grid-template-columns:var(--sbw) 1fr;min-height:100vh}
 aside{border-right:1px solid var(--rule);background:var(--panel);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
 .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
@@ -311,11 +311,12 @@ main:has(#p-map.on){padding-bottom:26px}
 .sidebtn:hover{background:rgba(255,255,255,.1);color:#fff}
 .sidebtn svg{transition:transform .2s}
 html.mini .sidebtn svg{transform:rotate(180deg)}
-html.mini aside{padding-left:10px;padding-right:10px;overflow-x:hidden}
+html.mini aside{padding-left:8px;padding-right:8px;overflow-x:hidden;scrollbar-width:none}
+html.mini aside::-webkit-scrollbar{display:none}
 html.mini .brand{flex-direction:column;gap:14px;padding:4px 0 16px}
 html.mini .brand>div{display:none}
 html.mini .sidebtn{margin:0}
-html.mini aside nav button{justify-content:center;font-size:0;padding:11px 0}
+html.mini aside nav button{justify-content:center;gap:0;font-size:0;padding:11px 0}
 html.mini aside nav button svg{width:20px;height:20px}
 html.mini .side-foot{padding:12px 0 0}
 html.mini .side-foot .theme{justify-content:center;padding:8px 0}
@@ -1186,6 +1187,8 @@ function styleModel(v,m,style,scheme){
 function fitView(v,m,fill){
   // fit the protein's own outline to the box (not a sphere around it), so it fills the view
   const sel=m.source==="pdb"&&m.chains&&m.chains.length?{chain:m.chains,hetflag:false}:{hetflag:false};
+  // dragging moves the camera, so put it back on the protein first or Reset keeps the old offset
+  try{ v.lookingAt.set(0,0,0); v.camera.lookAt(v.lookingAt) }catch(e){}
   v.zoomTo(sel); v.render();
   try{
     const cv=v.getCanvas(), W=cv.clientWidth, H=cv.clientHeight; if(!W||!H) return;
