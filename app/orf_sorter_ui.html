@@ -311,7 +311,12 @@ main:has(#p-map.on){padding-bottom:26px}
 .chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink2);margin-top:8px;cursor:pointer}
 .fb{position:fixed;inset:0;z-index:85;background:rgba(10,15,20,.35);display:none;place-items:center}
 .fb.on{display:grid}
-#saveDlg{left:var(--sbw)}
+#saveDlg,#redoDlg{left:var(--sbw)}
+.redo-in{width:min(500px,94vw)}
+.redo-f{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:13px}
+.redo-f dt{color:var(--ink3)}
+.redo-f dd{margin:0;color:var(--ink2);word-break:break-all}
+#tourNext:disabled{opacity:.75;cursor:progress}
 .sidebtn{margin-left:auto;width:30px;height:30px;flex:none;display:grid;place-items:center;border:1px solid rgba(255,255,255,.2);background:none;border-radius:8px;color:var(--sidetx);cursor:pointer;padding:0}
 .sidebtn:hover{background:rgba(255,255,255,.1);color:#fff}
 .sidebtn svg{transition:transform .2s}
@@ -780,6 +785,14 @@ tr.flash td{background:color-mix(in srgb,var(--alt) 22%,transparent);transition:
     <div class="fb-f"><span class="muted" id="fbInfo"></span><button class="btn primary" id="fbUse">Use this folder</button></div>
   </div>
 </div>
+<div class="fb" id="redoDlg" role="dialog" aria-modal="true" aria-labelledby="redoTitle">
+  <div class="fb-in redo-in">
+    <div class="fb-h"><h2 id="redoTitle">Set up ORF Sorter again?</h2><button class="xbtn" id="redoX" aria-label="Close" title="Close">✕</button></div>
+    <div class="save-b"><p style="margin:0 0 12px">You have already set everything up. Do you want to go through the walkthrough and set it up again?</p>
+      <dl class="redo-f"><dt>Input folder</dt><dd id="redoIn"></dd><dt>Output folder</dt><dd id="redoOut"></dd></dl></div>
+    <div class="fb-f"><span></span><div style="display:flex;gap:8px"><button class="btn" id="redoNo">No, keep it</button><button class="btn primary" id="redoYes">Yes, set up again</button></div></div>
+  </div>
+</div>
 <div class="fb" id="saveDlg" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
   <div class="fb-in save-in">
     <div class="fb-h"><h2 id="saveTitle">Save all to the output folder</h2><button class="xbtn" id="saveNo" aria-label="Cancel" title="Cancel">✕</button></div>
@@ -942,16 +955,28 @@ $("#tourBack").onclick=()=>{ TOUR.step--; renderTour() };
 // skipping only closes it for now; it comes back next time until it has been finished once
 $("#tourSkip").onclick=()=>{ $("#tour").classList.remove("on") };
 $("#tourNext").onclick=async()=>{
-  const s=TOUR.step;
+  const s=TOUR.step, nb=$("#tourNext"), lab=nb.textContent;
+  if(nb.disabled) return;
   try{
     if(s===1||s===2){ const k=s===1?"input":"output", p=TOUR.pick[k]; if(!p) return toast("Pick a folder first");
-      busy(true,"Setting up the folder…"); const d=await saveFolder({kind:k,path:p.path,create:!p.exists,copy:k==="input"&&$("#copyChk")&&$("#copyChk").checked});
+      // keep the page still behind the dialog, only the button shows it is working
+      nb.disabled=true; $("#tourBack").disabled=true; nb.textContent=k==="input"?"Setting up the folder…":"Saving…";
+      const d=await saveFolder({kind:k,path:p.path,create:!p.exists,copy:k==="input"&&$("#copyChk")&&$("#copyChk").checked});
       p.exists=true; if(d.copied&&d.copied.length) toast(`Copied ${d.copied.length} file${d.copied.length>1?"s":""} into your input folder`) }
     if(s===TSTEPS-1){ await fetch("/api/tour_done",{method:"POST",body:"{}"}); $("#tour").classList.remove("on"); await loadFolder(); showOutFolder(); return }
     TOUR.step++; renderTour();
-  }catch(e){ toast(e.message) } finally{ busy(false) }
+  }catch(e){ toast(e.message) } finally{ nb.disabled=false; $("#tourBack").disabled=false; if(TOUR.step===s) nb.textContent=lab }
 };
-$("#tourAgain").onclick=()=>openTour(0);
+$("#tourAgain").onclick=async()=>{
+  let st=null; try{ st=await (await fetch("/api/settings")).json() }catch(e){}
+  if(!(st&&st.tour_done&&st.input_ok&&st.output_ok)) return openTour(0);
+  $("#redoIn").textContent=st.input_folder; $("#redoOut").textContent=st.output_folder;
+  $("#redoDlg").classList.add("on"); $("#redoYes").focus() };
+const redoClose=()=>$("#redoDlg").classList.remove("on");
+$("#redoNo").onclick=redoClose; $("#redoX").onclick=redoClose;
+$("#redoDlg").onclick=e=>{ if(e.target.id==="redoDlg") redoClose() };
+$("#redoDlg").onkeydown=e=>{ if(e.key==="Escape") redoClose() };
+$("#redoYes").onclick=()=>{ redoClose(); openTour(0) };
 $("#setupBtn").onclick=()=>openTour(1);
 $("#changeBtn").onclick=()=>openTour(1);
 $("#changeOut").onclick=()=>openTour(2);
