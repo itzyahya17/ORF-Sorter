@@ -1582,10 +1582,17 @@ def run_app(port=0, open_browser=True):
                     return self.reply(400, {"error": "Analyse some files first."})
                 org = organism_name(S["genome"], S["kinds"])
                 top = run_folder_name(org)
+                # names=a,b,c only zips the files of one section of the Export page
+                want = [x for x in q.get("names", [""])[0].split(",") if x]
+                part = re.sub(r'[\\/:*?"<>|]', "", q.get("part", [""])[0]).strip()[:40]
+                if part:
+                    top = top + " - " + part
                 buf = io.BytesIO()
                 with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
                     for rel, key, text in result_files(S["genes"], S["st"], S["kinds"], org):
-                        z.writestr(top + "/" + rel, text)
+                        if want and key not in want:
+                            continue
+                        z.writestr(top + "/" + (rel.split("/")[-1] if want else rel), text)
                 return self.reply(200, buf.getvalue(), "application/zip", fname=top + ".zip")
             if u.path == "/api/download":
                 fn, txt = export(q.get("name", [""])[0])

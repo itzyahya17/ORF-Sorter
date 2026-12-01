@@ -215,7 +215,9 @@ tbody tr:hover{background:var(--hover)}
 #expList .exp-sec.wide{grid-column:1/-1}
 .exp-sec.wide .rows{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
 @media (max-width:1100px){.exp-sec.wide .rows{grid-template-columns:1fr}}
-.exp-sec>p{margin:2px 0 4px;font-size:13px}
+.exp-sec>p,.exp-h p{margin:2px 0 4px;font-size:13px}
+.exp-h{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.exp-h .btn{flex:none;margin-top:2px}
 .exp-ic{font-size:20px;line-height:1}
 .tree{background:color-mix(in srgb,var(--std) 7%,var(--panel));border:1px solid var(--rule2);border-radius:12px;padding:14px 18px;margin-bottom:14px}
 .tree pre{font-family:var(--font);font-size:13.5px;line-height:1.75;margin:8px 0;white-space:pre-wrap;color:var(--ink)}
@@ -1609,7 +1611,7 @@ function printReport(){
 /* ------- export ------- */
 function buildExport(){
   const G=D.groups, alts=Object.keys(D.codons).filter(c=>c!=="ATG").join(", ");
-  const sec=(title,note,rows,wide)=>`<div class="exp-sec${wide?" wide":""}"><h2>${title}</h2>${note?`<p class="muted">${note}</p>`:""}<div class="rows">${rows.map(i=>`<div class="exp"><div class="exp-ic">${i[4]||"📄"}</div><div><b>${esc(i[1])}</b><span>${i[2]}</span></div><a class="btn small" href="/api/download?name=${i[0]}" download>Download</a></div>`).join("")}</div></div>`;
+  const sec=(title,note,rows,wide)=>`<div class="exp-sec${wide?" wide":""}"><div class="exp-h"><div><h2>${title}</h2>${note?`<p class="muted">${note}</p>`:""}</div>${rows.length>1?`<a class="btn small primary" href="/api/download_all?names=${rows.map(r=>r[0]).join(",")}&part=${encodeURIComponent(title)}" download title="Download the ${rows.length} files of this section as one ZIP">Download all</a>`:""}</div><div class="rows">${rows.map(i=>`<div class="exp"><div class="exp-ic">${i[4]||"📄"}</div><div><b>${esc(i[1])}</b><span>${i[2]}</span></div><a class="btn small" href="/api/download?name=${i[0]}" download>Download</a></div>`).join("")}</div></div>`;
   const main=[["standard","1 - Standard start genes (ATG).fasta",`${fmt(G.Standard||0)} genes that start with ATG`],
     ["alternative","2 - Alternative start genes (GTG, TTG and others).fasta",`${fmt(G.Alternative||0)} genes that start with ${alts}`]];
   if(G.Incomplete) main.push(["incomplete","3 - Incomplete genes (no clear start).fasta",`${fmt(G.Incomplete)} genes cut off at the sequence end, or pseudogenes`]);
