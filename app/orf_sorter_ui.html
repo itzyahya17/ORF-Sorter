@@ -535,9 +535,9 @@ tr.flash td{background:color-mix(in srgb,var(--alt) 22%,transparent);transition:
   <nav id="nav">
     <button data-p="start" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5a1 1 0 0 1 1-1h9l6 6v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z"/><path d="M14 4v6h6"/></svg>Files</button>
     <button data-p="overview" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</button>
-    <button data-p="map" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3.5v3"/></svg>Genome map</button>
+    <button data-p="map" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3.5v3"/></svg>Genome Map</button>
     <button data-p="genes" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Genes</button>
-    <button data-p="codons" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Start codons</button>
+    <button data-p="codons" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Start Codons</button>
     <button data-p="export" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export</button>
     <button data-p="method"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Method</button>
   </nav>
@@ -610,7 +610,7 @@ tr.flash td{background:color-mix(in srgb,var(--alt) 22%,transparent);transition:
   <div class="grid g-ov">
     <div class="panel">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
-        <div><h2>Genome map</h2><div class="muted" style="font-size:13px">Every predicted gene, coloured by its start codon</div></div>
+        <div><h2>Genome Map</h2><div class="muted" style="font-size:13px">Every predicted gene, coloured by its start codon</div></div>
         <button class="btn small" data-go="map">Open full map</button>
       </div>
       <div class="mapwrap" id="miniMap"></div>
@@ -626,7 +626,7 @@ tr.flash td{background:color-mix(in srgb,var(--alt) 22%,transparent);transition:
 <!-- map -->
 <section class="page" id="p-map">
   <div class="head" style="margin-bottom:10px">
-    <div><h1>Genome map</h1><p class="sub">Genes on both strands, with GC content and GC skew inside. Click a gene to open it.</p></div>
+    <div><h1>Genome Map</h1><p class="sub">Genes on both strands, with GC content and GC skew inside. Click a gene to open it.</p></div>
   </div>
   <div class="panel mapgrid">
     <div class="mapzoom" id="mapZoom">
@@ -673,7 +673,7 @@ tr.flash td{background:color-mix(in srgb,var(--alt) 22%,transparent);transition:
 
 <!-- codons -->
 <section class="page" id="p-codons">
-  <div class="head"><div><h1>Start codons</h1><p class="sub">How often each start codon is used, what those genes look like, and whether a Shine–Dalgarno ribosome binding site sits in front of them.</p></div></div>
+  <div class="head"><div><h1>Start Codons</h1><p class="sub">How often each start codon is used, what those genes look like, and whether a Shine–Dalgarno ribosome binding site sits in front of them.</p></div></div>
   <div class="grid" style="gap:18px">
     <div class="tablebox"><table class="ctable" id="codonTable"></table></div>
     <div class="grid g2">
@@ -925,7 +925,7 @@ function tourHTML(){
   if(s===0) return `<div class="t-hero"><img src="/icons/icon-192.png" alt="" width="72" height="72"><h2>Welcome to ORF Sorter</h2>
       <p>This app takes the genes GeneMark predicted in a bacterial genome and sorts them by their start codon: ATG (standard) or GTG, TTG and the other alternatives.</p></div>
       <ul class="t-feat"><li><b>Sort and save</b><span>Standard and alternative start ORFs go to separate FASTA files.</span></li>
-      <li><b>Explore</b><span>Genome map, charts, and a searchable table of every gene.</span></li>
+      <li><b>Explore</b><span>Genome Map, charts, and a searchable table of every gene.</span></li>
       <li><b>See real proteins</b><span>Hover any gene to see its 3D protein structure.</span></li></ul>
       <p class="muted" style="text-align:center;margin:14px 0 0">Setup takes under a minute. First, two folders.</p>`;
   if(s===1) return `<h2>Where are your input files?</h2><p class="t-sub">Put the GeneMark output and the genome FASTA in this folder. The app reads it every time it opens.</p>${placeCards("input")}
@@ -934,7 +934,7 @@ function tourHTML(){
   return `<h2>You're ready</h2><p class="t-sub">How a normal session goes:</p>
     <ol class="t-steps"><li><b>Add files</b><span>Drop new GeneMark output and genome files into <code>${esc(TOUR.pick.input?TOUR.pick.input.path:"your input folder")}</code>, then press Refresh.</span></li>
     <li><b>Analyse</b><span>Tick the files on the Files page and press Analyse selected files.</span></li>
-    <li><b>Explore</b><span>Overview, Genome map, Genes and Start codons. Hover a gene for its 3D structure, click it for full details.</span></li>
+    <li><b>Explore</b><span>Overview, Genome Map, Genes and Start Codons. Hover a gene for its 3D structure, click it for full details.</span></li>
     <li><b>Export</b><span>Save all results to <code>${esc(TOUR.pick.output?TOUR.pick.output.path:"your output folder")}</code>, or print the report.</span></li></ol>
     <p class="muted" style="margin:12px 0 0">You can replay this walkthrough any time from the sidebar.</p>`;
 }
@@ -1535,7 +1535,7 @@ function buildReport(){
   </table>
 
   <h2>2. Result: standard and alternative start codons</h2>
-  <table class="r-t"><thead><tr><th>Group</th><th>Start codons</th><th class="n">Genes</th><th class="n">Share</th></tr></thead><tbody>
+  <table class="r-t"><thead><tr><th>Group</th><th>Start Codons</th><th class="n">Genes</th><th class="n">Share</th></tr></thead><tbody>
     <tr><td>Standard start</td><td>ATG</td><td class="n">${fmt(G.Standard||0)}</td><td class="n">${pct(G.Standard||0,t)}</td></tr>
     <tr><td>Alternative start</td><td>${Object.keys(D.codons).filter(c=>c!=="ATG").join(", ")}</td><td class="n">${fmt(G.Alternative||0)}</td><td class="n">${pct(G.Alternative||0,t)}</td></tr>
     <tr><td>Incomplete or pseudogene</td><td>no reliable start</td><td class="n">${fmt(G.Incomplete||0)}</td><td class="n">${pct(G.Incomplete||0,t)}</td></tr>
@@ -1565,7 +1565,7 @@ function buildReport(){
     <tr><th>Strands</th><td>${fmt(D.strand["+"])} on + strand, ${fmt(D.strand["-"])} on − strand</td></tr>
   </table>
 
-  <div class="r-fig r-map r-break"><h2>6. Genome map</h2>${mapSVG(620,true)}
+  <div class="r-fig r-map r-break"><h2>6. Genome Map</h2>${mapSVG(620,true)}
     <p class="r-cap">Figure 1. Circular map of the chromosome. Outer two rings: predicted genes on the + and − strands, teal = ATG start, amber = alternative start, grey = incomplete. Inner rings: GC content and GC skew (10 kb windows); ori and ter mark the replication origin and terminus.</p></div>
 
   <div class="r-fig r-len"><h2>7. Gene length by start group</h2>${$("#lenChart").innerHTML}
