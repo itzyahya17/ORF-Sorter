@@ -173,7 +173,7 @@ td.prod{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;color:var(
 #tbl{table-layout:auto}
 tbody tr{cursor:pointer}
 tbody tr:hover{background:var(--hover)}
-.codon{font-family:var(--mono);font-weight:600;font-size:13px;padding:1px 6px;border-radius:5px;color:#fff}
+.codon{font-family:var(--mono);font-weight:600;font-size:13px;padding:0 6px;height:21px;line-height:1;border-radius:5px;color:#fff;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;box-sizing:border-box}
 .grp{display:inline-flex;align-items:center;gap:6px}
 .pager{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;color:var(--ink2);font-size:13px}
 .empty{padding:40px;text-align:center;color:var(--ink3)}
@@ -206,6 +206,8 @@ tbody tr:hover{background:var(--hover)}
 .ctable td,.ctable th{padding:9px 10px;white-space:normal}
 @media (max-width:1280px){.bar-in{width:70px}}
 .ctable tbody tr{cursor:default}
+#codonTable td:first-child,#codonTable th:first-child{text-align:left;padding-left:22px}
+#codonTable .codon{min-width:44px;margin-right:4px}
 .bar-in{height:8px;border-radius:4px;background:var(--rule2);overflow:hidden;width:120px;display:inline-block;vertical-align:middle}
 .bar-in i{display:block;height:100%}
 
@@ -682,7 +684,7 @@ tr.flash td{background:color-mix(in srgb,var(--alt) 22%,transparent);transition:
     </div>
     <div class="grid g2">
       <div class="panel chart"><h2>Upstream of ATG genes</h2><div class="muted" style="font-size:13px;margin-bottom:8px">The 20 bases just before the start codon, stacked by how common each base is at that position.</div><div id="logoStd" class="logo"></div>
-        <p class="explain">Taller letter = more common. The <b>G and A bump around −12 to −7</b> is the Shine–Dalgarno site, the "landing pad" the ribosome uses to find the start codon.</p></div>
+        <p class="explain">Taller Letter = More Common. The <b>G and A bump around −12 to −7</b> is the Shine–Dalgarno site, the "landing pad" the ribosome uses to find the start codon.</p></div>
       <div class="panel chart"><h2>Upstream of alternative start genes</h2><div class="muted" style="font-size:13px;margin-bottom:8px">The same 20 bases for genes that start with GTG, TTG and the other alternatives.</div><div id="logoAlt" class="logo"></div>
         <p class="explain">If the bump looks similar to the ATG chart, alternative start genes use the same ribosome landing pad, so the ribosome still finds them normally.</p></div>
     </div>
@@ -1476,11 +1478,11 @@ addEventListener("pagehide",()=>{ try{ navigator.sendBeacon("/api/bye","{}") }ca
 /* ------- codon page ------- */
 function buildCodons(){
   const t=D.total, rows=D.codon_rows, mx=Math.max(...rows.map(r=>r.n));
-  $("#codonTable").innerHTML=`<thead><tr><th>Start codon</th><th>Amino acid</th><th class="r">Genes</th><th>Share of all genes</th><th class="r">Mean length</th><th class="r">GC %</th><th class="r">+ / − strand</th><th class="r">Shine–Dalgarno</th></tr></thead><tbody>`+
-   rows.map(r=>`<tr><td><span class="codon" style="background:${codonColor(r.codon)}">${r.codon}</span> <span class="muted" style="font-size:12.5px">${r.codon==="ATG"?"standard":"alternative"}</span></td><td>${r.aa}</td><td class="r"><b>${fmt(r.n)}</b></td>
+  $("#codonTable").innerHTML=`<thead><tr><th>Start Codon</th><th>Amino Acid</th><th class="r">Genes</th><th>Share of All Genes</th><th class="r">Mean Length</th><th class="r">GC %</th><th class="r">+ / − Strand</th><th class="r">Shine–Dalgarno</th></tr></thead><tbody>`+
+   rows.map(r=>`<tr><td><span class="codon" style="background:${codonColor(r.codon)}">${r.codon}</span> <span class="muted" style="font-size:12.5px">${r.codon==="ATG"?"Standard":"Alternative"}</span></td><td>${r.aa}</td><td class="r"><b>${fmt(r.n)}</b></td>
    <td><span class="bar-in"><i style="width:${(100*r.n/mx).toFixed(1)}%;background:${codonColor(r.codon)}"></i></span> <span style="margin-left:8px">${(100*r.n/t).toFixed(2)}%</span></td>
    <td class="r">${fmt(r.mean)} nt</td><td class="r">${r.gc}</td><td class="r">${fmt(r.plus)} / ${fmt(r.minus)}</td><td class="r">${D.sd[r.codon]?D.sd[r.codon].pct+"%":"—"}</td></tr>`).join("")+
-   `<tr><td><span class="codon" style="background:${css("--inc")}">—</span> <span class="muted" style="font-size:12.5px">incomplete</span></td><td class="muted">no reliable start</td><td class="r"><b>${fmt(D.groups.Incomplete||0)}</b></td><td><span class="bar-in"><i style="width:${(100*(D.groups.Incomplete||0)/mx).toFixed(1)}%;background:${css("--inc")}"></i></span> <span style="margin-left:8px">${(100*(D.groups.Incomplete||0)/t).toFixed(2)}%</span></td><td colspan="4" class="muted">edge genes and pseudogenes${D.pseudo?` (${D.pseudo} pseudogenes)`:""}</td></tr></tbody>`;
+   `<tr><td><span class="codon" style="background:${css("--inc")}">—</span> <span class="muted" style="font-size:12.5px">Incomplete</span></td><td class="muted">No Reliable Start</td><td class="r"><b>${fmt(D.groups.Incomplete||0)}</b></td><td><span class="bar-in"><i style="width:${(100*(D.groups.Incomplete||0)/mx).toFixed(1)}%;background:${css("--inc")}"></i></span> <span style="margin-left:8px">${(100*(D.groups.Incomplete||0)/t).toFixed(2)}%</span></td><td colspan="4" class="muted">Edge Genes and Pseudogenes${D.pseudo?` (${D.pseudo} Pseudogenes)`:""}</td></tr></tbody>`;
 }
 function lenChart(){
   const B=D.bins, W=560, H=250, l=40, b=48, t=10, mx=Math.max(...B.map(x=>x[1]+x[2]))||1, bw=(W-l-10)/B.length;
@@ -1538,13 +1540,13 @@ function buildReport(){
   <table class="r-t"><thead><tr><th>Group</th><th>Start Codons</th><th class="n">Genes</th><th class="n">Share</th></tr></thead><tbody>
     <tr><td>Standard start</td><td>ATG</td><td class="n">${fmt(G.Standard||0)}</td><td class="n">${pct(G.Standard||0,t)}</td></tr>
     <tr><td>Alternative start</td><td>${Object.keys(D.codons).filter(c=>c!=="ATG").join(", ")}</td><td class="n">${fmt(G.Alternative||0)}</td><td class="n">${pct(G.Alternative||0,t)}</td></tr>
-    <tr><td>Incomplete or pseudogene</td><td>no reliable start</td><td class="n">${fmt(G.Incomplete||0)}</td><td class="n">${pct(G.Incomplete||0,t)}</td></tr>
+    <tr><td>Incomplete or Pseudogene</td><td>No Reliable Start</td><td class="n">${fmt(G.Incomplete||0)}</td><td class="n">${pct(G.Incomplete||0,t)}</td></tr>
     <tr class="tot"><td>Total</td><td></td><td class="n">${fmt(t)}</td><td class="n">100%</td></tr></tbody></table>
   <div class="r-bar">${["Standard","Alternative","Incomplete"].filter(k=>G[k]).map(k=>`<span style="flex:${G[k]};background:${css(GCOL[k])}"></span>`).join("")}</div>
 
   <h2>3. Start codon usage</h2>
   <table class="r-t"><thead><tr><th>Codon</th><th>Amino acid</th><th>Type</th><th class="n">Genes</th><th class="n">Share</th><th class="n">Mean length</th><th class="n">GC %</th><th class="n">+ / − strand</th><th class="n">Shine–Dalgarno</th></tr></thead><tbody>
-    ${D.codon_rows.map(r=>`<tr><td><b>${r.codon}</b></td><td>${r.aa}</td><td>${r.codon==="ATG"?"standard":"alternative"}</td><td class="n">${fmt(r.n)}</td><td class="n">${pct(r.n,t)}</td><td class="n">${fmt(r.mean)} nt</td><td class="n">${r.gc}</td><td class="n">${fmt(r.plus)} / ${fmt(r.minus)}</td><td class="n">${D.sd[r.codon]?D.sd[r.codon].pct+"%":"–"}</td></tr>`).join("")}
+    ${D.codon_rows.map(r=>`<tr><td><b>${r.codon}</b></td><td>${r.aa}</td><td>${r.codon==="ATG"?"Standard":"Alternative"}</td><td class="n">${fmt(r.n)}</td><td class="n">${pct(r.n,t)}</td><td class="n">${fmt(r.mean)} nt</td><td class="n">${r.gc}</td><td class="n">${fmt(r.plus)} / ${fmt(r.minus)}</td><td class="n">${D.sd[r.codon]?D.sd[r.codon].pct+"%":"–"}</td></tr>`).join("")}
   </tbody></table>
 
   <h2>4. Stop codon usage</h2>
