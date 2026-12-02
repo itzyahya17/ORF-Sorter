@@ -36,7 +36,7 @@ The app works out which file is which by itself. Sample data for *Mycobacterium 
 
 You need **Python 3.8 or newer**. Nothing else to install: it only uses the Python standard library.
 
-**Windows:** double click `Run ORF Sorter.bat`. The app opens in its own window (Edge or Chrome app mode) and adds an ORF Sorter shortcut to your Desktop for next time. A short walkthrough helps you pick an input and output folder.
+**Windows:** double click `Run ORF Sorter.bat`. The app opens in its own window, using your default browser if it is Chromium based (Brave, Chrome, Vivaldi), otherwise Edge and adds an ORF Sorter shortcut to your Desktop for next time. A short walkthrough helps you pick an input and output folder.
 
 **macOS / Linux:**
 

@@ -1760,20 +1760,46 @@ def run_app(port=0, open_browser=True):
         pass
 
 
+CHROMIUM = ("msedge.exe", "chrome.exe", "brave.exe", "vivaldi.exe", "chromium.exe")
+
+
+def default_browser():
+    # the user's default browser on Windows, but only if it can open app windows (Chromium based)
+    try:
+        import winreg
+        k = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice")
+        prog = winreg.QueryValueEx(k, "ProgId")[0]
+        k = winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, prog + r"\shell\open\command")
+        cmd = winreg.QueryValueEx(k, "")[0]
+    except Exception:
+        return None
+    m = re.match(r'\s*"([^"]+)"', cmd) or re.match(r"\s*(\S+)", cmd)
+    exe = m and m.group(1)
+    if exe and os.path.basename(exe).lower() in CHROMIUM and os.path.isfile(exe):
+        return exe
+    return None
+
+
 def open_window(url):
     import subprocess
     import webbrowser
-    # open as its own app window (no tabs or address bar) using Edge or Chrome
+    # open as its own app window (no tabs or address bar): the default browser if it is
+    # Chromium based (Brave, Chrome, Vivaldi...), otherwise Edge, then Chrome
     pf = [os.environ.get(k, "") for k in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA")]
     cands = []
+    d = default_browser()
+    if d:
+        cands.append(d)
     for base in pf:
         if base:
             cands.append(os.path.join(base, "Microsoft", "Edge", "Application", "msedge.exe"))
             cands.append(os.path.join(base, "Google", "Chrome", "Application", "chrome.exe"))
     cands += ["/usr/bin/google-chrome", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
-    profile = os.path.join(os.path.expanduser("~"), ".orf_sorter_window")
     for exe in cands:
         if exe and os.path.isfile(exe):
+            # each browser gets its own window profile, they can't share one folder
+            name = os.path.basename(exe).lower().replace(".exe", "")
+            profile = os.path.join(os.path.expanduser("~"), ".orf_sorter_window" + ("" if name == "msedge" else "_" + name))
             try:
                 subprocess.Popen([exe, "--app=" + url, "--start-maximized", "--user-data-dir=" + profile,
                                   "--no-first-run", "--no-default-browser-check", "--disable-background-mode"])
