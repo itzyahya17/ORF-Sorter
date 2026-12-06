@@ -1290,9 +1290,26 @@ def run_app(port=0, open_browser=True):
     def load_settings():
         try:
             with open(settings_file, encoding="utf-8") as f:
-                return json.load(f)
+                d = json.load(f)
         except Exception:
             return {}
+        # if the whole app folder was moved, find Input / Output next to it again
+        changed = False
+        for k, name in (("input_folder", "Input"), ("output_folder", "Output")):
+            old = d.get(k)
+            if old and not os.path.isdir(old):
+                for base in (os.path.dirname(project), project):
+                    p = os.path.join(base, name)
+                    if os.path.isdir(p):
+                        d[k] = p
+                        changed = True
+                        break
+        if changed:
+            try:
+                save_settings(d)
+            except Exception:
+                pass
+        return d
 
     def save_settings(d):
         with open(settings_file, "w", encoding="utf-8") as f:
