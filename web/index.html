@@ -24,7 +24,7 @@
 <script>
 (function(){
   window.ORF_WEB = 1; document.documentElement.classList.add("web");
-  var V = "2612070802";
+  var V = "2612070806";
   var scr = document.createElement("div");
   scr.id = "bootScr";
   scr.innerHTML = '<div><img src="/icons/ring-256.png" alt=""><b>Starting ORF Sorter</b><small id="bootMsg">The first visit downloads about 12 MB, after that it opens in a few seconds.</small></div>';
@@ -971,7 +971,6 @@ html:not(.web) .webonly{display:none!important}
       <button class="xbtn" id="bigClose" aria-label="Close" title="Close">✕</button>
       <h2 id="bigTitle" style="margin-top:18px"></h2><p class="muted" id="bigSub" style="margin:2px 0 14px"></p>
       <dl class="facts" id="bigFacts"></dl>
-      <p class="muted" style="font-size:12.5px;margin-top:18px">Drag to move. Right-drag to rotate. Scroll or pinch to zoom in where the mouse points. Reset puts the view back.</p>
     </div>
     <div class="big-main"><div class="tabs" id="bigTabs" role="tablist"><button role="tab" data-t="structure" aria-selected="true">3D structure</button><button role="tab" data-t="dna">DNA</button><button role="tab" data-t="protein">Protein</button><button role="tab" data-t="details">Details</button></div><div id="bigView"></div><div id="bigOther" hidden></div></div>
   </div>

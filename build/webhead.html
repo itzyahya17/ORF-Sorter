@@ -1,0 +1,91 @@
+<meta name="description" content="ORF Sorter sorts bacterial genes by their start codon and shows every protein in 3D. Free and open source, runs in your browser.">
+<meta property="og:title" content="ORF Sorter">
+<meta property="og:description" content="Sorts bacterial genes by their start codon (ATG or GTG, TTG and others) and shows every protein in 3D. Runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://orf-sorter.pages.dev/">
+<meta property="og:image" content="https://orf-sorter.pages.dev/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+#bootScr{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0B3D3A;color:#e8f3f1;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;transition:opacity .35s}
+#bootScr.off{opacity:0;pointer-events:none}
+#bootScr img{width:76px;height:76px;animation:bootSpin 2.4s linear infinite}
+#bootScr b{display:block;font-size:20px;margin:16px 0 4px}
+#bootScr small{opacity:.7}
+@keyframes bootSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#bootScr img{animation:none}}
+</style>
+<script>
+(function(){
+  window.ORF_WEB = 1; document.documentElement.classList.add("web");
+  var V = "__V__";
+  var scr = document.createElement("div");
+  scr.id = "bootScr";
+  scr.innerHTML = '<div><img src="/icons/ring-256.png" alt=""><b>Starting ORF Sorter</b><small id="bootMsg">The first visit downloads about 12 MB, after that it opens in a few seconds.</small></div>';
+  document.documentElement.appendChild(scr);
+  var say = function(t){ var m = document.getElementById("bootMsg"); if (m) m.textContent = t };
+
+  if (!("serviceWorker" in navigator) || !window.Worker || !window.WebAssembly) {
+    say("This browser can't run ORF Sorter. Open the page in a recent Chrome, Edge, Firefox or Safari.");
+    document.write('<plaintext style="display:none">');
+    return;
+  }
+  if (!navigator.serviceWorker.controller) {
+    // first visit: install the helper that hands /api/ requests to this page, then load again
+    navigator.serviceWorker.addEventListener("controllerchange", function(){ location.reload() }, { once: true });
+    navigator.serviceWorker.register("/sw.js").catch(function(){ say("ORF Sorter could not start here. Private windows sometimes block it, try a normal window.") });
+    document.write('<plaintext style="display:none">');
+    return;
+  }
+  navigator.serviceWorker.register("/sw.js");
+
+  var seq = 0, waiting = {}, ready = {}, onReady = {};
+  function start(role){
+    var w = new Worker("/py-worker.js?v=" + V + "&role=" + role);
+    ready[role] = new Promise(function(r){ onReady[role] = r });
+    w.onmessage = function(e){
+      var d = e.data;
+      if (d.ready) { onReady[d.ready](); if (d.ready === "main") { scr.classList.add("off"); setTimeout(function(){ scr.remove() }, 400) } return }
+      if (d.failed) { say("ORF Sorter could not start: " + d.failed + ". Check the internet connection and reload the page."); return }
+      var f = waiting[d.id]; delete waiting[d.id]; if (f) f(d);
+    };
+    return w;
+  }
+  var main = start("main"), struct = start("struct");
+  function call(w, msg){
+    return new Promise(function(r){ msg.id = ++seq; waiting[msg.id] = r; w.postMessage(msg, msg.body ? [msg.body] : []) });
+  }
+  var STRUCT = { "/api/cache_info": 1, "/api/cache_clear": 1, "/api/cache": 1, "/api/thumb": 1, "/api/needs_thumbs": 1, "/api/cached_keys": 1, "/api/structure_map": 1 };
+  function json(code, o){ return { code: code, body: new TextEncoder().encode(JSON.stringify(o)).buffer, ctype: "application/json" } }
+  async function route(d){
+    var path = d.url.split("?")[0];
+    if (path === "/api/structure_now") {
+      // the gene comes from the main worker, the download happens in the structure worker
+      var i = +new URLSearchParams(d.url.split("?")[1] || "").get("i");
+      var b = await call(main, { op: "brief", i: i });
+      if (b.code !== 200 || !b.text) return json(404, { error: "no gene" });
+      return call(struct, { op: "structure", brief: b.text });
+    }
+    var w = STRUCT[path] ? struct : main;
+    return call(w, { op: "http", method: d.method, url: d.url, body: d.body });
+  }
+  navigator.serviceWorker.addEventListener("message", async function(e){
+    if (!e.data || e.data.t !== "api") return;
+    var port = e.ports[0], r;
+    try { r = await route(e.data) } catch (err) { r = json(500, { error: String(err && err.message || err) }) }
+    port.postMessage({ code: r.code, body: r.body, ctype: r.ctype, fname: r.fname }, r.body ? [r.body] : []);
+  });
+  navigator.serviceWorker.startMessages();
+  // downloads: some browsers skip the service worker for links, so the file is made here and saved directly
+  document.addEventListener("click", async function(e){
+    var a = e.target.closest && e.target.closest('a[href^="/api/"]'); if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    try {
+      var r = await route({ method: "GET", url: a.getAttribute("href") });
+      if (r.code !== 200) throw new Error("the file could not be made (" + r.code + ")");
+      var u = URL.createObjectURL(new Blob([r.body], { type: r.ctype || "application/octet-stream" }));
+      var x = document.createElement("a"); x.href = u; x.download = r.fname || "download"; document.body.appendChild(x); x.click(); x.remove();
+      setTimeout(function(){ URL.revokeObjectURL(u) }, 20000);
+    } catch (err) { if (window.toast) toast("Download failed: " + err.message) }
+  }, true);
+})();
+</script>

@@ -1,0 +1,93 @@
+<style>
+/* website: files are dropped in, there are no folders to set up */
+#openBtn,#openOut,#saveAll,.outbox,#seqPanel{display:none!important}
+.sources{grid-template-columns:1fr!important;max-width:none}
+#drop{min-height:clamp(120px,calc(100vh - 440px),300px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#drop svg{width:46px;height:46px}
+body:not(.loaded) main{padding-bottom:28px}
+.privacy{margin:10px 0 0;font-size:12.5px;color:var(--ink3)}
+.side-foot .weblinks{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.side-foot .weblinks a{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;border-radius:9px;font-size:12.5px;font-weight:600;text-decoration:none;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
+.side-foot .weblinks a:hover{background:rgba(255,255,255,.18)}
+.side-foot .weblinks a.sub{background:none;border:0;font-weight:500;color:var(--sidetx);padding:2px}
+.side-foot .weblinks svg{width:15px;height:15px;flex:none}
+html.mini .side-foot .weblinks span,html.mini .side-foot .weblinks a.sub{display:none}
+html.mini .side-foot .weblinks a{padding:8px 0}
+</style>
+<script>
+(function(){
+  var $1 = function(s){ return document.querySelector(s) };
+  var drop = $1("#drop");
+  var h2 = drop && drop.parentNode.querySelector("h2");
+  if (h2) h2.textContent = "Your files";
+  if (drop) drop.insertAdjacentHTML("afterend", '<p class="privacy">Your files stay in this browser and are never uploaded. When you open a gene in 3D, only its protein ID or sequence is sent to UniProt, RCSB PDB, AlphaFold or ESMFold to find the structure.</p>');
+  var foot = $1(".side-foot");
+  if (foot) foot.insertAdjacentHTML("afterbegin", '<div class="weblinks"><a href="/download" title="Download the Windows app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Get the Windows app</span></a><a class="sub" href="/report" target="_blank" rel="noopener">Product report</a></div>');
+
+  // the Method page talks about saving into a folder, the website downloads instead
+  document.querySelectorAll("#p-method h3").forEach(function(h){
+    var p = h.nextElementSibling; if (!p) return;
+    if (/Save the results/.test(h.textContent)) { h.textContent = "Download the results"; p.innerHTML = p.innerHTML.replace(/^Each save makes a new folder in the output folder,/, "Download all (ZIP) on the Export page gives one folder") }
+  });
+
+  // sample genome: E. coli K-12 MG1655, the best studied bacterium, straight from NCBI.
+  // It is only for looking around, so it is kept out of the history.
+  var NCBI = "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_000005845.2/download?include_annotation_type=GENOME_FASTA&include_annotation_type=GENOME_GFF";
+  async function unzip(buf){
+    var d = new DataView(buf), u8 = new Uint8Array(buf), e = -1;
+    for (var i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (d.getUint32(i, true) === 0x06054b50) { e = i; break }
+    if (e < 0) throw new Error("NCBI sent an unreadable file");
+    var n = d.getUint16(e + 10, true), cd = d.getUint32(e + 16, true);
+    if (cd === 0xffffffff || n === 0xffff) {
+      var z = d.getUint32(e - 20 + 8, true) + d.getUint32(e - 20 + 12, true) * 4294967296;
+      n = Number(d.getBigUint64(z + 32, true)); cd = Number(d.getBigUint64(z + 48, true));
+    }
+    var out = {}, p = cd;
+    for (var k = 0; k < n; k++) {
+      if (d.getUint32(p, true) !== 0x02014b50) break;
+      var meth = d.getUint16(p + 10, true), csz = d.getUint32(p + 20, true), usz = d.getUint32(p + 24, true);
+      var nl = d.getUint16(p + 28, true), el = d.getUint16(p + 30, true), cl = d.getUint16(p + 32, true), off = d.getUint32(p + 42, true);
+      var name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+      var x = p + 46 + nl, xe = x + el;
+      while (x + 4 <= xe) {
+        var id = d.getUint16(x, true), sz = d.getUint16(x + 2, true), q = x + 4;
+        if (id === 1) {
+          if (usz === 0xffffffff) { usz = Number(d.getBigUint64(q, true)); q += 8 }
+          if (csz === 0xffffffff) { csz = Number(d.getBigUint64(q, true)); q += 8 }
+          if (off === 0xffffffff) { off = Number(d.getBigUint64(q, true)) }
+        }
+        x += 4 + sz;
+      }
+      p = xe + cl;
+      if (!/\.(fna|gff)$/.test(name)) continue;
+      var start = off + 30 + d.getUint16(off + 26, true) + d.getUint16(off + 28, true);
+      var data = u8.slice(start, start + csz);
+      out[name.split(".").pop()] = meth === 0 ? new TextDecoder().decode(data)
+        : await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    }
+    return out;
+  }
+  var an = window.analyse, isSample = false;
+  window.analyse = async function(url, body){
+    isSample = !!(body && body.sample);
+    await an(url, body);
+    if (isSample && typeof D !== "undefined" && D) { $1("#curBox").hidden = true; $1(".start").classList.remove("has-run") }
+  };
+  async function loadSample(){
+    busy(true, "Downloading the sample genome from NCBI…", "Escherichia coli K-12 MG1655, about 2 MB");
+    try {
+      var r = await fetch(NCBI); if (!r.ok) throw new Error("NCBI answered " + r.status);
+      var f = await unzip(await r.arrayBuffer());
+      if (!f.fna || !f.gff) throw new Error("the genome files were missing from NCBI's download");
+      await analyse("/api/analyze", { sample: true, files: [
+        { name: "Escherichia coli K-12 MG1655 genome (sample).fasta", text: f.fna },
+        { name: "Escherichia coli K-12 MG1655 annotation (sample).gff3", text: f.gff } ] });
+    } catch (e) { busy(false); go("start"); showErr("The sample could not be loaded: " + e.message + ". Check the internet connection and try again.") }
+  }
+  // the last step of the setup: own files or the sample
+  window.webStart = function(what){
+    if (what === "sample") return loadSample();
+    go("start"); var p = document.getElementById("picker"); if (p) p.click();
+  };
+})();
+</script>
