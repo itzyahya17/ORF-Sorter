@@ -2,6 +2,25 @@
 
 Read this first before changing anything.
 
+## Progress
+
+- Current chat step: Chat 0 done. Next: Chat 1 (name check, logos, tool icons).
+- Done: `AGENTS.md` created. Desktop app (`python app/orf_sorter.py --no-browser`) returned HTTP 200 on port 47310. `python build/build.py` succeeded. Local web serve of `web/` returned HTTP 200. No feature changes in Chat 0.
+- Autopilot decisions from the user (do not re-ask):
+  - Name: BioLoom. Logo: loom/weave that also reads as a DNA helix, geometric, sharp at 16px. No cartoon, no plain B, no lab glassware, no blurry gradients.
+  - Colours: keep ORF Sorter teal and amber, dark green sidebar, same dark mode.
+  - Agent may pick the final logo (keep all options in the repo) and approve its own structure plan (write it into this file).
+  - UI framework: agent picks Svelte or React and records why here.
+  - Prefer browser/WASM when it is fast and accurate; use EBI/NCBI APIs when the browser path is slow, inaccurate, or too large.
+  - Keep tool name "ORF Sorter" under Genomes.
+  - Cloudflare login: ask when needed. New Pages project for BioLoom later; `orf-sorter.pages.dev` redirects into the ORF Sorter tool; `/report` stays.
+  - Public APIs only for now; optional NCBI key and email setting later, not required.
+  - User will test Windows app and installer when asked with a clear checklist.
+  - Do not skip roadmap tools; if browser limits apply, ship the best version and note it.
+  - Learn: practical tips in tools plus step by step teaching in Learn.
+  - Stay on `*.pages.dev` for now; note which of bioloom.com / .app / .dev look free.
+  - Fixed: AGENTS.md text rules, same fonts and calm look as ORF Sorter, full screen walkthrough (choices then tips), Walkthrough in sidebar, Settings only for settings, no needless scrolling, fast and sharp.
+
 ## What it is
 
 ORF Sorter takes GeneMark gene predictions (GFF3, LST or gene sequence FASTA) plus the genome FASTA of a bacterium and sorts every gene by its start codon (ATG vs GTG, TTG and others). It shows a genome map, a gene table, start codon stats and sequence logos, and the real 3D protein structure of any gene (RCSB PDB, AlphaFold DB, or ESMFold).
