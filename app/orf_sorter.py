@@ -1669,6 +1669,30 @@ def run_app(port=0, open_browser=True):
             if n > 200 * 1024 * 1024:
                 return self.reply(413, {"error": "too big"})
             raw = self.rfile.read(n)
+            # only the app's own window may change things: a web page in a normal browser
+            # tab can also send requests to 127.0.0.1, so check where the request comes from
+            if not os.environ.get("ORF_WEB"):
+                host = (self.headers.get("Host") or "").split(":")[0]
+                origin = self.headers.get("Origin")
+                if host not in ("127.0.0.1", "localhost") or (origin and origin != "http://" + self.headers.get("Host", "")):
+                    return self.reply(403, {"error": "Not allowed."})
+            if u.path == "/api/add_input":
+                st = load_settings()
+                folder = st.get("input_folder", "")
+                if not folder or not os.path.isdir(folder):
+                    return self.reply(400, {"error": "Set up the input folder first."})
+                name = os.path.basename(parse_qs(u.query).get("name", [""])[0].replace("\\", "/")).strip()
+                name = "".join(c for c in name if c not in '<>:"/\\|?*' and ord(c) >= 32).strip(" .")
+                if not name:
+                    return self.reply(400, {"error": "That file has no usable name."})
+                base, ext = os.path.splitext(name)
+                dst, k = os.path.join(folder, name), 2
+                while os.path.exists(dst):
+                    dst = os.path.join(folder, "%s (%d)%s" % (base, k, ext))
+                    k += 1
+                with open(dst, "wb") as f:
+                    f.write(raw)
+                return self.reply(200, {"name": os.path.basename(dst)})
             if u.path == "/api/proxy":
                 code, body, ct = proxy_fetch(parse_qs(u.query).get("url", [""])[0], raw)
                 return self.reply(code, body, ct or "text/plain")
@@ -1865,16 +1889,19 @@ def default_browser():
 def open_window(url):
     import subprocess
     import webbrowser
-    # open as its own app window (no tabs or address bar): the default browser if it is
-    # Chromium based (Brave, Chrome, Vivaldi...), otherwise Edge, then Chrome
+    # open as its own app window (no tabs or address bar). Edge comes with every Windows 10
+    # and 11, so use it first and the app looks the same on every PC, then any other
+    # Chromium browser (default one, Chrome)
     pf = [os.environ.get(k, "") for k in ("ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA")]
     cands = []
+    for base in pf:
+        if base:
+            cands.append(os.path.join(base, "Microsoft", "Edge", "Application", "msedge.exe"))
     d = default_browser()
     if d:
         cands.append(d)
     for base in pf:
         if base:
-            cands.append(os.path.join(base, "Microsoft", "Edge", "Application", "msedge.exe"))
             cands.append(os.path.join(base, "Google", "Chrome", "Application", "chrome.exe"))
     cands += ["/usr/bin/google-chrome", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
     for exe in cands:

@@ -127,6 +127,11 @@ h2{font-family:var(--disp);font-size:17px;font-weight:600;margin:0 0 4px;letter-
 .prop .legend div{display:flex;flex-direction:column}
 .prop .legend b{font-family:var(--disp);font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
 .prop .legend span{color:var(--ink2);font-size:13px;display:flex;align-items:center;gap:6px}
+.ib{width:34px;height:34px;flex:none;display:grid;place-items:center;border:1px solid var(--rule);border-radius:9px;background:var(--panel);color:var(--ink2);cursor:pointer;padding:0}
+.ib:hover{color:var(--std);border-color:var(--std)}
+.ib svg{width:17px;height:17px}
+.ibtn{display:inline-flex;align-items:center;gap:6px}
+.ibtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
 
 /* facts */
@@ -288,8 +293,16 @@ html.lock{overflow:hidden}
 .zoomer button[data-a=fit]{font-size:13px;font-weight:500}
 .sv-wait{display:flex;gap:14px;align-items:center;padding:28px 18px;border:1px dashed var(--rule);border-radius:12px;color:var(--ink2)}
 .note{background:var(--sel);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--ink2);margin-bottom:10px}
-.src{margin-top:12px;font-size:13px;color:var(--ink2);line-height:1.55}
-.src a{color:var(--std);margin-left:6px}
+.src{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule2);font-size:13px;color:var(--ink2);line-height:1.5}
+.src-t{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:var(--ink);font-size:13.5px}
+.src-c{font-size:12px;font-weight:600;color:var(--std);background:color-mix(in srgb,var(--std) 10%,var(--panel));border-radius:999px;padding:2px 9px}
+.src-d{margin-top:2px}
+.src-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.src-a .btn,.mz-ib{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.src-a svg,.sv-hints svg,.ib svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sv-hints{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12px;color:var(--ink3)}
+.sv-hints span{display:inline-flex;align-items:center;gap:6px}
+.maplegend b{color:var(--ink);font-weight:650}
 .big{position:fixed;inset:0;z-index:80;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(3px);display:none}
 .big.on{display:block}
 .big-in{display:grid;grid-template-columns:300px 1fr;gap:24px;height:100%;padding:24px}
@@ -438,7 +451,8 @@ dl.facts dt{color:var(--ink2)}
 .mapside .mzh{font-size:12.5px;margin-top:auto}
 @media (max-width:1000px){.mapgrid{grid-template-columns:1fr}}
 @media (max-height:700px){.mapside{gap:3px}.mapside .lbl{margin-top:4px}.mapside .maplegend{gap:2px}.mapgrid{padding:10px}}
-.mapzoom{position:relative;height:max(380px,calc(100vh - 176px));min-height:380px;border:1px solid var(--rule2);border-radius:14px;overflow:hidden;background:var(--panel);touch-action:none;cursor:grab}
+.mapzoom{position:relative;height:max(380px,calc(100vh - 176px));min-height:380px;border:1px solid var(--rule2);border-radius:14px;overflow:hidden;background:var(--panel);touch-action:none;cursor:default}
+.mapzoom.zoomed{cursor:grab}
 .mapzoom.drag{cursor:grabbing}
 .mapzoom #bigMap{position:absolute;inset:0}
 .mapzoom #bigMap svg{width:100%;height:100%}
@@ -609,8 +623,9 @@ html:not(.web) .webonly{display:none!important}
         <div id="seqReady" hidden>
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
             <div style="min-width:0"><h2>Input folder</h2><p class="muted" id="projFolder" style="margin:0;font-size:12.5px;word-break:break-all"></p></div>
+            <button class="ib" id="refreshBtn" title="Refresh the file list" aria-label="Refresh the file list"></button>
           </div>
-          <div class="dl" style="margin:12px 0 0"><button class="btn small" id="openBtn">Open in File Explorer</button><button class="btn small" id="refreshBtn">Refresh</button></div>
+          <div class="dl" style="margin:12px 0 0"><button class="btn small primary ibtn" id="addBtn"></button><button class="btn small ibtn" id="openBtn"></button><input type="file" id="addPicker" multiple hidden></div>
           <ul class="filelist" id="projList"></ul>
           <button class="btn primary" id="projBtn" disabled>Analyse selected files</button>
         </div>
@@ -936,13 +951,34 @@ async function loadFolder(){
   if(p.needs_setup){ if(p.missing) showErr("The saved input folder no longer exists ("+p.missing+"). Set up the folders again."); return }
   $("#projFolder").textContent=p.folder;
   const ul=$("#projList");
-  if(!p.files.length){ ul.innerHTML='<li class="muted" style="padding:10px 2px">This folder is empty. Put the GeneMark output (GFF, LST or gene sequences) and the genome FASTA in it, then press Refresh.</li>'; $("#projBtn").disabled=true; return }
+  if(!p.files.length){ ul.innerHTML='<li class="muted" style="padding:10px 2px">This folder is empty. Press Add files to bring in the GeneMark output (GFF, LST or gene sequences) and the genome FASTA.</li>'; $("#projBtn").disabled=true; return }
   ul.innerHTML=p.files.map(f=>`<li><label><input type="checkbox" checked data-path="${esc(f.path)}"><span><span class="fn">${esc(f.name)}</span><br><span class="ft">${TYPE[f.type]||f.type}, ${(f.size/1e6).toFixed(1)} MB</span></span></label></li>`).join("");
   $("#projBtn").disabled=false;
 }
 async function saveFolder(body){ const r=await fetch("/api/setup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}); const d=await r.json(); if(d.error) throw new Error(d.error); return d }
 async function showOutFolder(){ try{ const s=await (await fetch("/api/settings")).json(); $("#outPath").textContent=s.output_ok?s.output_folder:"Not set yet. Results will go to the 4. Results folder next to the app." }catch(e){} }
-$("#openBtn").onclick=()=>fetch("/api/open_folder",{method:"POST",body:JSON.stringify({kind:"input"})});
+const SI={
+  save:'<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+  ext:'<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  move:'<svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>',
+  rot:'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>',
+  zoom:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/></svg>',
+  add:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  folder:'<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'};
+$("#refreshBtn").innerHTML=SI.refresh; $("#addBtn").innerHTML=SI.add+"Add files"; $("#openBtn").innerHTML=SI.folder+"Open in File Explorer";
+$("#addBtn").onclick=()=>$("#addPicker").click();
+$("#addPicker").onchange=async e=>{
+  const fs=[...e.target.files]; e.target.value=""; if(!fs.length) return;
+  const added=[]; let err="";
+  for(const f of fs){
+    try{ const r=await fetch("/api/add_input?name="+encodeURIComponent(f.name),{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:f}); const d=await r.json(); if(d.error) throw new Error(d.error); added.push(d.name) }
+    catch(x){ err=x.message }
+  }
+  await loadFolder();
+  if(added.length) toast("Added "+added.length+(added.length===1?" file":" files")+" to the input folder");
+  if(err) toast("Some files could not be added: "+err);
+};
 $("#openOut").onclick=()=>fetch("/api/open_folder",{method:"POST",body:JSON.stringify({kind:"output"})});
 let curHist=null;
 async function loadHistory(){
@@ -1021,7 +1057,7 @@ function tourHTML(){
       <li><b>Export</b><span>Download the sorted FASTA files, proteins, gene table and report, one by one or all as a ZIP.</span></li></ol>
       <p class="muted" style="margin:14px 0 0">Change the theme any time in Settings.</p>`
     :`<h2>How to use ORF Sorter</h2><p class="t-sub">Your choices are saved. A normal session:</p>
-      <ol class="t-steps"><li><b>Add files</b><span>Put new GeneMark output and genome files into <code>${esc(TOUR.pick.input?TOUR.pick.input.path:"your input folder")}</code>, then press Refresh on the Files page.</span></li>
+      <ol class="t-steps"><li><b>Add files</b><span>Put new GeneMark output and genome files into <code>${esc(TOUR.pick.input?TOUR.pick.input.path:"your input folder")}</code>, or press Add files on the Files page.</span></li>
       <li><b>Analyse</b><span>Tick the files and press Analyse selected files.</span></li>
       <li><b>Explore</b><span>Overview, Genome Map, Genes and Start Codons. Click any gene for its DNA, protein and 3D structure.</span></li>
       <li><b>Export</b><span>Save everything to <code>${esc(TOUR.pick.output?TOUR.pick.output.path:"your output folder")}</code>, or print the report.</span></li></ol>
@@ -1409,7 +1445,7 @@ function legendHTML(m){
     const ch=(m.chains&&m.chains.length?m.chains:[]).map(c=>`<span><i class="sw" style="background:${hex(cc[c])}"></i>Chain ${esc(c)}</span>`).join("");
     return `<b>Coloured by protein chain.</b>${ch}<span><i class="sw" style="background:#33cc33"></i>Bound ligands or cofactors</span>`;
   }
-  return `<span class="muted">Model confidence (pLDDT):</span>`+PL.map(p=>`<span><i class="sw" style="background:${p[1]}"></i>${p[2]}</span>`).join("");
+  return `<b>Model confidence (pLDDT):</b>`+PL.map(p=>`<span><i class="sw" style="background:${p[1]}"></i>${p[2]}</span>`).join("");
 }
 const LIVE=new Map();
 function dropViewer(host){ const o=LIVE.get(host); if(!o) return; LIVE.delete(host);
@@ -1441,10 +1477,13 @@ async function structurePanel(i,host,big){
       ${big?"":`<button class="btn small" data-a="expand">Expand</button>`}
     </div>
     <div class="sv ${big?"sv-big":""}"></div>
-    <div class="sv-foot"><div class="maplegend" style="margin:0">${legendHTML(m)}</div><div class="hint">Drag to move. Right-drag to rotate. Scroll or pinch to zoom in where the mouse points.</div></div>
-    <div class="src"><b>${srcLabel(m)}</b>${m.plddt!=null&&m.source!=="pdb"?`, average confidence ${m.plddt}`:""}.
-      ${m.source==="esmfold"?"Predicted by Meta's ESMFold from the exact protein sequence of this gene.":m.source==="alphafold"?"Predicted by DeepMind's AlphaFold for the matching UniProt protein.":`Solved in the lab${m.method?" by "+m.method:""}${m.res&&m.res<9?" at "+m.res+" Å resolution":""}, covering ${m.cov||"most"}% of the protein.`}
-      <button class="btn small" data-a="pdb" title="Saves the structure file. Open it in PyMOL, ChimeraX or molstar.org/viewer" style="margin:0 6px">Save PDB file</button><a target="_blank" rel="noopener" href="${m.url}">Open source page</a>${m.acc?` <a target="_blank" rel="noopener" href="https://www.uniprot.org/uniprotkb/${esc(m.acc)}">UniProt ${esc(m.acc)}</a>`:""}</div>`;
+    <div class="sv-foot"><div class="maplegend" style="margin:0">${legendHTML(m)}</div></div>
+    <div class="src">
+      <div class="src-t"><b>${srcLabel(m)}</b>${m.plddt!=null&&m.source!=="pdb"?`<span class="src-c">Average confidence ${m.plddt}</span>`:""}</div>
+      <div class="src-d">${m.source==="esmfold"?"Predicted by Meta's ESMFold from the exact protein sequence of this gene.":m.source==="alphafold"?"Predicted by DeepMind's AlphaFold for the matching UniProt protein.":`Solved in the lab${m.method?" by "+m.method:""}${m.res&&m.res<9?" at "+m.res+" Å resolution":""}, covering ${m.cov||"most"}% of the protein.`}</div>
+      <div class="src-a"><button class="btn small" data-a="pdb" title="Saves the structure file. Open it in PyMOL, ChimeraX or molstar.org/viewer">${SI.save}Save PDB file</button><a class="btn small ghost" target="_blank" rel="noopener" href="${m.url}">${SI.ext}Open source page</a>${m.acc?`<a class="btn small ghost" target="_blank" rel="noopener" href="https://www.uniprot.org/uniprotkb/${esc(m.acc)}">${SI.ext}UniProt ${esc(m.acc)}</a>`:""}</div>
+    </div>
+    <div class="sv-hints"><span>${SI.move}Drag to move</span><span>${SI.rot}Right-drag to rotate</span><span>${SI.zoom}Scroll or pinch to zoom</span></div>`;
   const el=host.querySelector(".sv");
   let v; try{ v=$3Dmol.createViewer(el,{backgroundColor:document.documentElement.dataset.theme==="dark"?"#18212A":"white",antialias:true}) }catch(e){ v=null }
   if(!v){ el.innerHTML=`<div class="sv-wait"><div><b>The 3D view could not start</b><br><span class="muted">Close the other structure windows and open this gene again.</span></div></div>`; return }
@@ -1518,7 +1557,8 @@ const MZ={k:1,x:380,y:380,
   apply(){ const v=this.svg(); if(!v) return; this.k=Math.min(40,Math.max(1,this.k)); const w=760/this.k;
     if(this.k===1){this.x=380;this.y=380}
     this.x=Math.min(760-w/2+60,Math.max(w/2-60,this.x)); this.y=Math.min(760-w/2+60,Math.max(w/2-60,this.y));
-    v.setAttribute("viewBox",`${(this.x-w/2).toFixed(2)} ${(this.y-w/2).toFixed(2)} ${w.toFixed(2)} ${w.toFixed(2)}`) },
+    v.setAttribute("viewBox",`${(this.x-w/2).toFixed(2)} ${(this.y-w/2).toFixed(2)} ${w.toFixed(2)} ${w.toFixed(2)}`);
+    const bx=$("#mapZoom"); bx&&bx.classList.toggle("zoomed",this.k>1) },
   pt(cx,cy){ const v=this.svg(), r=v.getBoundingClientRect(), w=760/this.k, s=Math.min(r.width,r.height);
     const ox=r.left+(r.width-s)/2, oy=r.top+(r.height-s)/2; return [this.x-w/2+(cx-ox)/s*w, this.y-w/2+(cy-oy)/s*w] },
   zoomAt(f,cx,cy){ const v=this.svg(); if(!v) return; let p;
