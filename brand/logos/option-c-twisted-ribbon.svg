@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BioLoom logo option C">
-  <title>BioLoom option C: twisted ribbon</title>
-  <path d="M16 12 C28 12, 28 28, 40 28 C52 28, 52 44, 40 52 C28 60, 20 52, 16 44" fill="none" stroke="#0E7C74" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M48 12 C36 12, 36 28, 24 28 C12 28, 12 44, 24 52 C36 60, 44 52, 48 44" fill="none" stroke="#0E7C74" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  <line x1="24" y1="28" x2="40" y2="28" stroke="#C9820A" stroke-width="4" stroke-linecap="round"/>
-  <line x1="22" y1="40" x2="42" y2="40" stroke="#C9820A" stroke-width="4" stroke-linecap="round"/>
-</svg>

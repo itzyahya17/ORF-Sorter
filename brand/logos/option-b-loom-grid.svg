@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BioLoom logo option B">
-  <title>BioLoom option B: loom grid helix</title>
-  <rect x="6" y="6" width="52" height="52" rx="12" fill="none" stroke="#0E7C74" stroke-width="4"/>
-  <path d="M18 14 C14 24, 14 28, 22 32 C30 36, 30 40, 18 50" fill="none" stroke="#0E7C74" stroke-width="5" stroke-linecap="round"/>
-  <path d="M46 14 C50 24, 50 28, 42 32 C34 36, 34 40, 46 50" fill="none" stroke="#0E7C74" stroke-width="5" stroke-linecap="round"/>
-  <line x1="20" y1="22" x2="44" y2="22" stroke="#C9820A" stroke-width="3.5" stroke-linecap="round"/>
-  <line x1="20" y1="32" x2="44" y2="32" stroke="#C9820A" stroke-width="3.5" stroke-linecap="round"/>
-  <line x1="20" y1="42" x2="44" y2="42" stroke="#C9820A" stroke-width="3.5" stroke-linecap="round"/>
-</svg>
