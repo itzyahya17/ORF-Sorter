@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{var p=localStorage.getItem("orf-theme-pref")||localStorage.getItem("orf-theme")||"light";if(p==="system")p=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=p==="dark"?"dark":"light"}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORF Sorter - Sort genes by start codon</title>
+<meta name="description" content="ORF Sorter sorts bacterial genes by their start codon and shows every protein in 3D. Free and open source, runs in your browser.">
+<meta property="og:title" content="ORF Sorter">
+<meta property="og:description" content="Sorts bacterial genes by their start codon (ATG or GTG, TTG and others) and shows every protein in 3D. Runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://orf-sorter.pages.dev/">
+<meta property="og:image" content="https://orf-sorter.pages.dev/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+#bootScr{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0B3D3A;color:#e8f3f1;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;transition:opacity .35s}
+#bootScr.off{opacity:0;pointer-events:none}
+#bootScr img{width:76px;height:76px;animation:bootSpin 2.4s linear infinite}
+#bootScr b{display:block;font-size:20px;margin:16px 0 4px}
+#bootScr small{opacity:.7}
+@keyframes bootSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#bootScr img{animation:none}}
+</style>
+<script>
+(function(){
+  window.ORF_WEB = 1; document.documentElement.classList.add("web");
+  var V = "2612070556";
+  var scr = document.createElement("div");
+  scr.id = "bootScr";
+  scr.innerHTML = '<div><img src="/icons/ring-256.png" alt=""><b>Starting ORF Sorter</b><small id="bootMsg">The first visit downloads about 12 MB, after that it opens in a few seconds.</small></div>';
+  document.documentElement.appendChild(scr);
+  var say = function(t){ var m = document.getElementById("bootMsg"); if (m) m.textContent = t };
+
+  if (!("serviceWorker" in navigator) || !window.Worker || !window.WebAssembly) {
+    say("This browser can't run ORF Sorter. Open the page in a recent Chrome, Edge, Firefox or Safari.");
+    document.write('<plaintext style="display:none">');
+    return;
+  }
+  if (!navigator.serviceWorker.controller) {
+    // first visit: install the helper that hands /api/ requests to this page, then load again
+    navigator.serviceWorker.addEventListener("controllerchange", function(){ location.reload() }, { once: true });
+    navigator.serviceWorker.register("/sw.js").catch(function(){ say("ORF Sorter could not start here. Private windows sometimes block it, try a normal window.") });
+    document.write('<plaintext style="display:none">');
+    return;
+  }
+  navigator.serviceWorker.register("/sw.js");
+
+  var seq = 0, waiting = {}, ready = {}, onReady = {};
+  function start(role){
+    var w = new Worker("/py-worker.js?v=" + V + "&role=" + role);
+    ready[role] = new Promise(function(r){ onReady[role] = r });
+    w.onmessage = function(e){
+      var d = e.data;
+      if (d.ready) { onReady[d.ready](); if (d.ready === "main") { scr.classList.add("off"); setTimeout(function(){ scr.remove() }, 400) } return }
+      if (d.failed) { say("ORF Sorter could not start: " + d.failed + ". Check the internet connection and reload the page."); return }
+      var f = waiting[d.id]; delete waiting[d.id]; if (f) f(d);
+    };
+    return w;
+  }
+  var main = start("main"), struct = start("struct");
+  function call(w, msg){
+    return new Promise(function(r){ msg.id = ++seq; waiting[msg.id] = r; w.postMessage(msg, msg.body ? [msg.body] : []) });
+  }
+  var STRUCT = { "/api/cache_info": 1, "/api/cache_clear": 1, "/api/cache": 1, "/api/thumb": 1, "/api/needs_thumbs": 1, "/api/cached_keys": 1, "/api/structure_map": 1 };
+  function json(code, o){ return { code: code, body: new TextEncoder().encode(JSON.stringify(o)).buffer, ctype: "application/json" } }
+  async function route(d){
+    var path = d.url.split("?")[0];
+    if (path === "/api/structure_now") {
+      // the gene comes from the main worker, the download happens in the structure worker
+      var i = +new URLSearchParams(d.url.split("?")[1] || "").get("i");
+      var b = await call(main, { op: "brief", i: i });
+      if (b.code !== 200 || !b.text) return json(404, { error: "no gene" });
+      return call(struct, { op: "structure", brief: b.text });
+    }
+    var w = STRUCT[path] ? struct : main;
+    return call(w, { op: "http", method: d.method, url: d.url, body: d.body });
+  }
+  navigator.serviceWorker.addEventListener("message", async function(e){
+    if (!e.data || e.data.t !== "api") return;
+    var port = e.ports[0], r;
+    try { r = await route(e.data) } catch (err) { r = json(500, { error: String(err && err.message || err) }) }
+    port.postMessage({ code: r.code, body: r.body, ctype: r.ctype, fname: r.fname }, r.body ? [r.body] : []);
+  });
+  navigator.serviceWorker.startMessages();
+})();
+</script>
+<link rel="icon" type="image/x-icon" sizes="16x16 20x20 24x24 32x32 40x40 48x48 64x64 96x96 128x128 256x256" href="/icons/ring.ico?v=3">
+<link rel="icon" type="image/png" sizes="256x256" href="/icons/ring-256.png?v=3">
+<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png?v=3">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/app-256.png">
+<style>
+:root{
+  --bg:#F5F7FA; --panel:#FFFFFF; --ink:#16202A; --ink2:#4A5866; --ink3:#7B8794; --rule:#DDE3EA; --rule2:#EDF1F5;
+  --std:#0E7C74; --alt:#C9820A; --inc:#98A4B3;
+  --GTG:#D9480F; --TTG:#7A4FD1; --CTG:#C23B78; --ATT:#00A3B4; --ATC:#5D9C3B; --ATA:#8A6D3B; --ATG:#1B6FB8;
+  --gc:#3E7CC9; --skewp:#0E7C74; --skewn:#C23B78;
+  --hover:#F0F4F8; --sel:#E3F1EF; --shadow:0 1px 2px rgba(22,32,42,.06),0 8px 24px rgba(22,32,42,.06);
+  --font:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --disp:"Segoe UI Variable Display","Segoe UI Variable","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --mono:"Cascadia Mono","Cascadia Code",Consolas,"SFMono-Regular",Menlo,monospace;
+}
+[data-theme=dark]{
+  --bg:#12181F; --panel:#18212A; --ink:#E6ECF2; --ink2:#AEBAC6; --ink3:#7D8A97; --rule:#2A3541; --rule2:#212B35;
+  --std:#2FB5A9; --alt:#E9A93A; --inc:#6B7785; --ATG:#4F9BE0; --GTG:#FF7043; --TTG:#A585F0; --CTG:#E46FA4; --ATT:#3CC8D6; --ATC:#86C565; --ATA:#C1A06A;
+  --gc:#6EA6EC; --skewp:#2FB5A9; --skewn:#E46FA4; --hover:#1E2832; --sel:#173532; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+a.btn{text-decoration:none}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--std);outline-offset:2px;border-radius:6px}
+:root{--sbw:282px}
+html.mini{--sbw:62px}
+@property --sbw{syntax:'<length>';inherits:true;initial-value:282px}
+html.sbanim{transition:--sbw .24s cubic-bezier(.4,0,.2,1)}
+html.sbanim aside,html.sbanim body{overflow:hidden}
+html.sbanim aside *{scrollbar-width:none}
+aside nav button,aside .brand,aside .theme,aside .side-foot{white-space:nowrap}
+.app{display:grid;grid-template-columns:var(--sbw) 1fr;min-height:100vh}
+aside{border-right:1px solid var(--rule);background:var(--panel);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.brand svg{flex:none}
+.brand b{font-family:var(--disp);font-size:17px;letter-spacing:-.01em}
+.brand small{display:block;color:var(--ink3);font-size:12px;margin-top:-2px}
+nav button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;color:var(--ink2);text-align:left}
+nav button:hover{background:var(--hover);color:var(--ink)}
+nav button[aria-current=page]{background:var(--sel);color:var(--ink);font-weight:600}
+nav button svg{width:18px;height:18px;flex:none;opacity:.85}
+nav button:disabled{opacity:.4;cursor:default;background:none}
+.side-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--rule2);color:var(--ink3);font-size:12px}
+.side-foot .who{color:var(--ink2);font-weight:600}
+.team{list-style:none;margin:6px 0 0;padding:0;color:var(--ink2);line-height:1.6}
+.theme{display:flex;align-items:center;gap:8px;border:1px solid var(--rule);background:none;border-radius:8px;padding:6px 10px;margin:10px 0 0;width:100%;color:var(--ink2)}
+main{min-width:0;padding:28px 36px 60px}
+.page{display:none;max-width:1240px;margin:0 auto}
+.page.on{display:block;animation:pgin .16s ease-out}
+@keyframes pgin{from{opacity:.35}to{opacity:1}}
+h1{font-family:var(--disp);font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0;line-height:1.2}
+h2{font-family:var(--disp);font-size:17px;font-weight:600;margin:0 0 4px;letter-spacing:-.005em}
+.sub{color:var(--ink2);margin:6px 0 0;max-width:72ch}
+.muted{color:var(--ink3)}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px;flex-wrap:wrap}
+.org i{font-style:italic}
+.acc{display:inline-flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:999px;padding:2px 10px;font-size:12.5px;color:var(--ink2);background:var(--panel)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--rule);background:var(--panel);border-radius:8px;padding:8px 14px;font-weight:550;color:var(--ink)}
+.btn:hover{border-color:var(--ink3)}
+.btn.primary{background:var(--std);border-color:var(--std);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.btn.small{padding:5px 10px;font-size:13px}
+.btn svg{width:16px;height:16px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px 22px}
+.grid{display:grid;gap:18px}
+.g-ov{grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr)}
+.g2{grid-template-columns:1fr 1fr}
+
+/* start screen */
+.hist{margin-top:22px}
+.hist ul{list-style:none;margin:0;padding:0}
+.hist li{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--rule2)}
+.hist li:first-child{border-top:0}
+.hist .hw{width:150px;flex:none;font-size:12.5px;color:var(--ink2)}
+.hist .ht{flex:1;min-width:0}.hist .ht b{font-size:14px}
+.hist .hn{font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist .hc{font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.hist .hc i{font-style:normal;display:inline-block;width:8px;height:8px;border-radius:2px;margin:0 4px 0 8px}
+.hist .cur{font-size:11.5px;font-weight:700;color:var(--std);border:1px solid var(--std);border-radius:20px;padding:2px 8px;cursor:default;user-select:none}
+.hist .link.off{color:var(--ink3);opacity:.5;cursor:not-allowed;text-decoration:none}
+.curbox{display:flex;align-items:center;gap:16px;padding:18px 22px;margin-bottom:22px;border-left:5px solid var(--std)}
+.curbox[hidden]{display:none!important}
+.cb-ic{width:42px;height:42px;border-radius:50%;background:var(--std);color:#fff;display:grid;place-items:center;flex:none}
+.cb-ic svg{width:22px;height:22px}
+.cb-t{flex:1;min-width:0}.cb-t b{font-size:13px;color:var(--ink2);font-weight:600}
+#curName{font-size:18px;font-weight:650;color:var(--ink);margin:2px 0}
+#curFiles{font-size:12.5px;word-break:break-all}
+.cb-b{display:flex;gap:8px;flex:none}
+.start.has-run h1,.start.has-run .lead,.start.has-run #srcBox{display:none}
+.start{max-width:880px;margin:5vh auto 0}
+.start h1{font-size:34px}
+.start .lead{font-size:16px;color:var(--ink2);max-width:62ch;margin:10px 0 28px}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.filelist{list-style:none;margin:12px 0 16px;padding:0;display:flex;flex-direction:column;gap:6px}
+.filelist label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--rule2);border-radius:8px;cursor:pointer}
+.filelist label:hover{background:var(--hover)}
+.filelist .fn{font-weight:550;word-break:break-all}
+.filelist .ft{font-size:12px;color:var(--ink3)}
+.drop{border:1.5px dashed var(--rule);border-radius:12px;padding:26px 16px;text-align:center;color:var(--ink2);transition:background .15s,border-color .15s;margin:12px 0 14px}
+.drop.over{background:var(--sel);border-color:var(--std)}
+.drop svg{width:28px;height:28px;color:var(--ink3);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--hover);border-radius:6px;padding:3px 8px;font-size:12.5px}
+.chip button{border:0;background:none;padding:0;color:var(--ink3);line-height:1}
+.err{color:#B42318;background:#FEF3F2;border:1px solid #FECDCA;border-radius:8px;padding:8px 12px;margin-top:12px;display:none}
+[data-theme=dark] .err{background:#3A1A18;border-color:#6B2A25;color:#FDA29B}
+
+/* proportion bar */
+.prop{margin:4px 0 22px}
+.prop .bar{display:flex;height:44px;border-radius:10px;overflow:hidden;border:1px solid var(--rule)}
+.prop .bar div{position:relative;min-width:3px}
+.prop .legend{display:flex;gap:28px;margin-top:12px;flex-wrap:wrap}
+.prop .legend div{display:flex;flex-direction:column}
+.prop .legend b{font-family:var(--disp);font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.prop .legend span{color:var(--ink2);font-size:13px;display:flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+
+/* facts */
+dl.facts{display:grid;grid-template-columns:auto 1fr;gap:9px 18px;margin:14px 0 0}
+dl.facts dt{color:var(--ink2)}
+dl.facts dd{margin:0;text-align:right;font-weight:600}
+dl.facts dd small{display:block;font-weight:400;color:var(--ink3);font-size:12px}
+.findings{margin:16px 0 0;padding:16px 0 0;border-top:1px solid var(--rule2)}
+.findings p{margin:0 0 10px;color:var(--ink2)}
+.findings p b{color:var(--ink)}
+
+/* map */
+.mapwrap{position:relative}
+.mapwrap svg{width:100%;height:auto;display:block;overflow:visible}
+.maptools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;padding:5px 11px;font-size:13px;color:var(--ink2)}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--sel);color:var(--ink);font-weight:600}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;padding:8px 10px;border-radius:8px;max-width:280px;z-index:50;display:none;line-height:1.4;box-shadow:var(--shadow)}
+.tip b{font-weight:600}
+.maplegend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:12.5px;color:var(--ink2)}
+.maplegend span{display:inline-flex;align-items:center;gap:6px}
+.gene-arc{cursor:pointer}
+[data-gi]{cursor:pointer}
+.gene-arc:hover{stroke:var(--ink);stroke-width:1}
+
+/* table */
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.search{position:relative;flex:1 1 260px;min-width:260px}
+.search input{width:100%;font-size:13.5px;text-overflow:ellipsis;padding:8px 12px 8px 34px;border:1px solid var(--rule);border-radius:8px;background:var(--panel)}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--ink3)}
+select,.num{padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel)}
+.num{width:90px}
+.tablebox{border:1px solid var(--rule);border-radius:12px;overflow:clip;background:var(--panel)}
+table{width:100%;border-collapse:collapse}
+th{font-weight:600;font-size:12.5px;color:var(--ink2);text-align:center;vertical-align:middle;padding:10px 10px;border-bottom:1px solid var(--rule);background:var(--panel);position:sticky;top:0;white-space:nowrap;user-select:none}
+th.s{cursor:pointer}
+th.s:hover{color:var(--ink)}
+th .ar{opacity:.5;margin-left:3px}
+td{padding:8px 10px;border-bottom:1px solid var(--rule2);white-space:nowrap;text-align:center;vertical-align:middle}
+td.r,th.r{text-align:center}
+td.prod,th.prod{text-align:left}
+td.prod{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
+#tbl{table-layout:auto}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--hover)}
+.codon{font-family:var(--mono);font-weight:600;font-size:13px;padding:0 6px;height:21px;line-height:1;border-radius:5px;color:#fff;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;box-sizing:border-box}
+.grp{display:inline-flex;align-items:center;gap:6px}
+.pager{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;color:var(--ink2);font-size:13px}
+.empty{padding:40px;text-align:center;color:var(--ink3)}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(10,15,20,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(780px,96vw);background:var(--panel);border-left:1px solid var(--rule);z-index:41;transform:translateX(100%);transition:transform .22s ease;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.drawer.on{transform:none}
+.dh{padding:12px 22px 8px;border-bottom:1px solid var(--rule2);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.dh h2{font-size:20px}
+.db{padding:8px 22px 12px;overflow:auto;flex:1}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.kv div{border:1px solid var(--rule2);border-radius:10px;padding:10px 12px}
+.kv>div>span{display:block;font-size:12px;color:var(--ink3)}
+.kv .codon{margin-right:4px}
+.kv b{font-size:15px}
+.seqbox{font-family:var(--mono);font-size:12.5px;line-height:1.65;word-break:break-all;background:var(--bg);border:1px solid var(--rule2);border-radius:10px;padding:12px 14px;margin:6px 0 16px}
+.seqbox .st{background:var(--std);color:#fff;border-radius:3px;padding:0 1px}
+.seqbox .st.a{background:var(--alt)}
+.seqbox .sp{background:#C23B78;color:#fff;border-radius:3px;padding:0 1px}
+.seqbox .sd{background:rgba(201,130,10,.25);border-radius:3px}
+.seqbox .up{color:var(--ink3)}
+.dl{display:flex;gap:8px;flex-wrap:wrap}
+.lbl{font-weight:600;font-size:13px;color:var(--ink2);display:flex;justify-content:space-between;align-items:center}
+
+/* charts */
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--ink2);font-size:11px;font-family:var(--font)}
+.ctable td,.ctable th{padding:9px 10px;white-space:normal}
+@media (max-width:1280px){.bar-in{width:70px}}
+.ctable tbody tr{cursor:default}
+#codonTable td:first-child,#codonTable th:first-child{text-align:left;padding-left:22px}
+#codonTable .codon{min-width:44px;margin-right:4px}
+.bar-in{height:8px;border-radius:4px;background:var(--rule2);overflow:hidden;width:120px;display:inline-block;vertical-align:middle}
+.bar-in i{display:block;height:100%}
+
+/* export */
+.exp-sec{padding:6px 0 10px}
+.exp-sec{border-top:1px solid var(--rule);margin-top:6px;padding-top:16px}
+#expList .exp-sec.wide{grid-column:1/-1}
+.exp-sec.wide .rows{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+@media (max-width:1100px){.exp-sec.wide .rows{grid-template-columns:1fr}}
+.exp-sec>p,.exp-h p{margin:2px 0 4px;font-size:13px}
+.exp-h{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.exp-h .btn{flex:none;margin-top:2px}
+.exp-ic{font-size:0;width:26px;height:26px;flex:none;color:var(--ink3);background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l4 4v14H6z'/%3E%3Cpath d='M14 3v4h4M9 12h6M9 15.5h6'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l4 4v14H6z'/%3E%3Cpath d='M14 3v4h4M9 12h6M9 15.5h6'/%3E%3C/svg%3E") center/contain no-repeat}
+.tree{background:color-mix(in srgb,var(--std) 7%,var(--panel));border:1px solid var(--rule2);border-radius:12px;padding:14px 18px;margin-bottom:14px}
+.tree pre{font-family:var(--font);font-size:13.5px;line-height:1.75;margin:8px 0;white-space:pre-wrap;color:var(--ink)}
+.exp{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule2)}
+.exp:last-child{border-bottom:0}
+.exp b{display:block}
+.exp span{color:var(--ink2);font-size:13px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:.2s;z-index:60;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1;transform:translateX(-50%)}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:14px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:12px}
+ol.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--sel);color:var(--std);display:grid;place-items:center;font-weight:700}
+ol.steps h3{margin:3px 0 4px;font-size:15px}
+ol.steps p{margin:0;color:var(--ink2);max-width:75ch}
+code{font-family:var(--mono);font-size:12.5px;background:var(--hover);padding:1px 5px;border-radius:4px}
+.loading{position:fixed;inset:0;display:none;place-items:center;background:color-mix(in srgb,var(--bg) 72%,transparent);z-index:70}
+.loading .lbox{display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--rule2);border-radius:16px;padding:24px 34px;box-shadow:var(--shadow)}
+.loading .lmsg{font-size:14px;font-weight:600;color:var(--ink)}
+.loading .lsub{font-size:12.5px;color:var(--ink2);margin-top:-8px}
+.loading.on{display:grid}
+.spin{width:36px;height:36px;border:3px solid var(--rule);border-top-color:var(--std);border-radius:50%;animation:sp .8s linear infinite!important;will-change:transform}
+@keyframes sp{to{transform:rotate(360deg)}}
+.logo text{font-family:var(--mono);font-weight:700}
+
+.card{position:fixed;z-index:55;width:430px;background:var(--panel);border:1px solid var(--rule);border-radius:14px;box-shadow:0 12px 40px rgba(10,20,30,.18);padding:14px;display:none;pointer-events:none}
+.card.on{display:block}
+.card .ch{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card .ch b{font-size:15px}
+.card .ch .muted{font-size:12.5px;line-height:1.35;margin-top:2px}
+.cimg{margin:10px 0;border:1px solid var(--rule2);border-radius:10px;overflow:hidden;background:#fff;height:clamp(170px,calc(100vh - 290px),330px);display:grid;place-items:center;position:relative}
+.cimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;padding:10px 10px 26px;box-sizing:border-box}
+.gene-arc:hover{stroke:var(--ink);stroke-width:1.6px;paint-order:stroke}
+#tbody tr[data-gi]:hover td{background:color-mix(in srgb,var(--std) 9%,var(--panel))}
+.csrc{position:absolute;left:8px;bottom:6px;font-size:11px;color:#4A5866;background:rgba(255,255,255,.85);padding:1px 6px;border-radius:4px}
+.cmsg{padding:24px 18px;text-align:center;color:#4A5866;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.cfacts{display:flex;gap:6px;flex-wrap:wrap}
+.cfacts span{font-size:12px;background:var(--hover);border-radius:6px;padding:2px 7px;color:var(--ink2)}
+.chint{font-size:12px;color:var(--ink3);margin-top:8px}
+.spin.sm{width:22px;height:22px;border-width:2.5px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--rule);margin:0 0 10px}
+.tabs button{border:0;background:none;padding:7px 12px;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:550}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--std)}
+.seqbox.tall{max-height:none}
+.sv{position:relative;width:100%;height:max(220px,calc(100vh - 350px));border:1px solid var(--rule2);border-radius:12px;overflow:hidden}
+.sv-big{height:auto;flex:1;min-height:220px;border-radius:14px}
+.big-main{display:flex;flex-direction:column;overflow:hidden!important}
+#bigView:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}
+#bigOther:not([hidden]){flex:1;min-height:0;overflow:auto}
+html.lock{overflow:hidden}
+.big-main{overflow:auto}
+#bigOther .seqbox{font-size:14px}
+/* gene panel never scrolls as a whole: long sequences scroll inside their own box */
+.drawer .db{display:flex;flex-direction:column;overflow:hidden}
+.drawer .db>*{flex:none}
+.drawer .db>.tp:not([hidden]){flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.drawer .db>.tp>*{flex:none}
+.drawer .db>.tp>.seqbox,.drawer .db>.tp .seqbox{flex:0 1 auto;min-height:70px;overflow:auto}
+.sv-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.sv-bar .btn[aria-pressed=true]{background:var(--sel);border-color:var(--std)}
+.sv-foot{margin-top:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.sv-foot .hint{font-size:12px;color:var(--ink3)}
+.zoomer button{min-width:34px;font-size:15px;font-weight:600}
+.zoomer button[data-a=fit]{font-size:13px;font-weight:500}
+.sv-wait{display:flex;gap:14px;align-items:center;padding:28px 18px;border:1px dashed var(--rule);border-radius:12px;color:var(--ink2)}
+.note{background:var(--sel);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--ink2);margin-bottom:10px}
+.src{margin-top:12px;font-size:13px;color:var(--ink2);line-height:1.55}
+.src a{color:var(--std);margin-left:6px}
+.big{position:fixed;inset:0;z-index:80;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(3px);display:none}
+.big.on{display:block}
+.big-in{display:grid;grid-template-columns:300px 1fr;gap:24px;height:100%;padding:24px}
+.big-side{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:20px;overflow:auto}
+.big-main{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:18px;min-width:0}
+.statusbar{white-space:nowrap;overflow:hidden;position:fixed;left:var(--sbw);right:0;bottom:0;height:30px;display:flex;align-items:center;gap:12px;padding:0 18px;font-size:12px;color:var(--ink2);background:var(--panel);border-top:1px solid var(--rule);z-index:30}
+body:not(.loaded) .statusbar{display:none}
+.statusbar .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--std);margin-right:7px;vertical-align:1px}
+.statusbar .dot.run{animation:pl 1.4s ease-in-out infinite}
+.statusbar .dot.off{background:#C23B78}
+#sbStruct{display:flex;align-items:center;gap:9px}
+#sbStruct b{color:var(--ink);font-weight:600}
+.pbar{display:inline-block;width:170px;height:9px;border-radius:9px;background:var(--rule);overflow:hidden;position:relative}
+.pbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--std),#3fb7a9);transition:width .8s ease}
+.pbar:not(.full):not(.off) i{background-image:linear-gradient(90deg,var(--std),#3fb7a9),linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:100% 100%,200% 100%;background-blend-mode:screen;animation:pbshine 1.8s linear infinite}
+@keyframes pbshine{from{background-position:0 0,150% 0}to{background-position:0 0,-50% 0}}
+.pbar.off i{background:#C23B78}
+@keyframes pl{50%{opacity:.25}}
+.link{border:0;background:none;color:var(--std);font-weight:600;padding:0}
+main{padding-bottom:70px}
+main:has(#p-map.on){padding-bottom:26px}
+
+.opt{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--rule2)}
+.opt b{display:block}
+.opt .muted{display:block;font-size:12.5px;word-break:break-all}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink2);margin-top:8px;cursor:pointer}
+.fb{position:fixed;inset:0;z-index:85;background:rgba(10,15,20,.35);display:none;place-items:center}
+.fb.on{display:grid}
+#saveDlg,#redoDlg{left:var(--sbw)}
+.redo-in{width:min(500px,94vw)}
+.redo-f{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:13px}
+.redo-f dt{color:var(--ink3)}
+.redo-f dd{margin:0;color:var(--ink2);word-break:break-all}
+#tourNext:disabled{opacity:.75;cursor:progress}
+.sidebtn{margin-left:auto;width:30px;height:30px;flex:none;display:grid;place-items:center;border:1px solid rgba(255,255,255,.2);background:none;border-radius:8px;color:var(--sidetx);cursor:pointer;padding:0}
+.sidebtn:hover{background:rgba(255,255,255,.1);color:#fff}
+.sidebtn svg{transition:transform .2s}
+html.mini .sidebtn svg{transform:rotate(180deg)}
+html.mini aside{padding-left:8px;padding-right:8px;overflow-x:hidden;scrollbar-width:none}
+html.mini aside::-webkit-scrollbar{display:none}
+html.mini .brand{flex-direction:column;gap:14px;padding:4px 0 16px}
+html.mini .brand>div{display:none}
+html.mini .sidebtn{margin:0}
+html.mini aside nav button{justify-content:center;gap:0;font-size:0;padding:11px 0}
+html.mini aside nav button svg{width:20px;height:20px}
+html.mini .side-foot{padding:12px 0 0}
+html.mini .side-foot .theme{justify-content:center;padding:8px 0}
+html.mini .side-foot .theme span,html.mini .side-foot .copy{display:none}
+.side-foot .copy{margin-top:12px;font-size:11.5px;color:var(--sidetx);opacity:.75;text-align:center}
+.save-in{width:min(600px,94vw)}
+.save-b{padding:16px 18px;overflow:auto}
+.save-b .tree{margin:0}
+.save-b #saveWhere{color:var(--ink);font-weight:600;word-break:break-all}
+.xbtn{width:34px;height:34px;flex:none;display:grid;place-items:center;border:1px solid var(--rule);border-radius:9px;background:var(--panel);color:var(--ink2);font-size:16px;line-height:1;cursor:pointer;padding:0}
+.xbtn:hover{background:var(--hover);color:var(--ink)}
+.fb-in{width:min(640px,94vw);max-height:80vh;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--rule);border-radius:14px;box-shadow:var(--shadow)}
+.fb-h,.fb-f{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;gap:12px}
+.fb-h{border-bottom:1px solid var(--rule2)}
+.fb-f{border-top:1px solid var(--rule2)}
+.fb-path{display:flex;gap:10px;align-items:center;padding:10px 18px;font-size:13px;color:var(--ink2);word-break:break-all}
+.fb-list{list-style:none;margin:0;padding:4px 8px;overflow:auto;flex:1;min-height:200px}
+.fb-list button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;text-align:left}
+.fb-list button:hover{background:var(--hover)}
+.fb-list svg{width:18px;height:18px;color:var(--alt);flex:none}
+
+.locs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.locs button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;border:1px solid var(--rule);background:var(--panel);border-radius:10px;padding:10px 12px;min-width:0}
+.locs button span{font-size:12px;color:var(--ink3);word-break:break-all}
+.locs button:hover{border-color:var(--ink3)}
+.locs button[aria-checked=true]{border-color:var(--std);background:var(--sel);box-shadow:inset 0 0 0 1px var(--std)}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--ink2);margin-top:14px}
+.fld input{font-weight:400;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel)}
+@media (max-width:1280px){#tbl th:nth-child(10),#tbl td:nth-child(10),#tbl th:nth-child(8),#tbl td:nth-child(8){display:none}}
+@media (max-width:1150px){#tbl th:nth-child(5),#tbl td:nth-child(5),#tbl th:nth-child(6),#tbl td:nth-child(6),#tbl th:nth-child(12),#tbl td:nth-child(12){display:none}}
+@media (max-width:980px){#tbl th:nth-child(3),#tbl td:nth-child(3),#tbl th:nth-child(4),#tbl td:nth-child(4){display:none}}
+
+.tour{position:fixed;inset:0;z-index:90;background:rgba(10,15,20,.45);display:none;place-items:center;padding:20px}
+.tour.on{display:grid}
+.tour-in{width:min(680px,96vw);max-height:92vh;display:flex;flex-direction:column;background:var(--panel);border-radius:18px;box-shadow:0 24px 70px rgba(10,20,30,.3);overflow:hidden}
+.tour-dots{display:flex;align-items:center;gap:6px;padding:18px 26px 0}
+.tour-dots i{width:22px;height:4px;border-radius:2px;background:var(--rule)}
+.tour-dots i.on{background:var(--std)}
+.tour-dots i.done{background:color-mix(in srgb,var(--std) 45%,var(--rule))}
+.tour-dots span{margin-left:8px;font-size:12px;color:var(--ink3)}
+.tour-body{padding:16px 26px 8px;overflow:auto}
+.tour-body h2{font-size:22px;margin:4px 0 6px}
+.t-sub{color:var(--ink2);margin:0 0 16px}
+.tour-f{display:flex;gap:8px;align-items:center;padding:16px 26px;border-top:1px solid var(--rule2)}
+.t-hero{text-align:center;padding:10px 10px 4px}
+.t-hero img{display:block;margin:0 auto 10px}
+.t-hero p{color:var(--ink2);max-width:52ch;margin:6px auto 0}
+.t-feat{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.t-feat li{border:1px solid var(--rule2);border-radius:12px;padding:12px}
+.t-feat b{display:block;margin-bottom:2px}
+.t-feat span{font-size:13px;color:var(--ink2)}
+.pcards{display:flex;flex-direction:column;gap:8px}
+.pcards button{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1px solid var(--rule);background:var(--panel);border-radius:12px;padding:12px 14px}
+.pcards button:hover{border-color:var(--ink3)}
+.pcards button[aria-checked=true]{border-color:var(--std);background:var(--sel);box-shadow:inset 0 0 0 1px var(--std)}
+.pcards svg{width:26px;height:26px;color:var(--alt);flex:none;margin-top:2px}
+.pc-t{display:flex;flex-direction:column;min-width:0}
+.pc-t b em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--std);background:var(--sel);border-radius:999px;padding:1px 8px;margin-left:6px}
+.pc-t>span{font-size:12.5px;color:var(--ink3);word-break:break-all}
+.pc-t .pc-s{color:var(--ink2);margin-top:2px}
+.pcards .other{justify-content:center;color:var(--std);font-weight:600;border-style:dashed}
+.t-steps{margin:0;padding:0;list-style:none;counter-reset:t;display:grid;gap:12px}
+.t-steps li{counter-increment:t;position:relative;padding-left:40px;min-height:28px}
+.t-steps li::before{position:absolute;left:0;top:0;content:counter(t);width:26px;height:26px;border-radius:50%;background:var(--sel);color:var(--std);display:grid;place-items:center;font-weight:700;font-size:13px}
+.t-steps b{display:block}
+.t-steps span{color:var(--ink2);font-size:13.5px}
+.outbox{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px;padding:14px 22px}
+.outbox b{display:block}
+.outbox .muted{font-size:12.5px;word-break:break-all}
+@media (max-width:700px){.t-feat{grid-template-columns:1fr}}
+
+/* ---- colour and fit ---- */
+:root{--bg:#ECF2F3;--side:#0F3B39;--side2:#16504D;--sidetx:#BFDAD6;--head:#0E3B39;--h2:#0E6A62;--thbg:#F1F7F6}
+[data-theme=dark]{--bg:#0F161C;--side:#0A1F1E;--side2:#123331;--sidetx:#9DC4BF;--head:#8FE0D5;--h2:#5FC9BC;--thbg:#1C2730}
+aside{background:linear-gradient(180deg,var(--side),var(--side2));border-right:0;color:var(--sidetx)}
+aside .brand b{color:#fff}
+aside .brand small{color:var(--sidetx)}
+aside nav button{color:var(--sidetx)}
+aside nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+aside nav button[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+aside nav button:disabled:hover{background:none;color:var(--sidetx)}
+aside .side-foot{border-top-color:rgba(255,255,255,.12);margin-top:auto}
+aside{overflow-y:auto}
+@media (max-height:660px){aside{padding-top:14px;padding-bottom:10px}aside nav button{padding-top:6px;padding-bottom:6px}}
+aside .theme{border-color:rgba(255,255,255,.22);color:var(--sidetx)}
+aside .theme:hover{background:rgba(255,255,255,.08);color:#fff}
+h1{color:var(--head)}
+.panel h2,.start h2{color:var(--h2)}
+.panel{box-shadow:0 1px 2px rgba(14,59,57,.05)}
+th{background:var(--thbg)}
+.statusbar{background:var(--panel)}
+.btn:not(.primary){color:var(--h2)}
+.exp b{color:var(--head)}
+dl.facts dt{color:var(--ink2)}
+.prop .legend b{color:var(--head)}
+#miniMap svg{max-height:max(560px,calc(100vh - 120px));margin-top:4px}
+.mapgrid{display:grid;grid-template-columns:1fr 230px;gap:18px;padding:14px}
+.mapside{display:flex;flex-direction:column;gap:6px}
+.mapside .lbl{font-size:12.5px;font-weight:600;color:var(--ink2);margin-top:8px}
+.mapside .seg{align-self:flex-start}
+.mapside .maplegend{flex-direction:column;align-items:flex-start;gap:6px;margin:0}
+.mapside .mzh{font-size:12.5px;margin-top:auto}
+@media (max-width:1000px){.mapgrid{grid-template-columns:1fr}}
+@media (max-height:700px){.mapside{gap:3px}.mapside .lbl{margin-top:4px}.mapside .maplegend{gap:2px}.mapgrid{padding:10px}}
+.mapzoom{position:relative;height:max(380px,calc(100vh - 176px));min-height:380px;border:1px solid var(--rule2);border-radius:14px;overflow:hidden;background:var(--panel);touch-action:none;cursor:grab}
+.mapzoom.drag{cursor:grabbing}
+.mapzoom #bigMap{position:absolute;inset:0}
+.mapzoom #bigMap svg{width:100%;height:100%}
+.mz-btns{position:absolute;top:12px;right:12px;z-index:2;box-shadow:0 2px 8px rgba(10,20,30,.08)}
+.mz-hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--ink2);pointer-events:none;background:color-mix(in srgb,var(--panel) 88%,transparent);padding:3px 9px;border-radius:6px;border:1px solid var(--rule2)}
+.logo svg{max-height:150px}
+.explain{font-size:13px;color:var(--ink2);margin:8px 0 0;background:var(--sel);border-radius:8px;padding:8px 12px}
+#expList{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+#expList .exp-sec.first{border-top:0;margin-top:0;padding-top:2px}
+#expList .exp{padding:10px 0}
+.pipe-wrap{margin-bottom:18px}
+.pipe{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:10px 0 0;padding:0;counter-reset:st}
+.pipe li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 10px 16px;border-radius:14px;background:color-mix(in srgb,var(--std) 6%,var(--panel));border:1px solid var(--rule2);counter-increment:st}
+.pipe li::before{content:counter(st);position:absolute;top:10px;left:12px;width:22px;height:22px;border-radius:50%;background:var(--std);color:#fff;font-size:12px;font-weight:700;line-height:22px}
+.pipe li+li::after{content:"";position:absolute;left:-13px;top:62px;border:6px solid transparent;border-left:8px solid var(--ink3)}
+.pipe svg{width:100%;max-width:190px;height:auto;margin:6px 0 10px}
+.pipe b{font-size:14px;color:var(--ink)}
+.pipe span{font-size:12.5px;color:var(--ink2);margin-top:2px}
+.pipe text{font-family:var(--font);text-anchor:middle;font-size:9px;font-weight:700;fill:#fff}
+.pipe .doc path{fill:var(--panel);stroke:var(--ink3);stroke-width:1.5}
+.pipe .doc .fold{fill:none}
+.pipe .tag.t1{fill:var(--std)}.pipe .tag.t2{fill:var(--alt)}
+.pipe .ln{fill:var(--rule)}
+.pipe .seq{font-family:var(--mono);font-size:8px;fill:var(--ink2);text-anchor:start;font-weight:500}
+.pipe .strand{fill:none;stroke-width:4;stroke-linecap:round}.pipe .s1{stroke:var(--std)}.pipe .s2{stroke:#6EA6EC}
+.pipe .rungs line{stroke:var(--rule);stroke-width:2.5}
+.pipe .gene{fill:var(--alt)}
+.pipe .cut{stroke:#C23B78;stroke-width:1.6;stroke-dasharray:4 3;fill:none}
+.pipe .tiles .hl{fill:var(--alt)}
+.pipe .bigl{font-size:24px;font-family:var(--mono)}
+.pipe .rest{font-family:var(--mono);font-size:14px;fill:var(--ink3);text-anchor:start;font-weight:500}
+.pipe .brace{fill:none;stroke:var(--ink3);stroke-width:1.5}
+.pipe .lab{fill:var(--ink2);font-size:10px;font-weight:600}
+.pipe .bin path{stroke-width:1.5}
+.pipe .bin.std path{fill:var(--std)}.pipe .bin.alt path{fill:var(--alt)}.pipe .bin.inc path{fill:var(--inc)}
+.pipe .bin .n{font-size:8.5px;font-weight:600;opacity:.92}
+.pipe .drop{fill:none;stroke:var(--ink3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pipe .ring{fill:none;stroke:var(--alt);stroke-width:11}
+.pipe .ring2{fill:none;stroke:var(--std);stroke-width:11;transform:rotate(-90deg);transform-origin:36px 54px}
+.pipe .bars rect{fill:var(--std)}.pipe .bars .a{fill:var(--alt)}
+.pipe .helix{fill:none;stroke:#A585F0;stroke-width:3;stroke-linecap:round}
+@media (max-width:1100px){.pipe{grid-template-columns:repeat(3,1fr)}.pipe li+li::after{display:none}}
+.jump{display:flex;align-items:center;gap:8px;font-size:13px}
+.jump input{width:130px;padding:5px 9px;border:1px solid var(--rule);border-radius:8px;background:var(--panel)}
+.pager{flex-wrap:wrap;gap:10px}
+tr.flash td{background:color-mix(in srgb,var(--alt) 22%,transparent);transition:background .3s}
+@media (max-width:1100px){#expList{grid-template-columns:1fr}}
+@media (max-width:1050px){.g-ov,.g2,.sources{grid-template-columns:1fr}}
+@media (max-width:760px){.statusbar{left:0}.big-in{grid-template-columns:1fr}.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap}nav{display:flex;flex-wrap:wrap}nav button{width:auto}.side-foot,.group-box{display:none}main{padding:20px 16px}}
+/* Windows 'animation effects' off: keep things quick but still smooth, and never freeze the loading spinner */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}.pbar i{animation:none!important}}
+/* switching theme: no fades, so every colour changes in the same frame */
+html.tsw *,html.tsw *::before,html.tsw *::after{transition:none!important}
+#report{display:none}
+@page{size:A4;margin:16mm 15mm 16mm 15mm}
+@media print{
+  body.printing>*:not(#report){display:none!important}
+  body.printing{background:#fff;color:#111;font-size:10pt;line-height:1.45}
+  body.printing #report{display:block}
+  #report h1{font-size:20pt;margin:4pt 0 2pt;letter-spacing:-.01em;color:#111}
+  #report h2{font-size:12.5pt;margin:16pt 0 6pt;color:#0E5F59;break-after:avoid;page-break-after:avoid}
+  .r-head{border-bottom:2px solid #0E7C74;padding-bottom:10pt;margin-bottom:6pt}
+  .r-course{font-size:9.5pt;color:#555}
+  .r-org{font-size:12pt;margin:0 0 10pt;color:#333}
+  .r-meta,.r-kv{border-collapse:collapse;width:100%;font-size:9.5pt}
+  .r-meta th,.r-kv th{text-align:left;font-weight:600;color:#444;width:30%;padding:3pt 8pt 3pt 0;vertical-align:top}
+  .r-meta td,.r-kv td{padding:3pt 0;vertical-align:top}
+  .r-kv{margin-top:8pt}
+  .r-t{border-collapse:collapse;width:100%;font-size:9.5pt;break-inside:auto}
+  .r-t th{background:#EEF3F2;text-align:center;vertical-align:middle;font-weight:600;padding:4pt 6pt;border-bottom:1px solid #9BB;position:static;color:#222}
+  .r-t td{padding:3.5pt 6pt;border-bottom:1px solid #DDE3EA;white-space:normal;color:#111;text-align:center;vertical-align:middle}
+  .r-small td:nth-child(2),.r-small th:nth-child(2){text-align:left}
+  .r-t tr{break-inside:avoid;page-break-inside:avoid}
+  .r-t .n{text-align:center;white-space:nowrap}
+  .r-t td.pos{white-space:nowrap}
+  .r-fig.r-map svg{max-height:118mm}
+  .r-fig.r-len svg{max-height:62mm}
+  .r-t tr.tot td{font-weight:700;border-top:1.5px solid #444}
+  .r-narrow{width:55%}
+  .r-small{font-size:8.8pt}
+  .r-bar{display:flex;height:10pt;border-radius:3pt;overflow:hidden;margin:8pt 0 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .r-fig{break-inside:avoid;page-break-inside:avoid}
+  .r-fig svg{width:100%;height:auto;display:block;margin:0 auto}
+  .r-fig text{font-family:inherit}
+  .r-cap{font-size:8.8pt;color:#555;margin:6pt 0 0}
+  .r-break{break-before:page;page-break-before:always}
+  .r-ol{padding-left:16pt;margin:0}
+  .r-ol li{margin-bottom:5pt}
+  #report *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/* dark mode in the same green family as the side bar */
+[data-theme=dark]{--bg:#0C1514;--panel:#121E1C;--ink:#E4EEEC;--ink2:#AABDB9;--ink3:#7A8E8A;--rule:#24332F;--rule2:#1B2826;--hover:#182724;--sel:#163430;--thbg:#16231F;--inc:#748582}
+/* settings page */
+.set{margin-bottom:14px}
+.set h2{margin:0 0 4px}
+.set-r{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:14px 0;border-top:1px solid var(--rule2)}
+.set h2+.set-r{border-top:0}
+html.web #setWarn+.set-r{border-top:0}
+.set-r>div:first-child{min-width:0}
+.set-r b{display:block;font-weight:600}
+.set-r span{font-size:13px;color:var(--ink3);word-break:break-word}
+.set-r .dl{flex:none;margin:0}
+.warn{margin:6px 0 4px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--alt) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--alt) 40%,var(--rule));color:var(--ink);font-size:13px}
+html.web .desk{display:none!important}
+html:not(.web) .webonly{display:none!important}
+.pcards .ic{width:26px;height:26px;flex:none;margin-top:2px;color:var(--std)}
+.t-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 4px}
+.t-pick button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;border:1.5px solid var(--rule);border-radius:12px;background:var(--panel);color:var(--ink)}
+.t-pick button:hover{border-color:var(--std);background:var(--hover)}
+.t-pick button b{font-size:15px}
+.t-pick button span{font-size:12.5px;color:var(--ink2)}
+@media (max-width:600px){.t-pick{grid-template-columns:1fr}}
+/* the setup stays in one place so its buttons do not jump between steps */
+.tour{place-items:start center!important;padding-top:max(20px,8vh)!important}
+.tour-in{min-height:min(500px,84vh)}
+.tour-body{flex:1}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="var(--rule)" stroke-width="5"/><path d="M15 3 A12 12 0 0 1 26.4 18.7" fill="none" stroke="var(--std)" stroke-width="5"/><path d="M26.4 18.7 A12 12 0 0 1 19 26.3" fill="none" stroke="var(--alt)" stroke-width="5"/></svg>
+    <div><b>ORF Sorter</b><small>Start codon analysis</small></div>
+    <button class="sidebtn" id="sideBtn" aria-label="Collapse the side bar" title="Collapse the side bar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+  </div>
+  <nav id="nav">
+    <button data-p="start" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5a1 1 0 0 1 1-1h9l6 6v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z"/><path d="M14 4v6h6"/></svg>Files</button>
+    <button data-p="overview" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</button>
+    <button data-p="map" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3.5v3"/></svg>Genome Map</button>
+    <button data-p="genes" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Genes</button>
+    <button data-p="codons" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Start Codons</button>
+    <button data-p="export" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export</button>
+    <button data-p="method"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Method</button>
+    <button data-p="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>Settings</button>
+  </nav>
+  <div class="side-foot">
+    <div class="copy">© Yahya Automation</div>
+  </div>
+</aside>
+
+<main>
+<!-- start -->
+<section class="page on" id="p-start">
+  <div class="start">
+    <div class="panel curbox" id="curBox" hidden>
+      <div class="cb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l5 5L20 7"/></svg></div>
+      <div class="cb-t"><b>Current analysis</b><div id="curName"></div><div class="muted" id="curFiles"></div></div>
+      <div class="cb-b"><button class="btn primary" id="curView">View results</button><button class="btn" id="curNew">Analyse new files</button></div>
+    </div>
+    <h1>Sort predicted genes by start codon</h1>
+    <p class="lead">Load the GeneMark gene predictions and the genome. Every gene is read from its first codon and sorted into standard (ATG) and alternative start codon files, with a full analysis of the result.</p>
+    <div class="sources" id="srcBox">
+      <div class="panel" id="seqPanel">
+        <div id="seqSetup" hidden>
+          <h2>Input folder</h2>
+          <p class="muted" style="margin:4px 0 16px;font-size:13px">No input folder is set up yet. It takes a minute and only happens once.</p>
+          <button class="btn primary" id="setupBtn">Set up folders</button>
+        </div>
+        <div id="seqReady" hidden>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+            <div style="min-width:0"><h2>Input folder</h2><p class="muted" id="projFolder" style="margin:0;font-size:12.5px;word-break:break-all"></p></div>
+          </div>
+          <div class="dl" style="margin:12px 0 0"><button class="btn small" id="openBtn">Open in File Explorer</button><button class="btn small" id="refreshBtn">Refresh</button></div>
+          <ul class="filelist" id="projList"></ul>
+          <button class="btn primary" id="projBtn" disabled>Analyse selected files</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Add other files</h2>
+        <p class="muted" style="margin:0;font-size:13px">GeneMark output (gene sequences, LST, GFF) plus the genome FASTA</p>
+        <div class="drop" id="drop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          <div>Drop files here or <button class="btn small" id="pickBtn" type="button">Choose files</button></div>
+          <input type="file" id="picker" multiple hidden>
+        </div>
+        <div class="chips" id="chips"></div>
+        <button class="btn primary" id="upBtn" disabled>Analyse these files</button>
+      </div>
+    </div>
+    <div class="err" id="err"></div>
+    <div class="panel hist" id="histBox" hidden>
+      <h2>History</h2>
+      <p class="muted" style="margin:2px 0 10px;font-size:13px">Every analysis you have run. Open one to see its results again.</p>
+      <ul id="histList"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- overview -->
+<section class="page" id="p-overview">
+  <div class="head">
+    <div>
+      <h1 class="org" id="orgName"></h1>
+      <div class="acc" id="accPills"></div>
+    </div>
+    <div style="display:flex;gap:8px"><button class="btn" data-go="genes">Browse genes</button><button class="btn primary" data-go="export">Export results</button></div>
+  </div>
+  <div class="prop" id="prop"></div>
+  <div class="grid g-ov">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+        <div><h2>Genome Map</h2><div class="muted" style="font-size:13px">Every predicted gene, coloured by its start codon</div></div>
+        <button class="btn small" data-go="map">Open full map</button>
+      </div>
+      <div class="mapwrap" id="miniMap"></div>
+    </div>
+    <div class="panel">
+      <h2>Genome facts</h2>
+      <dl class="facts" id="facts"></dl>
+      <div class="findings" id="findings"></div>
+    </div>
+  </div>
+</section>
+
+<!-- map -->
+<section class="page" id="p-map">
+  <div class="head" style="margin-bottom:10px">
+    <div><h1>Genome Map</h1><p class="sub">Genes on both strands, with GC content and GC skew inside. Click a gene to open it.</p></div>
+  </div>
+  <div class="panel mapgrid">
+    <div class="mapzoom" id="mapZoom">
+      <div class="seg zoomer mz-btns" aria-label="Zoom the map"><button data-z="out" title="Zoom out" aria-label="Zoom out">−</button><button data-z="in" title="Zoom in" aria-label="Zoom in">+</button><button data-z="reset" title="Show the whole genome">Reset</button></div>
+      <div class="mapwrap" id="bigMap"></div>
+    </div>
+    <div class="mapside">
+      <div class="lbl">Colour genes by</div>
+      <div class="seg" id="colorMode"><button aria-pressed="true" data-m="group">Group</button><button aria-pressed="false" data-m="codon">Start codon</button></div>
+      <div class="lbl">Show</div>
+      <div class="seg" id="showMode"><button aria-pressed="true" data-s="all">All</button><button aria-pressed="false" data-s="Alternative">Alternative only</button></div>
+      <div class="lbl">Legend</div>
+      <div class="maplegend" id="mapLegend"></div>
+      <p class="muted mzh">Pinch with two fingers or use + and − to zoom. Drag to move around.</p>
+    </div>
+  </div>
+</section>
+
+<!-- genes -->
+<section class="page" id="p-genes">
+  <div class="head"><div><h1>Genes</h1><p class="sub" id="genesSub"></p></div>
+    <button class="btn" id="dlView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download this view</button></div>
+  <div class="filters">
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search gene, protein or DNA motif" title="Type a gene number (e.g. 25), a gene name (katG), a protein name (kinase) or a DNA motif (AGGAGG)"></div>
+    <div class="seg" id="grpSeg"><button aria-pressed="true" data-g="">All</button><button aria-pressed="false" data-g="Standard">ATG</button><button aria-pressed="false" data-g="Alternative">Alternative</button><button aria-pressed="false" data-g="Incomplete">Incomplete</button></div>
+    <select id="codonSel" aria-label="Start codon"><option value="">Any start codon</option></select>
+    <select id="strandSel" aria-label="Strand"><option value="">Both strands</option><option value="+">+ strand</option><option value="-">− strand</option></select>
+    <input class="num" id="minLen" type="number" min="0" step="50" placeholder="Min nt" aria-label="Minimum length">
+  </div>
+  <div class="tablebox">
+    <div>
+      <table id="tbl"><thead><tr>
+        <th class="s r" data-k="1">#<span class="ar"></span></th><th class="s" data-k="2">Gene<span class="ar"></span></th><th class="prod">Product</th>
+        <th class="s" data-k="4">Strand<span class="ar"></span></th><th class="s r" data-k="7">Left<span class="ar"></span></th><th class="s r" data-k="8">Right<span class="ar"></span></th>
+        <th class="s r" data-k="9">Length (nt)<span class="ar"></span></th><th class="s r" data-k="10">aa<span class="ar"></span></th>
+        <th class="s" data-k="11">Start<span class="ar"></span></th><th class="s" data-k="12">Stop<span class="ar"></span></th><th class="s" data-k="13">Group<span class="ar"></span></th><th class="s r" data-k="14">GC %<span class="ar"></span></th>
+      </tr></thead><tbody id="tbody"></tbody></table>
+    </div>
+    <div class="pager"><span id="pinfo"></span>
+      <form class="jump" id="jumpForm"><label for="jumpIn">Go to genes</label><input id="jumpIn" placeholder="e.g. 1001-1050" autocomplete="off"><button class="btn small" type="submit">Go</button></form>
+      <span style="display:flex;gap:6px"><button class="btn small" id="prev">Previous</button><button class="btn small" id="next">Next</button></span></div>
+  </div>
+</section>
+
+<!-- codons -->
+<section class="page" id="p-codons">
+  <div class="head"><div><h1>Start Codons</h1><p class="sub">How often each start codon is used, what those genes look like, and whether a Shine–Dalgarno ribosome binding site sits in front of them.</p></div></div>
+  <div class="grid" style="gap:18px">
+    <div class="tablebox"><table class="ctable" id="codonTable"></table></div>
+    <div class="grid g2">
+      <div class="panel chart"><h2>Gene length by start group</h2><div class="muted" style="font-size:13px;margin-bottom:8px">Number of complete genes in each 300 nt length range</div><div id="lenChart"></div></div>
+      <div class="panel chart"><h2>Stop codon usage</h2><div class="muted" style="font-size:13px;margin-bottom:8px">TAA, TAG and TGA across all genes</div><div id="stopChart"></div></div>
+    </div>
+    <div class="grid g2">
+      <div class="panel chart"><h2>Upstream of ATG genes</h2><div class="muted" style="font-size:13px;margin-bottom:8px">The 20 bases just before the start codon, stacked by how common each base is at that position.</div><div id="logoStd" class="logo"></div>
+        <p class="explain">Taller Letter = More Common. The <b>G and A bump around −12 to −7</b> is the Shine–Dalgarno site, the "landing pad" the ribosome uses to find the start codon.</p></div>
+      <div class="panel chart"><h2>Upstream of alternative start genes</h2><div class="muted" style="font-size:13px;margin-bottom:8px">The same 20 bases for genes that start with GTG, TTG and the other alternatives.</div><div id="logoAlt" class="logo"></div>
+        <p class="explain">If the bump looks similar to the ATG chart, alternative start genes use the same ribosome landing pad, so the ribosome still finds them normally.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- export -->
+<section class="page" id="p-export">
+  <div class="head"><div><h1>Export</h1><p class="sub">The two separated ORF files are the main output. Everything else supports the analysis.</p></div>
+    <div style="display:flex;gap:8px"><a class="btn" href="/api/download_all" download>Download all (ZIP)</a><button class="btn" id="printBtn">Print report</button><button class="btn primary" id="saveAll">Save all to output folder</button></div></div>
+  <div class="panel outbox"><div><b>Output folder</b><span class="muted" id="outPath"></span></div><div class="dl"><button class="btn small" id="openOut">Open in File Explorer</button></div></div>
+  <div class="panel" id="expList"></div>
+</section>
+
+<!-- settings -->
+<section class="page" id="p-settings">
+  <div class="head"><div><h1>Settings</h1><p class="sub">The few things worth changing.</p></div></div>
+  <div class="panel set">
+    <h2>Appearance</h2>
+    <div class="set-r"><div><b>Theme</b><span>Match my computer follows the light or dark setting of your system.</span></div>
+      <div class="seg" id="setTheme"><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="system">Match my computer</button></div></div>
+  </div>
+  <div class="panel set">
+    <h2>3D structures</h2>
+    <div class="set-r desk"><div><b>Mode</b><span id="setModeTxt"></span></div>
+      <div class="seg" id="setMode"><button data-v="online">Online</button><button data-v="offline">Offline</button></div></div>
+    <p class="warn desk" id="setWarn" hidden>Offline mode downloads the structure of every gene in the background. The first time takes a long while (often 30 to 60 minutes for one genome) and needs a few hundred MB of disk space per genome.</p>
+    <div class="set-r"><div><b>Saved structures</b><span id="setCache">Checking…</span></div><button class="btn small" id="setClear">Clear</button></div>
+  </div>
+  <div class="panel set desk" id="setFolders">
+    <h2>Folders</h2>
+    <div class="set-r"><div><b>Input folder</b><span id="setIn"></span></div><div class="dl"><button class="btn small" data-open="input">Open</button><button class="btn small" data-change="input">Change</button></div></div>
+    <div class="set-r"><div><b>Output folder</b><span id="setOut"></span></div><div class="dl"><button class="btn small" data-open="output">Open</button><button class="btn small" data-change="output">Change</button></div></div>
+  </div>
+  <div class="panel set webonly">
+    <h2>Desktop app</h2>
+    <div class="set-r"><div><b>ORF Sorter for Windows</b><span>Reads your folders directly, saves results next to them and can keep every 3D structure for use without internet.</span></div><a class="btn primary small" href="/download">Download</a></div>
+  </div>
+</section>
+
+<!-- method -->
+<section class="page" id="p-method">
+  <div class="head"><div><h1>Method</h1><p class="sub">What the program does, step by step.</p></div></div>
+  <div class="panel pipe-wrap"><h2>How a gene travels through the program</h2>
+  <ol class="pipe">
+    <li>
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <g class="doc"><path d="M22 14h38l14 14v66a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z"/><path class="fold" d="M60 14v14h14"/>
+          <rect class="tag t1" x="24" y="40" width="30" height="12" rx="3"/><text x="39" y="49.5">GFF</text>
+          <rect class="ln" x="26" y="60" width="40" height="4" rx="2"/><rect class="ln" x="26" y="70" width="32" height="4" rx="2"/><rect class="ln" x="26" y="80" width="36" height="4" rx="2"/></g>
+        <g class="doc" transform="translate(64 8)"><path d="M22 14h38l14 14v66a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z"/><path class="fold" d="M60 14v14h14"/>
+          <rect class="tag t2" x="24" y="40" width="40" height="12" rx="3"/><text x="44" y="49.5">FASTA</text>
+          <text class="seq" x="26" y="66">ATGGCC</text><text class="seq" x="26" y="76">GTGACC</text><text class="seq" x="26" y="86">TTGCAG</text></g>
+      </svg>
+      <b>Load the files</b><span>GeneMark's gene list and the genome sequence</span>
+    </li>
+    <li>
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <path class="strand s1" d="M6 40 C 26 20, 46 20, 66 40 S 106 60, 126 40 S 146 20, 156 30"/>
+        <path class="strand s2" d="M6 70 C 26 90, 46 90, 66 70 S 106 50, 126 70 S 146 90, 156 80"/>
+        <g class="rungs"><line x1="16" y1="33" x2="16" y2="77"/><line x1="36" y1="26" x2="36" y2="84"/><line x1="56" y1="32" x2="56" y2="78"/><line x1="96" y1="51" x2="96" y2="59"/><line x1="116" y1="45" x2="116" y2="65"/><line x1="136" y1="30" x2="136" y2="80"/></g>
+        <rect class="gene" x="40" y="94" width="78" height="12" rx="3"/><path class="gene" d="M118 92 l10 8 l-10 8z"/>
+        <path class="cut" d="M40 10 V90 M128 10 V90"/>
+      </svg>
+      <b>Cut out each gene</b><span>using its start, end and strand</span>
+    </li>
+    <li>
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <g class="tiles"><rect class="hl" x="8" y="30" width="30" height="40" rx="7"/><rect class="hl" x="42" y="30" width="30" height="40" rx="7"/><rect class="hl" x="76" y="30" width="30" height="40" rx="7"/></g>
+        <text class="bigl" x="23" y="59">G</text><text class="bigl" x="57" y="59">T</text><text class="bigl" x="91" y="59">G</text>
+        <text class="rest" x="112" y="55">ACC…</text>
+        <path class="brace" d="M10 80 q0 8 8 8 h30 q8 0 9 8 q1 -8 9 -8 h30 q8 0 8 -8"/>
+        <text class="lab" x="57" y="108">start codon</text>
+      </svg>
+      <b>Read the first 3 bases</b><span>this is the gene's start codon</span>
+    </li>
+    <li>
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <g class="bin std"><path d="M6 44h42l-4 52H10z"/><text x="27" y="70">ATG</text><text class="n" x="27" y="86" id="pipeStd"></text></g>
+        <g class="bin alt"><path d="M58 44h44l-4 52H62z"/><text x="80" y="66">GTG</text><text x="80" y="78">TTG…</text><text class="n" x="80" y="92" id="pipeAlt"></text></g>
+        <g class="bin inc"><path d="M112 44h42l-4 52h-34z"/><text x="133" y="70">none</text><text class="n" x="133" y="86" id="pipeInc"></text></g>
+        <path class="drop" d="M80 6 v26 M70 22 l10 10 l10 -10"/>
+      </svg>
+      <b>Sort into three files</b><span>standard, alternative, incomplete</span>
+    </li>
+    <li>
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <circle class="ring" cx="36" cy="54" r="26"/><circle class="ring2" cx="36" cy="54" r="26" stroke-dasharray="100 64"/>
+        <g class="bars"><rect x="78" y="62" width="12" height="30" rx="2"/><rect x="94" y="40" width="12" height="52" rx="2"/><rect class="a" x="110" y="50" width="12" height="42" rx="2"/><rect x="126" y="70" width="12" height="22" rx="2"/></g>
+        <path class="helix" d="M74 22 c8 -10 16 10 24 0 s16 10 24 0 s16 10 24 0"/>
+      </svg>
+      <b>Analyse and report</b><span>maps, charts, 3D proteins, exports</span>
+    </li>
+  </ol></div>
+  <div class="panel">
+    <ol class="steps">
+      <li><div><h3>Read the GeneMark output</h3><p>The file type is detected from its contents: GeneMark gene nucleotide FASTA, LST gene list, or GFF/GFF3 annotation. LST and GFF only hold positions, so the genome FASTA is loaded too and each gene is cut out of it using its left end, right end and strand. Genes on the minus strand are reverse complemented so every gene reads 5′ to 3′.</p></div></li>
+      <li><div><h3>Read each start codon</h3><p>The first three bases of every gene are its start codon. Genes that run off the end of the sequence (marked &lt; or &gt; by GeneMark) and pseudogenes have no reliable start, so they are kept apart as incomplete.</p></div></li>
+      <li><div><h3>Separate the ORFs</h3><p><code>ATG</code> genes go to the standard file. <code>GTG</code>, <code>TTG</code>, <code>CTG</code>, <code>ATT</code>, <code>ATC</code> and <code>ATA</code> genes go to the alternative file. These are the starts allowed by the bacterial genetic code (NCBI translation table 11). Each group is also translated to protein, always starting with methionine, because bacteria read any start codon as fMet.</p></div></li>
+      <li><div><h3>Analyse the groups</h3><p>Counts and percentages, length and GC of each group, stop codon usage, strand balance, gene density, overlaps, and the 20 bases upstream of each start, which shows whether a Shine–Dalgarno site is present. GC skew along the genome marks the replication origin and terminus on the map.</p></div></li>
+      <li><div><h3>Show the real 3D protein structure</h3><p>For each gene the app looks up the matching UniProt entry. If an experimental structure exists in the RCSB Protein Data Bank it is shown first, then an AlphaFold DB model. Otherwise the gene's own protein sequence is folded by Meta's ESMFold (proteins up to 400 aa). Models are coloured by pLDDT, the model's confidence for each residue. In Online mode a structure is downloaded when its gene is opened. In Offline mode (desktop app) every gene's structure downloads in the background. Either way the water and lab metadata are stripped and the structure is saved with a picture, so it opens instantly next time.</p></div></li>
+      <li><div><h3>Save the results</h3><p>Each save makes a new folder in the output folder, named after the genome with the date and time, so older results are never overwritten. Inside: <code>1 - Standard start genes (ATG)</code>, <code>2 - Alternative start genes</code>, <code>3 - Incomplete genes</code>, a Proteins folder, a Genes by start codon folder, a gene table for Excel, a summary report and an "About these files" note.</p></div></li>
+    </ol>
+    <p class="muted" style="margin:22px 0 0;font-size:13px">Command line version: <code>python orf_sorter.py genes.gff3 genome.fasta -o results</code></p>
+  </div>
+</section>
+</main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="dh"><div><h2 id="dTitle"></h2><div class="muted" id="dSub"></div></div><button class="xbtn" id="dClose" aria-label="Close" title="Close">✕</button></div>
+  <div class="db" id="dBody"></div>
+</div>
+<div class="card" id="card" role="tooltip"></div>
+<div class="tour" id="tour" role="dialog" aria-modal="true" aria-label="Walkthrough">
+  <div class="tour-in">
+    <div class="tour-dots" id="tourDots"></div>
+    <div class="tour-body" id="tourBody"></div>
+    <div class="tour-f"><button class="link" id="tourSkip">Skip</button><span style="flex:1"></span><button class="btn" id="tourBack">Back</button><button class="btn primary" id="tourNext">Next</button></div>
+  </div>
+</div>
+<div class="fb" id="fb" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+  <div class="fb-in">
+    <div class="fb-h"><h2 id="fbTitle">Choose a folder</h2><button class="btn small" id="fbClose">Cancel</button></div>
+    <div class="fb-path"><button class="btn small" id="fbUp">Up</button><span id="fbPath"></span></div>
+    <ul class="fb-list" id="fbList"></ul>
+    <div class="fb-f"><span class="muted" id="fbInfo"></span><button class="btn primary" id="fbUse">Use this folder</button></div>
+  </div>
+</div>
+<div class="fb" id="saveDlg" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
+  <div class="fb-in save-in">
+    <div class="fb-h"><h2 id="saveTitle">Save all to the output folder</h2><button class="xbtn" id="saveNo" aria-label="Cancel" title="Cancel">✕</button></div>
+    <div class="save-b"><p class="muted" style="margin:0 0 10px">A new folder will be made in <b id="saveWhere"></b> with these files:</p><div id="saveTree"></div></div>
+    <div class="fb-f"><span></span><div style="display:flex;gap:8px"><button class="btn" id="saveCancel">Cancel</button><button class="btn primary" id="saveOk">OK, save</button></div></div>
+  </div>
+</div>
+<div class="big" id="big" role="dialog" aria-modal="true" aria-labelledby="bigTitle">
+  <div class="big-in">
+    <div class="big-side">
+      <button class="xbtn" id="bigClose" aria-label="Close" title="Close">✕</button>
+      <h2 id="bigTitle" style="margin-top:18px"></h2><p class="muted" id="bigSub" style="margin:2px 0 14px"></p>
+      <dl class="facts" id="bigFacts"></dl>
+      <p class="muted" style="font-size:12.5px;margin-top:18px">Drag to move. Right-drag to rotate. Scroll or pinch to zoom in where the mouse points. Reset puts the view back.</p>
+    </div>
+    <div class="big-main"><div class="tabs" id="bigTabs" role="tablist"><button role="tab" data-t="structure" aria-selected="true">3D structure</button><button role="tab" data-t="dna">DNA</button><button role="tab" data-t="protein">Protein</button><button role="tab" data-t="details">Details</button></div><div id="bigView"></div><div id="bigOther" hidden></div></div>
+  </div>
+</div>
+<div class="statusbar" id="statusbar"><span id="sbFiles"></span><span style="flex:1"></span><span id="sbStruct"></span></div>
+<div id="report"></div>
+<div class="toast" id="toast"></div>
+<div class="loading" id="loading" role="status" aria-live="polite"><div class="lbox"><div class="spin"></div><div class="lmsg" id="lmsg">Working…</div><div class="lsub" id="lsub"></div></div></div>
+
+<script src="/3Dmol-min.js"></script>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>Number(n).toLocaleString("en-US");
+const CSSC={};const css=v=>{const k=(document.documentElement.dataset.theme||"")+v; return k in CSSC?CSSC[k]:(CSSC[k]=getComputedStyle(document.documentElement).getPropertyValue(v).trim())};
+const WEB=!!window.ORF_WEB;
+const GCOL={Standard:"--std",Alternative:"--alt",Incomplete:"--inc"};
+const CODONS=["ATG","GTG","TTG","CTG","ATT","ATC","ATA"];
+const GLABEL={Standard:"Standard (ATG)",Alternative:"Alternative",Incomplete:"Incomplete"};
+let D=null, upFiles=[], view=[], page=0, sortK=1, sortDir=1, colorMode="group", showMode="all";
+const PER=50;
+
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2600)}
+function busy(b,msg,sub){ if(b){ $("#lmsg").textContent=msg||"Working…"; $("#lsub").textContent=sub||"" } $("#loading").classList.toggle("on",b) }
+const frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+function showErr(m){const e=$("#err");e.textContent=m;e.style.display=m?"block":"none"}
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function codonColor(c){return CODONS.includes(c)?css("--"+c):css("--inc")}
+function geneColor(g){ if(colorMode==="codon"&&g[13]!=="Incomplete") return codonColor(g[11]); return css(GCOL[g[13]]) }
+
+/* theme */
+// tables and badges were drawn with the colours of the theme at that moment, so they are swapped too
+const TVARS=["--std","--alt","--inc","--ATG","--GTG","--TTG","--CTG","--ATT","--ATC","--ATA","--gc","--skewp","--skewn"];
+function setTheme(t){ const h=document.documentElement; if(h.dataset.theme===t&&setTheme.done) return; setTheme.done=1;
+  h.classList.add("tsw"); const old=TVARS.map(v=>css(v).toLowerCase()); h.dataset.theme=t; try{localStorage.setItem("orf-theme",t)}catch(e){}
+  if(D){ const map={}; TVARS.forEach((v,i)=>{ const n=css(v).toLowerCase(); if(old[i]&&n&&old[i]!==n) map[old[i]]=n });
+    const keys=Object.keys(map); if(keys.length){ const re=new RegExp(keys.join("|"),"gi");
+      $$("main [style], .drawer [style], .big [style]").forEach(el=>{ const st=el.getAttribute("style"); if(st.search(re)>=0) el.setAttribute("style",st.replace(re,m=>map[m.toLowerCase()])) }) }
+    drawAll() }
+  void h.offsetHeight; requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.remove("tsw"))) }
+const MQ=matchMedia("(prefers-color-scheme: dark)");
+function themePref(){ try{ return localStorage.getItem("orf-theme-pref")||localStorage.getItem("orf-theme")||"light" }catch(e){ return "light" } }
+function applyThemePref(p){ try{ localStorage.setItem("orf-theme-pref",p) }catch(e){} setTheme(p==="system"?(MQ.matches?"dark":"light"):p); $$("#setTheme button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===p)) }
+MQ.addEventListener("change",()=>{ if(themePref()==="system") applyThemePref("system") });
+// side bar: full, or small with only the icons (remembered for next time)
+function setMini(on,anim){ const h=document.documentElement;
+  // slide the width instead of jumping, and hide scroll bars while it moves
+  if(anim){ h.classList.add("sbanim"); clearTimeout(setMini.t) }
+  h.classList.toggle("mini",on); const b=$("#sideBtn"), t=on?"Expand the side bar":"Collapse the side bar"; b.title=t; b.setAttribute("aria-label",t);
+  try{ localStorage.setItem("orf-mini",on?"1":"0") }catch(e){}
+  setMini.t=setTimeout(()=>{ h.classList.remove("sbanim"); dispatchEvent(new Event("resize")); if(D) drawAll() },anim?270:60) }
+$$("#nav button").forEach(b=>b.title=b.textContent.trim());
+$("#sideBtn").onclick=()=>setMini(!document.documentElement.classList.contains("mini"),true);
+try{ if(localStorage.getItem("orf-mini")==="1") setMini(true) }catch(e){}
+applyThemePref(themePref());
+
+/* nav */
+const SCR={}; let curPage="start";
+function go(p){ if(p===curPage) return; SCR[curPage]=window.scrollY; curPage=p; $$(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p)); $$("#nav button").forEach(b=>b.toggleAttribute("aria-current",b.dataset.p===p)); $$("#nav button").forEach(b=>{if(b.dataset.p===p)b.setAttribute("aria-current","page")}); window.scrollTo(0,SCR[p]||0) }
+$$("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.p));
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]"); if(g) go(g.dataset.go)});
+
+/* start: project files */
+const TYPE={gff:"GFF annotation (gene positions)",lst:"GeneMark LST (gene positions)",genes_fasta:"GeneMark gene sequences",genome_fasta:"Genome FASTA"};
+async function loadFolder(){
+  showErr("");
+  let p; try{ p=await (await fetch("/api/project")).json() }catch(e){ showErr("Could not reach the app. Close it and open it again."); return }
+  $("#seqSetup").hidden=!p.needs_setup; $("#seqReady").hidden=!!p.needs_setup;
+  if(p.needs_setup){ if(p.missing) showErr("The saved input folder no longer exists ("+p.missing+"). Set up the folders again."); return }
+  $("#projFolder").textContent=p.folder;
+  const ul=$("#projList");
+  if(!p.files.length){ ul.innerHTML='<li class="muted" style="padding:10px 2px">This folder is empty. Put the GeneMark output (GFF, LST or gene sequences) and the genome FASTA in it, then press Refresh.</li>'; $("#projBtn").disabled=true; return }
+  ul.innerHTML=p.files.map(f=>`<li><label><input type="checkbox" checked data-path="${esc(f.path)}"><span><span class="fn">${esc(f.name)}</span><br><span class="ft">${TYPE[f.type]||f.type}, ${(f.size/1e6).toFixed(1)} MB</span></span></label></li>`).join("");
+  $("#projBtn").disabled=false;
+}
+async function saveFolder(body){ const r=await fetch("/api/setup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}); const d=await r.json(); if(d.error) throw new Error(d.error); return d }
+async function showOutFolder(){ try{ const s=await (await fetch("/api/settings")).json(); $("#outPath").textContent=s.output_ok?s.output_folder:"Not set yet. Results will go to the 4. Results folder next to the app." }catch(e){} }
+$("#openBtn").onclick=()=>fetch("/api/open_folder",{method:"POST",body:JSON.stringify({kind:"input"})});
+$("#openOut").onclick=()=>fetch("/api/open_folder",{method:"POST",body:JSON.stringify({kind:"output"})});
+let curHist=null;
+async function loadHistory(){
+  let h=[]; try{ h=await (await fetch("/api/history")).json() }catch(e){}
+  $("#histBox").hidden=!h.length; if(!h.length) return;
+  $("#histList").innerHTML=h.map(e=>`<li><div class="hw">${esc(e.when)}</div>
+    <div class="ht"><b><i>${esc(e.organism)}</i></b><div class="hn" title="${esc(e.names.join(", "))}">${esc(e.names.join(", "))}</div></div>
+    <div class="hc">${fmt(e.total)} genes<i style="background:var(--std)"></i>${fmt(e.std)} ATG<i style="background:var(--alt)"></i>${fmt(e.alt)} alt</div>
+    ${e.id===curHist&&D?`<span class="cur" title="This analysis is open right now">Open now</span>`:e.ok?`<button class="btn small" data-open="${e.id}">Open</button>`:`<span class="muted" style="font-size:12px">Files moved</span>`}
+    ${e.id===curHist&&D?`<span class="link off" title="This analysis is open right now, so it can't be removed" style="font-size:12.5px">Remove</span>`:`<button class="link" data-del="${e.id}" title="Remove from history" style="font-size:12.5px">Remove</button>`}</li>`).join("");
+}
+$("#histList").onclick=async e=>{
+  const o=e.target.closest("[data-open]"), d=e.target.closest("[data-del]");
+  if(o){ curHist=o.dataset.open; await analyse("/api/history_open",{id:o.dataset.open}); loadHistory() }
+  if(d){ const r=await (await fetch("/api/history_delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:d.dataset.del})})).json(); if(r.error) toast(r.error); loadHistory() }
+};
+loadHistory();
+$("#curView").onclick=()=>go("overview");
+$("#curNew").onclick=()=>{ $(".start").classList.remove("has-run"); loadFolder&&loadFolder(); $("#srcBox").scrollIntoView({behavior:"smooth",block:"start"}) };
+$("#refreshBtn").onclick=()=>loadFolder().then(()=>toast("Folder refreshed"));
+
+/* folder browser */
+let fbCur="", fbDone=null;
+async function fbGo(path){ const r=await fetch("/api/folders?path="+encodeURIComponent(path||"")); const d=await r.json(); if(d.error) return toast(d.error);
+  fbCur=d.path; $("#fbPath").textContent=d.path||"This PC"; $("#fbUp").disabled=!d.parent; $("#fbUp").onclick=()=>fbGo(d.parent);
+  $("#fbList").innerHTML=d.dirs.length?d.dirs.map(x=>`<li><button data-p="${esc(x.path)}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2h8.4A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z"/></svg>${esc(x.name)}</button></li>`).join(""):'<li class="muted" style="padding:12px">No folders inside.</li>';
+  $("#fbInfo").textContent=d.path&&d.files!=null?`${d.files} sequence file${d.files===1?"":"s"} in this folder`:"";
+  $("#fbUse").disabled=!d.path }
+function browse(title,start,done){ fbDone=done; $("#fbTitle").textContent=title; $("#fb").classList.add("on"); fbGo(start) }
+$("#fbList").onclick=e=>{const b=e.target.closest("button[data-p]"); if(b) fbGo(b.dataset.p)};
+$("#fbClose").onclick=()=>$("#fb").classList.remove("on");
+$("#fbUse").onclick=()=>{ $("#fb").classList.remove("on"); if(fbDone) fbDone(fbCur) };
+
+/* first-time setup: a few choices first, then how to use the app */
+const IC={cloud:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.5 1.5A3.8 3.8 0 0 1 17.5 18Z"/></svg>',
+  disk:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>',
+  sun:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>',
+  pc:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>'};
+const TOUR={step:0,places:null,pick:{input:null,output:null},mode:"online",theme:themePref()};
+const TS=()=>WEB?["welcome","theme","tips","start"]:["welcome","input","output","mode","theme","tips"];
+function placeCards(kind){
+  const list=TOUR.places[kind].slice(), cur=TOUR.pick[kind];
+  if(cur&&cur.custom&&!list.find(x=>x.path===cur.path)) list.push(cur);
+  return `<div class="pcards" role="radiogroup">${list.map((p,i)=>`<button role="radio" aria-checked="${cur&&cur.path===p.path}" data-k="${kind}" data-path="${esc(p.path)}">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2h8.4A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z"/></svg>
+      <span class="pc-t"><b>${esc(p.label)}${i===0&&!p.custom?' <em>Recommended</em>':''}</b><span>${esc(p.path)}</span>
+      <span class="pc-s">${p.custom?"Folder you picked":p.exists?(kind==="input"?`${p.files} sequence file${p.files===1?"":"s"} inside`:"Already exists"):"Will be created"}</span></span></button>`).join("")}
+    <button class="other" data-k="${kind}" data-other="1">Choose another folder…</button></div>`;
+}
+function optCards(name,opts){
+  return `<div class="pcards" role="radiogroup">${opts.map(o=>`<button role="radio" aria-checked="${TOUR[name]===o.v}" data-opt="${name}" data-v="${o.v}">${IC[o.ic]}
+    <span class="pc-t"><b>${o.t}${o.rec?' <em>Recommended</em>':''}</b><span class="pc-s">${o.d}</span></span></button>`).join("")}</div>`;
+}
+function tourHTML(){
+  const k=TS()[TOUR.step];
+  if(k==="welcome") return `<div class="t-hero"><img src="/icons/icon-192.png" alt="" width="72" height="72"><h2>Welcome to ORF Sorter</h2>
+      <p>It takes the genes GeneMark predicted in a bacterial genome and sorts them by their start codon: ATG (standard) or GTG, TTG and the other alternatives.</p></div>
+      <ul class="t-feat"><li><b>Sort</b><span>Standard and alternative start genes go to separate FASTA files.</span></li>
+      <li><b>Explore</b><span>Genome Map, charts and a searchable table of every gene.</span></li>
+      <li><b>See real proteins</b><span>Open any gene to see its 3D protein structure.</span></li></ul>
+      <p class="muted" style="text-align:center;margin:16px 0 0">${WEB?"One quick question, then a short guide.":"A few quick questions, then a short guide. Takes about a minute."}</p>`;
+  if(k==="input") return `<h2>Where are your input files?</h2><p class="t-sub">Put the GeneMark output and the genome FASTA in this folder. The app lists it every time it opens.</p>${placeCards("input")}
+      <label class="chk"><input type="checkbox" id="copyChk" checked> Copy the sample genome and GeneMark files that come with ORF Sorter into it (only adds files that aren't there yet)</label>`;
+  if(k==="output") return `<h2>Where should results be saved?</h2><p class="t-sub">The sorted ORF files, protein files, table and report go here when you press Save on the Export page.</p>${placeCards("output")}`;
+  if(k==="mode") return `<h2>How should 3D structures load?</h2><p class="t-sub">Every gene can show its real protein in 3D, from UniProt, RCSB PDB, AlphaFold or ESMFold.</p>`
+      +optCards("mode",[{v:"online",ic:"cloud",rec:1,t:"Online",d:"Each structure is fetched when you open its gene. Needs internet, uses almost no disk space."},
+                        {v:"offline",ic:"disk",t:"Offline",d:"Downloads the structure of every gene in the background, so all of them work later without internet."}])
+      +`<p class="warn" ${TOUR.mode==="offline"?"":"hidden"}>Heads up: the first download takes a long while (often 30 to 60 minutes for one genome) and needs a few hundred MB of disk space per genome.</p>`;
+  if(k==="theme") return `<h2>Light or dark?</h2><p class="t-sub">Pick how the app looks. You can see it change behind this window.</p>`
+      +optCards("theme",[{v:"light",ic:"sun",t:"Light",d:"Bright background, best in daylight."},{v:"dark",ic:"moon",t:"Dark",d:"Dark background, easier on the eyes at night."},
+                         {v:"system",ic:"pc",t:"Match my computer",d:"Follows the light or dark setting of your system."}]);
+  if(k==="tips") return WEB?`<h2>How to use ORF Sorter</h2><p class="t-sub">A normal session:</p>
+      <ol class="t-steps"><li><b>Load the files</b><span>On the Files page, drop the GeneMark output (gene sequences, LST or GFF) with the genome FASTA. They never leave your browser.</span></li>
+      <li><b>Explore</b><span>Overview, Genome Map, Genes and Start Codons. Click any gene for its DNA, protein and 3D structure.</span></li>
+      <li><b>Export</b><span>Download the sorted FASTA files, proteins, gene table and report, one by one or all as a ZIP.</span></li></ol>
+      <p class="muted" style="margin:14px 0 0">Change the theme any time in Settings.</p>`
+    :`<h2>How to use ORF Sorter</h2><p class="t-sub">Your choices are saved. A normal session:</p>
+      <ol class="t-steps"><li><b>Add files</b><span>Put new GeneMark output and genome files into <code>${esc(TOUR.pick.input?TOUR.pick.input.path:"your input folder")}</code>, then press Refresh on the Files page.</span></li>
+      <li><b>Analyse</b><span>Tick the files and press Analyse selected files.</span></li>
+      <li><b>Explore</b><span>Overview, Genome Map, Genes and Start Codons. Click any gene for its DNA, protein and 3D structure.</span></li>
+      <li><b>Export</b><span>Save everything to <code>${esc(TOUR.pick.output?TOUR.pick.output.path:"your output folder")}</code>, or print the report.</span></li></ol>
+      <p class="muted" style="margin:14px 0 0">Folders, 3D structures and the theme can be changed any time in Settings.</p>`;
+  return `<h2>Ready to start?</h2><p class="t-sub">Use your own GeneMark output, or look around with a sample genome first.</p>
+    <div class="t-pick"><button data-go="files"><b>Upload my files</b><span>GeneMark output and the genome FASTA from your computer.</span></button>
+    <button data-go="sample"><b>Try the sample</b><span><i>Escherichia coli</i> K-12 MG1655, the most studied bacterium. 4.6 Mb genome with its NCBI annotation.</span></button></div>`;
+}
+function renderTour(){
+  const n=TS().length, last=TOUR.step===n-1;
+  $("#tourBody").innerHTML=tourHTML();
+  $("#tourDots").innerHTML=Array.from({length:n},(_,i)=>`<i class="${i===TOUR.step?"on":i<TOUR.step?"done":""}"></i>`).join("")+`<span>Step ${TOUR.step+1} of ${n}</span>`;
+  $("#tourBack").hidden=TOUR.step===0; $("#tourNext").hidden=WEB&&last; $("#tourSkip").textContent=last?"Close":"Skip";
+  $("#tourNext").textContent=last?"Start using the app":TOUR.step===0?"Let's go":"Continue";
+  (WEB&&last?$("#tourBody button"):$("#tourNext")).focus();
+}
+async function openTour(step){
+  TOUR.theme=themePref();
+  if(!WEB){
+    if(!TOUR.places){ try{ TOUR.places=await (await fetch("/api/locations")).json() }catch(e){ TOUR.places={input:[],output:[],places:[]} } }
+    try{ const s=await (await fetch("/api/settings")).json(); TOUR.mode=s.structures||"online";
+      for(const k of ["input","output"]){ const p=s[k+"_folder"]; if(s[k+"_ok"]){ TOUR.pick[k]=TOUR.places[k].find(x=>x.path===p)||{label:"Current folder",path:p,custom:true,exists:true} } else TOUR.pick[k]=TOUR.places[k][0]||null } }catch(e){}
+  }
+  TOUR.step=step||0; $("#tour").classList.add("on"); renderTour();
+}
+function tourDone(){ $("#tour").classList.remove("on"); if(WEB){ try{ localStorage.setItem("orf-web-tour","1") }catch(e){} } }
+$("#tourBody").onclick=e=>{
+  const o=e.target.closest("button[data-opt]");
+  if(o){ TOUR[o.dataset.opt]=o.dataset.v; if(o.dataset.opt==="theme") applyThemePref(o.dataset.v); renderTour(); return }
+  const g=e.target.closest("button[data-go]");
+  if(g){ tourDone(); if(window.webStart) window.webStart(g.dataset.go); return }
+  const b=e.target.closest("button[data-k]"); if(!b) return; const k=b.dataset.k;
+  if(b.dataset.other){ browse(k==="input"?"Choose your input folder":"Choose your output folder",(TOUR.pick[k]||{}).path||"",p=>{ TOUR.pick[k]={label:"Your folder",path:p,custom:true,exists:true}; renderTour() }); return }
+  TOUR.pick[k]=TOUR.places[k].find(x=>x.path===b.dataset.path)||TOUR.pick[k]; renderTour() };
+$("#tourBack").onclick=()=>{ TOUR.step--; renderTour() };
+// on the desktop, skipping only closes it for now; it comes back next time until it has been finished once
+$("#tourSkip").onclick=tourDone;
+$("#tourNext").onclick=async()=>{
+  const k=TS()[TOUR.step], nb=$("#tourNext"), lab=nb.textContent, last=TOUR.step===TS().length-1;
+  if(nb.disabled) return;
+  try{
+    if(k==="input"||k==="output"){ const p=TOUR.pick[k]; if(!p) return toast("Pick a folder first");
+      nb.disabled=true; $("#tourBack").disabled=true; nb.textContent=k==="input"?"Setting up the folder…":"Saving…";
+      const d=await saveFolder({kind:k,path:p.path,create:!p.exists,copy:k==="input"&&$("#copyChk")&&$("#copyChk").checked});
+      p.exists=true; if(d.copied&&d.copied.length) toast(`Copied ${d.copied.length} file${d.copied.length>1?"s":""} into your input folder`) }
+    if(k==="mode") await fetch("/api/prefs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({structures:TOUR.mode})});
+    if(k==="theme") applyThemePref(TOUR.theme);
+    if(last&&!WEB){ await fetch("/api/tour_done",{method:"POST",body:"{}"}); tourDone(); await loadFolder(); showOutFolder(); return }
+    TOUR.step++; renderTour();
+  }catch(e){ toast(e.message) } finally{ nb.disabled=false; $("#tourBack").disabled=false; if(TS()[TOUR.step]===k) nb.textContent=lab }
+};
+$("#setupBtn").onclick=()=>openTour(1);
+(async()=>{
+  if(WEB){ let seen=false; try{ seen=localStorage.getItem("orf-web-tour")==="1" }catch(e){} if(!seen) openTour(0); return }
+  await loadFolder(); showOutFolder(); try{ const s=await (await fetch("/api/settings")).json(); if(!s.tour_done) openTour(0) }catch(e){} })();
+
+/* settings */
+const mb=b=>b>=1e9?(b/1e9).toFixed(1)+" GB":b>=1e6?Math.round(b/1e6)+" MB":Math.max(1,Math.round(b/1e3))+" KB";
+async function loadSettings(){
+  $$("#setTheme button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===themePref()));
+  let s={}; try{ s=await (await fetch("/api/settings")).json() }catch(e){}
+  const mode=s.structures==="offline"?"offline":"online";
+  $$("#setMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===mode));
+  $("#setModeTxt").textContent=mode==="offline"?"Every gene's structure downloads in the background and then works without internet.":"Each structure is fetched when you open its gene.";
+  $("#setWarn").hidden=mode!=="offline";
+  $("#setIn").textContent=s.input_ok?s.input_folder:"Not set up yet"; $("#setOut").textContent=s.output_ok?s.output_folder:"Not set up yet";
+  try{ const c=await (await fetch("/api/cache_info")).json();
+    $("#setCache").textContent=c.count?`${fmt(c.count)} saved, ${mb(c.bytes)}${WEB?" in this browser":""}`:"None saved yet"; $("#setClear").disabled=!c.count }catch(e){}
+}
+$("#setTheme").onclick=e=>{ const b=e.target.closest("button[data-v]"); if(b) applyThemePref(b.dataset.v) };
+$("#setMode").onclick=async e=>{ const b=e.target.closest("button[data-v]"); if(!b||b.getAttribute("aria-pressed")==="true") return;
+  await fetch("/api/prefs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({structures:b.dataset.v})});
+  await loadSettings(); updStatus(); toast(b.dataset.v==="offline"?"Offline mode: structures will download in the background":"Online mode: structures load when you open a gene") };
+$("#setClear").onclick=async()=>{ if(!confirm("Delete all saved 3D structures? They download again when they are needed.")) return;
+  await fetch("/api/cache_clear",{method:"POST",body:"{}"}); ST.ready.clear(); ST.none.clear(); ST.mem={}; await loadSettings(); updStatus(); toast("Saved structures cleared") };
+$("#setFolders").onclick=async e=>{
+  const o=e.target.closest("[data-open]"), c=e.target.closest("[data-change]");
+  if(o) fetch("/api/open_folder",{method:"POST",body:JSON.stringify({kind:o.dataset.open})});
+  if(c){ const k=c.dataset.change; let s={}; try{ s=await (await fetch("/api/settings")).json() }catch(err){}
+    browse(k==="input"?"Choose your input folder":"Choose your output folder",s[k+"_folder"]||"",async p=>{
+      try{ await saveFolder({kind:k,path:p}); await loadSettings(); if(k==="input") loadFolder(); else showOutFolder(); toast(k==="input"?"Input folder changed":"Output folder changed") }catch(err){ toast(err.message) } }) }
+};
+$('#nav button[data-p="settings"]').addEventListener("click",loadSettings);
+$("#saveCancel").onclick=()=>$("#saveDlg").classList.remove("on");
+$("#projBtn").onclick=()=>{ const paths=$$("#projList input:checked").map(i=>i.dataset.path); if(!paths.length) return showErr("Select at least one file."); analyse("/api/analyze_project",{paths}) };
+
+/* start: upload */
+const drop=$("#drop");
+$("#pickBtn").onclick=()=>$("#picker").click();
+$("#picker").onchange=e=>addFiles(e.target.files);
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
+async function addFiles(list){ for(const f of list){ if(!upFiles.find(x=>x.name===f.name)) upFiles.push({name:f.name,text:await f.text()}) } renderChips() }
+function renderChips(){ $("#chips").innerHTML=upFiles.map((f,i)=>`<span class="chip">${esc(f.name)}<button aria-label="Remove ${esc(f.name)}" data-i="${i}">✕</button></span>`).join(""); $("#upBtn").disabled=!upFiles.length }
+$("#chips").onclick=e=>{const b=e.target.closest("button"); if(b){upFiles.splice(+b.dataset.i,1);renderChips()}};
+$("#upBtn").onclick=()=>analyse("/api/analyze",{files:upFiles});
+
+async function analyse(url,body){
+  showErr(""); busy(true,"Reading the files…","Finding every gene and its start codon");
+  try{ const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}); const d=await r.json();
+    if(d.error){showErr(d.error);return}
+    busy(true,"Drawing the results…",fmt(d.total)+" genes sorted"); await frame();
+    if(url==="/api/analyze"){ upFiles=[]; renderChips(); const pk=$("#picker"); if(pk) pk.value="" }
+    if(d.hist_id) curHist=d.hist_id;
+    D=d; Object.keys(SCR).forEach(k=>delete SCR[k]); $$("#nav button").forEach(b=>b.disabled=false); setup(); go("overview"); document.body.classList.add("loaded"); $("#sbFiles").textContent=(D.organism||"Genome")+", "+fmt(D.total)+" genes"; $("#sbFiles").title=D.files.map(f=>f.name).join("\n"); startPrefetch();
+  }catch(e){showErr("The analysis did not finish: "+e.message)} finally{busy(false)}
+}
+
+/* ------- build pages ------- */
+function setup(){
+  $("#curName").innerHTML=`<i>${esc(D.organism||"Genome")}</i>, ${fmt(D.total)} genes: ${fmt(D.groups.Standard||0)} ATG, ${fmt(D.groups.Alternative||0)} alternative`;
+  $("#curFiles").textContent="Files: "+(D.files||[]).map(f=>f.name).join(", ");
+  $("#curBox").hidden=false; $(".start").classList.add("has-run");
+  setTimeout(loadHistory,300);
+  D.genes.forEach(g=>{ if(g[3]) g[3]=g[3].charAt(0).toUpperCase()+g[3].slice(1) });
+  [["pipeStd","Standard"],["pipeAlt","Alternative"],["pipeInc","Incomplete"]].forEach(([id,k])=>{const e=document.getElementById(id); if(e) e.textContent=fmt(D.groups[k]||0)});
+  const org=D.organism||"Uploaded genome"; const parts=org.split(" ");
+  $("#orgName").innerHTML=`<i>${esc(parts.slice(0,2).join(" "))}</i> ${esc(parts.slice(2).join(" "))}`;
+  $("#accPills").innerHTML=(D.accession?`<span class="pill">${esc(D.accession)}</span>`:"")+(D.genome_len?`<span class="pill">${fmt(D.genome_len)} bp</span>`:"")+(D.genome_gc?`<span class="pill">${D.genome_gc}% GC</span>`:"");
+  const cs=$("#codonSel"); cs.innerHTML='<option value="">Any start codon</option>'+Object.keys(D.codons).map(c=>`<option>${c}</option>`).join("");
+  buildProp(); buildFacts(); buildCodons(); buildExport(); filter(); drawAll();
+}
+function drawAll(){ if(!D) return; $("#miniMap").innerHTML=mapSVG(520,false); $("#bigMap").innerHTML=mapSVG(760,true); MZ.apply(); mapLegend(); lenChart(); stopChart(); $("#logoStd").innerHTML=logoSVG(D.logo.Standard); $("#logoAlt").innerHTML=logoSVG(D.logo.Alternative); buildProp() }
+
+function buildProp(){
+  const g=D.groups, t=D.total, segs=["Standard","Alternative","Incomplete"].filter(k=>g[k]);
+  $("#prop").innerHTML=`<div class="bar" role="img" aria-label="${segs.map(k=>GLABEL[k]+" "+g[k]).join(", ")}">${segs.map(k=>`<div style="flex:${g[k]};background:${css(GCOL[k])}" title="${GLABEL[k]}: ${fmt(g[k])}"></div>`).join("")}</div>
+  <div class="legend">${segs.map(k=>`<div><b>${fmt(g[k])}</b><span><i class="sw" style="background:${css(GCOL[k])}"></i>${k==="Standard"?"Start with ATG":k==="Alternative"?"Use an Alternative Start":"Incomplete or Pseudogene"}, ${(100*g[k]/t).toFixed(1)}%</span></div>`).join("")}
+  <div><b>${fmt(t)}</b><span>Predicted Genes in Total</span></div></div>`;
+}
+function buildFacts(){
+  const L=D.largest,S=D.smallest;
+  const rows=[["Genome length",fmt(D.genome_len)+" bp"],["Genome GC",D.genome_gc+"%"],["Coding GC / GC3",D.coding_gc+"% / "+D.gc3+"%"],["Coding share",D.coding_pct+"%"],["Gene density",D.genes_per_kb+" genes per kb"],["Strand split",fmt(D.strand["+"])+" (+) / "+fmt(D.strand["-"])+" (−)"],
+    ["Largest gene",fmt(L.len)+" nt<small>"+esc(L.name||"gene "+L.num)+(L.product?", "+esc(L.product):"")+"</small>"],["Smallest gene",fmt(S.len)+" nt<small>"+esc(S.name||"gene "+S.num)+(S.product?", "+esc(S.product):"")+"</small>"]];
+  const src=Object.entries(D.sources||{}); if(src.length) rows.unshift(["Gene predictions",fmt(D.total)+" genes<small>"+src.map(x=>esc(x[0])+": "+fmt(x[1])).join(", ")+"</small>"]);
+  if(D.tracks){ const o=D.tracks.ori, L=D.tracks.len; const near=Math.min(o,L-o)<0.02*L; rows.push(["Replication origin (GC skew)", near?"at the start of the genome<small>next to dnaA, as expected</small>":"≈ "+(o/1e6).toFixed(2)+" Mb"]) }
+  $("#facts").innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("");
+  const alt=D.groups.Alternative||0, gtg=D.codons.GTG||0, ttg=D.codons.TTG||0, t=D.total;
+  const f=[];
+  f.push(`<b>${(100*alt/t).toFixed(1)}%</b> of genes start with something other than ATG. GTG alone accounts for <b>${fmt(gtg)}</b> genes${ttg?`, TTG for ${fmt(ttg)}`:""}.`);
+  if(D.genome_gc>60) f.push(`With <b>${D.genome_gc}% GC</b>, this genome favours G and C even at codon starts, which is why GTG is so common here compared with low-GC bacteria such as <i>E. coli</i>.`);
+  if(D.sd.Standard&&D.sd.Alternative) f.push(`A Shine–Dalgarno-like site appears before <b>${D.sd.Standard.pct}%</b> of ATG genes and <b>${D.sd.Alternative.pct}%</b> of alternative start genes.`);
+  const first=D.genes[0]; if(first&&first[2]) f.push(`The first gene, <b>${esc(first[2])}</b>, starts with <b>${first[11]}</b>.`);
+  $("#findings").innerHTML=f.map(x=>`<p>${x}</p>`).join("");
+  $("#genesSub").textContent=`${fmt(t)} genes predicted. Click a row to see its sequence, upstream region and protein.`;
+}
+
+/* ------- circular map ------- */
+function mapSVG(size,big){
+  const L=D.tracks?D.tracks.len:D.genome_len||Math.max(...D.genes.map(g=>g[8]));
+  const c=size/2, R=c-(big?54:50), w=big?16:12, gap=big?4:3;
+  const P=(r,a)=>[c+r*Math.cos(a),c+r*Math.sin(a)];
+  const ang=x=>x/L*2*Math.PI-Math.PI/2;
+  const arc=(r1,r2,a0,a1)=>{ if(a1-a0<0.002) a1=a0+0.002; const lg=a1-a0>Math.PI?1:0; const [x1,y1]=P(r2,a0),[x2,y2]=P(r2,a1),[x3,y3]=P(r1,a1),[x4,y4]=P(r1,a0);
+    return `M${x1.toFixed(2)} ${y1.toFixed(2)}A${r2} ${r2} 0 ${lg} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}L${x3.toFixed(2)} ${y3.toFixed(2)}A${r1} ${r1} 0 ${lg} 0 ${x4.toFixed(2)} ${y4.toFixed(2)}Z` };
+  let s=`<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Circular genome map">`;
+  const rp2=R, rp1=R-w, rm2=R-w-gap, rm1=rm2-w;
+  s+=`<circle cx="${c}" cy="${c}" r="${(rp1+rm2)/2}" fill="none" stroke="${css("--rule")}" stroke-width="${gap}"/>`;
+  const step=L>4e6?1e6:L>1e6?250000:L>2e5?50000:10000;
+  for(let x=0;x<L;x+=step){const a=ang(x),[x1,y1]=P(R+4,a),[x2,y2]=P(R+(x%(step*2)===0?11:8),a);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${css("--ink3")}" stroke-width="1"/>`;
+    if(big||x%(step*2)===0){const [tx,ty]=P(R+(big?16:14),a);const anc=Math.abs(tx-c)<20?"middle":tx>c?"start":"end";s+=`<text x="${tx}" y="${ty}" text-anchor="${anc}" dominant-baseline="middle" font-size="${big?11:10}" fill="${css("--ink3")}">${x===0?"0":(x/1e6).toFixed(step<1e6?2:0)+" Mb"}</text>`}}
+  for(const g of D.genes){ if(showMode!=="all"&&g[13]!==showMode) continue; const pl=g[4]==="+"; s+=`<path class="gene-arc" data-gi="${g[0]}" d="${arc(pl?rp1:rm1,pl?rp2:rm2,ang(g[7]),ang(g[8]))}" fill="${geneColor(g)}"/>` }
+  if(D.tracks){ const T=D.tracks, n=T.gc.length, mean=T.gc.reduce((a,b)=>a+b,0)/n, dev=Math.max(...T.gc.map(v=>Math.abs(v-mean)))||1;
+    const gb=rm1-(big?40:30), gh=big?24:16; s+=`<circle cx="${c}" cy="${c}" r="${gb}" fill="none" stroke="${css("--rule")}" stroke-width=".8"/>`;
+    T.gc.forEach((v,i)=>{const a0=ang(i*T.win),a1=ang(Math.min(L,(i+1)*T.win)),h=(v-mean)/dev*gh; s+=`<path d="${arc(Math.min(gb,gb+h),Math.max(gb,gb+h),a0,a1)}" fill="${css("--gc")}" opacity=".75"/>`});
+    const sb=gb-gh-(big?34:24), sh=big?22:14, sm=Math.max(...T.skew.map(Math.abs))||1; s+=`<circle cx="${c}" cy="${c}" r="${sb}" fill="none" stroke="${css("--rule")}" stroke-width=".8"/>`;
+    T.skew.forEach((v,i)=>{const a0=ang(i*T.win),a1=ang(Math.min(L,(i+1)*T.win)),h=v/sm*sh; s+=`<path d="${arc(Math.min(sb,sb+h),Math.max(sb,sb+h),a0,a1)}" fill="${css(v>=0?"--skewp":"--skewn")}" opacity=".8"/>`});
+    for(const [pos,lab] of [[T.ori,"ori"],[T.ter,"ter"]]){const a=ang(pos),[x1,y1]=P(sb-sh-4,a),[x2,y2]=P(R+2,a),[tx,ty]=P(sb-sh-(big?16:12),a);
+      s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${css("--ink")}" stroke-width="1" stroke-dasharray="3 3" opacity=".55"/><text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="middle" font-size="${big?12:10}" font-weight="600" fill="${css("--ink")}">${lab}</text>`}
+  }
+  const org=(D.organism||"").split(" ");
+  s+=`<text x="${c}" y="${c-(big?20:14)}" text-anchor="middle" font-size="${big?19:15}" font-style="italic" font-weight="600" fill="${css("--ink")}">${esc(org.slice(0,2).join(" "))}</text>`;
+  s+=`<text x="${c}" y="${c+(big?4:3)}" text-anchor="middle" font-size="${big?13:11.5}" fill="${css("--ink2")}">${esc(org.slice(2).join(" "))}</text>`;
+  s+=`<text x="${c}" y="${c+(big?26:20)}" text-anchor="middle" font-size="${big?13:11.5}" fill="${css("--ink3")}">${fmt(L)} bp, ${fmt(D.total)} genes</text>`;
+  return s+"</svg>";
+}
+function mapLegend(){
+  const items = colorMode==="codon" ? Object.keys(D.codons).map(c=>[codonColor(c),c+" start"]).concat([[css("--inc"),"Incomplete"]]) : [[css("--std"),"ATG start"],[css("--alt"),"Alternative start"],[css("--inc"),"Incomplete"]];
+  items.push([css("--gc"),"GC content (above / below average)"],[css("--skewp"),"GC skew positive"],[css("--skewn"),"GC skew negative"]);
+  $("#mapLegend").innerHTML=items.map(i=>`<span><i class="sw" style="background:${i[0]}"></i>${i[1]}</span>`).join("")+`<span>Outer ring + strand, next ring − strand</span>`;
+}
+$("#colorMode").onclick=e=>{const b=e.target.closest("button");if(!b)return;colorMode=b.dataset.m;$$("#colorMode button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawAll()};
+$("#showMode").onclick=e=>{const b=e.target.closest("button");if(!b)return;showMode=b.dataset.s;$$("#showMode button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawAll()};
+
+/* ------- genes table ------- */
+let fG="";
+$("#grpSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;fG=b.dataset.g;$$("#grpSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));page=0;filter()};
+["#q","#codonSel","#strandSel","#minLen"].forEach(id=>$(id).addEventListener("input",()=>{page=0;filter()}));
+$$("#tbl th.s").forEach(th=>th.onclick=()=>{const k=+th.dataset.k; if(sortK===k) sortDir=-sortDir; else {sortK=k;sortDir=1} filter()});
+function filter(){
+  const q=$("#q").value.trim(), Q=q.toUpperCase(), cd=$("#codonSel").value, sd=$("#strandSel").value, ml=+$("#minLen").value||0;
+  const dna=/^[ACGT]{3,}$/.test(Q) && !/^\d+$/.test(q);
+  view=D.genes.filter(g=>{ if(fG&&g[13]!==fG) return false; if(cd&&(g[11]!==cd||g[13]==="Incomplete")) return false; if(sd&&g[4]!==sd) return false; if(g[9]<ml) return false;
+    if(q){ if(/^\d+$/.test(q)) return String(g[1])===q; if(dna && !window._seqcache) {} const hay=(g[2]+" "+g[3]).toUpperCase(); if(hay.includes(Q)) return true; if(dna) return (window._motif||{})[g[0]]; return false }
+    return true });
+  if(dna && window._motifQ!==Q){ window._motifQ=Q; motifSearch(Q); }
+  const k=sortK; view.sort((a,b)=>{const x=a[k],y=b[k]; return (typeof x==="number"?x-y:String(x).localeCompare(String(y),undefined,{numeric:true}))*sortDir});
+  $$("#tbl th.s").forEach(th=>th.querySelector(".ar").textContent=+th.dataset.k===sortK?(sortDir>0?"▲":"▼"):"");
+  renderTable();
+}
+async function motifSearch(Q){ const r=await fetch("/api/motif?m="+Q).catch(()=>null); if(!r||!r.ok) return; const ids=await r.json(); window._motif={}; ids.forEach(i=>window._motif[i]=true); filter() }
+function renderTable(){
+  const n=view.length, pages=Math.max(1,Math.ceil(n/PER)); page=Math.min(page,pages-1);
+  const rows=view.slice(page*PER,page*PER+PER);
+  $("#tbody").innerHTML=rows.length?rows.map(g=>`<tr data-i="${g[0]}" data-gi="${g[0]}" tabindex="0"><td class="r muted">${esc(g[1])}</td><td><b>${esc(g[2]||"—")}</b></td><td class="prod" title="${esc(g[3])}">${esc(g[3])}</td><td>${g[4]==="-"?"−":"+"}</td><td class="r">${esc(g[5])}</td><td class="r">${esc(g[6])}</td><td class="r">${fmt(g[9])}</td><td class="r">${fmt(g[10])}</td>
+    <td><span class="codon" style="background:${g[13]==="Incomplete"?css("--inc"):codonColor(g[11])}">${g[11]||"—"}</span></td><td style="font-family:var(--mono)">${g[12]}</td><td><span class="grp"><i class="sw" style="background:${css(GCOL[g[13]])}"></i>${g[13]}${g[16]?" (pseudo)":""}</span></td><td class="r">${g[14]}</td></tr>`).join("")
+    :`<tr><td colspan="12" class="empty">No genes match these filters. Clear the search or pick another group.</td></tr>`;
+  $("#pinfo").textContent=n?`${fmt(page*PER+1)}–${fmt(Math.min(n,page*PER+PER))} of ${fmt(n)} genes`:"0 genes";
+  $("#prev").disabled=page===0; $("#next").disabled=page>=pages-1;
+  { const vis=rows.map(g=>g[0]).filter(i=>!ST.ready.has(skey(D.genes[i]))); if(vis.length) fetch("/api/bump?i="+vis.slice(0,60).join(",")).catch(()=>{}) }
+}
+$("#jumpForm").onsubmit=e=>{ e.preventDefault(); const v=$("#jumpIn").value.trim(); const m=v.match(/^(\d[\d,]*)\s*(?:[-–to ]+\s*(\d[\d,]*))?$/i);
+  if(!m) return toast("Type a row number or a range, for example 1001-1050");
+  const a=+m[1].replace(/,/g,""); if(a<1||a>view.length) return toast(`There are ${fmt(view.length)} genes in this view`);
+  page=Math.floor((a-1)/PER); renderTable(); const tr=$(`#tbody tr:nth-child(${(a-1)%PER+1})`); if(tr){ tr.scrollIntoView({block:"center"}); tr.classList.add("flash"); setTimeout(()=>tr.classList.remove("flash"),1600) } };
+$("#prev").onclick=()=>{page--;renderTable();window.scrollTo(0,0)}; $("#next").onclick=()=>{page++;renderTable();window.scrollTo(0,0)};
+$("#tbody").onkeydown=e=>{if(e.key==="Enter"){const tr=e.target.closest("tr[data-i]"); if(tr) openGene(+tr.dataset.i)}};
+$("#dlView").onclick=async()=>{ const ids=view.map(g=>g[0]); const r=await fetch("/api/subset",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids})}); const t=await r.text(); saveText(t,"selected_genes.fasta") };
+function saveText(t,name){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+
+/* ------- drawer ------- */
+let cur=null, dTab="structure";
+async function openGene(i,tab){
+  const g=D.genes[i]; cur={i,g}; dTab=tab||dTab;
+  const r=await fetch("/api/gene?i="+i); const x=await r.json(); cur.x=x;
+  $("#dTitle").innerHTML=esc(g[2]||("Gene "+g[1]))+` <span class="codon" style="background:${g[13]==="Incomplete"?css("--inc"):codonColor(g[11])}">${g[11]||"—"}</span>`;
+  $("#dSub").textContent=(g[3]||"Gene "+g[1])+(g[20]?"  ("+g[20]+")":"");
+  const alt=g[13]==="Alternative", seq=x.seq, up=x.upstream||"";
+  let upHtml=esc(up); const m=up.slice(-20,-4).search(/AGGAGG|GGAGG|AGGAG|GGAG|GAGG|AGGA/);
+  if(m>=0){ const st=up.length-20+m; const mm=up.slice(st).match(/^(AGGAGG|GGAGG|AGGAG|GGAG|GAGG|AGGA)/)[0]; upHtml=esc(up.slice(0,st))+`<span class="sd" title="Shine–Dalgarno-like site">${mm}</span>`+esc(up.slice(st+mm.length)) }
+  const stopOk=["TAA","TAG","TGA"].includes(seq.slice(-3));
+  $("#dBody").innerHTML=`
+   <div class="tabs" role="tablist">
+     <button role="tab" data-t="structure">3D structure</button><button role="tab" data-t="dna">DNA</button><button role="tab" data-t="protein">Protein</button><button role="tab" data-t="details">Details</button>
+   </div>
+   <div class="tp" data-t="structure"><div id="dStruct"></div></div>
+   <div class="tp" data-t="dna">
+     <div class="lbl">DNA, 5′ to 3′ <span class="muted" style="font-weight:400">Grey is the 25 nt upstream, and the orange box is a Shine–Dalgarno-like site</span></div>
+     <div class="seqbox tall"><span class="up">${upHtml}</span><span class="st ${alt?"a":""}">${seq.slice(0,3)}</span>${esc(seq.slice(3,stopOk?-3:undefined))}${stopOk?`<span class="sp">${seq.slice(-3)}</span>`:""}</div>
+     <div class="dl"><button class="btn small" data-act="cpF">Copy FASTA</button><button class="btn small" data-act="dlF">Download FASTA</button></div>
+   </div>
+   <div class="tp" data-t="protein">
+     <div class="lbl">Protein <span class="muted" style="font-weight:400">${fmt(x.protein.length)} amino acids, starts with fMet</span></div>
+     <div class="seqbox tall">${esc(x.protein)}</div>
+     <div class="dl"><button class="btn small" data-act="cpP">Copy protein</button></div>
+   </div>
+   <div class="tp" data-t="details">
+     <div class="kv">
+      <div><span>Start codon</span><b>${g[11]||"—"} ${g[13]}</b></div>
+      <div><span>Length</span><b>${fmt(g[9])} nt, ${fmt(g[10])} aa</b></div>
+      <div><span>Position</span><b>${esc(g[5])}..${esc(g[6])} (${g[4]==="-"?"−":"+"})</b></div>
+      <div><span>Stop codon</span><b>${g[12]}</b></div><div><span>GC</span><b>${g[14]}%</b></div>
+      <div><span>Shine–Dalgarno</span><b>${g[17]===1?"Present":g[17]===0?"Not found":"Unknown"}</b></div>
+      <div><span>Locus tag</span><b>${esc(g[20]||"—")}</b></div><div><span>Old locus tag</span><b>${esc(g[19]||"—")}</b></div><div><span>Protein ID</span><b>${esc(g[18]||"—")}</b></div>
+     </div>
+     <div class="dl">
+      ${g[18]?`<a class="btn small" target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/protein/${encodeURIComponent(g[18])}">Protein on NCBI</a>`:""}
+      ${D.accession?`<a class="btn small" target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/nuccore/${encodeURIComponent(D.accession)}?report=genbank&from=${esc(g[5])}&to=${esc(g[6])}${g[4]==="-"?"&strand=2":""}">Gene region on NCBI</a>`:""}
+     </div>
+   </div>`;
+  $$("#dBody .tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+  $("#dBody").onclick=e=>{const a=e.target.closest("[data-act]"); if(!a) return;
+    if(a.dataset.act==="cpF") navigator.clipboard.writeText(x.fasta).then(()=>toast("FASTA copied"));
+    if(a.dataset.act==="cpP") navigator.clipboard.writeText(x.protein).then(()=>toast("Protein copied"));
+    if(a.dataset.act==="dlF") saveText(x.fasta,(g[2]||"gene_"+g[1])+".fasta") };
+  $("#drawer").classList.add("on"); $("#scrim").classList.add("on"); lockScroll();
+  showTab(dTab);
+}
+function showTab(t){
+  dTab=t; $$("#dBody .tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t)); $$("#dBody .tp").forEach(p=>p.hidden=p.dataset.t!==t);
+  if(t==="structure"&&cur) structurePanel(cur.i,$("#dStruct"),false);
+}
+function lockScroll(){ document.documentElement.classList.toggle("lock",$("#drawer").classList.contains("on")||$("#big").classList.contains("on")) }
+function closeD(){$("#drawer").classList.remove("on");$("#scrim").classList.remove("on");lockScroll(); const h=$("#dStruct"); if(h){ dropViewer(h) } cur=null}
+$("#dClose").onclick=closeD; $("#scrim").onclick=closeD;
+document.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; if($("#big").classList.contains("on")) closeBig(); else closeD() });
+document.addEventListener("keydown",e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){ e.preventDefault(); if(D){go("genes");$("#q").focus()} } });
+
+/* ------- 3D structures ------- */
+const ST={mem:{},pending:{},ready:new Set(),none:new Set()};
+let MAP={}; fetch("/api/structure_map").then(r=>r.json()).then(d=>{MAP=d.genes||{}}).catch(()=>{});
+const PL=[[90,"#0053D6","Very high (90+)"],[70,"#65CBF3","Confident (70–90)"],[50,"#FFDB13","Low (50–70)"],[0,"#FF7D45","Very low (below 50)"]];
+const plColor=v=>PL.find(p=>v>=p[0])[1];
+function skey(g){return g[21]||g[18]||("gene_"+g[1])}
+function srcLabel(m){return (m.similar?"Reference strain, ":"")+(m.source==="pdb"?"Experimental structure, RCSB PDB "+m.id:m.source==="alphafold"?"AlphaFold DB model "+m.id:m.source==="esmfold"?"ESMFold prediction from this gene's protein":"")}
+
+function plddtOf(pdb){
+  let s=0,n=0,mx=0; for(const l of pdb.split("\n")){ if(l.startsWith("ATOM")&&l.slice(12,16).trim()==="CA"){const b=parseFloat(l.slice(60,66)); if(!isNaN(b)){s+=b;n++;mx=Math.max(mx,b)}} }
+  if(!n) return {mean:null,scale:1}; const scale=mx<=1.0001?100:1; return {mean:Math.round(s/n*scale*10)/10,scale};
+}
+async function saveThumb(k,m){
+  try{ const png=await snapshot(m); await fetch("/api/cache",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:k,png})}); m.thumb=true; ST.ready.add(k) }catch(e){}
+}
+function getStructure(i){
+  const g=D.genes[i], k=skey(g);
+  if(ST.mem[k]) return Promise.resolve(ST.mem[k]);
+  if(ST.pending[k]) return ST.pending[k];
+  return ST.pending[k]=(async()=>{
+    let r=await fetch("/api/cache?key="+encodeURIComponent(k));
+    if(!r.ok){
+      try{ r=await fetch("/api/structure_now?i="+i) }catch(e){ const x=new Error("The app is not running"); x.offline=true; throw x }
+      if(r.status===599){ const x=new Error("No internet connection"); x.offline=true; throw x }
+      if(!r.ok){ let msg="HTTP "+r.status; try{ msg=(await r.json()).error||msg }catch(e){} throw new Error(msg) }
+    }
+    const m=await r.json(); ST.mem[k]=m;
+    if(m.pdb){ if(!m.thumb) await saveThumb(k,m); ST.ready.add(k) } else ST.none.add(k);
+    return m;
+  })().finally(()=>{delete ST.pending[k]});
+}
+function styleModel(v,m,style,scheme){
+  const bscale=m.scale||1;
+  const cf=a=>plColor(a.b*bscale);
+  const ours=m.source==="pdb"&&m.chains&&m.chains.length?{chain:m.chains}:{};
+  let col= m.source!=="pdb"&&scheme!=="rainbow" ? {colorfunc:cf} : (m.source==="pdb"&&scheme!=="rainbow"? {colorscheme:"chain"} : {color:"spectrum"});
+  v.setStyle({},{});
+  if(style==="surface"){ v.setStyle(ours,{cartoon:Object.assign({opacity:.35},col)}); v.addSurface($3Dmol.SurfaceType.VDW,Object.assign({opacity:.92},col.colorfunc?{colorfunc:cf}:col.colorscheme?{colorscheme:"chain"}:{color:"spectrum"}),ours) }
+  else if(style==="sticks"){ v.setStyle(Object.assign({hetflag:false},ours),{stick:Object.assign({radius:.18},col.colorfunc?{colorfunc:cf}:col.colorscheme?{colorscheme:"chain"}:{colorscheme:"Jmol"})}) }
+  else v.setStyle(Object.assign({hetflag:false},ours),{cartoon:Object.assign({thickness:.4},col)});
+  if(m.source==="pdb"){ v.setStyle({hetflag:true,not:{resn:["HOH","WAT","DOD"]}},{stick:{radius:.2,colorscheme:"greenCarbon"}}) }
+}
+function fitView(v,m,fill){
+  // fit the protein's own outline to the box (not a sphere around it), so it fills the view
+  const sel=m.source==="pdb"&&m.chains&&m.chains.length?{chain:m.chains,hetflag:false}:{hetflag:false};
+  // dragging moves the camera, so put it back on the protein first or Reset keeps the old offset
+  try{ v.lookingAt.set(0,0,0); v.camera.lookAt(v.lookingAt) }catch(e){}
+  v.zoomTo(sel); v.render();
+  try{
+    const cv=v.getCanvas(), W=cv.clientWidth, H=cv.clientHeight; if(!W||!H) return;
+    let at=v.selectedAtoms(sel);
+    // zoomTo puts the middle of the protein in the middle of the box; use that to line up
+    // modelToScreen with the box, whatever the page scroll or drawer animation is doing
+    let mx0=1e9,my0=1e9,mz0=1e9,mx1=-1e9,my1=-1e9,mz1=-1e9;
+    for(const a of at){ if(a.x<mx0)mx0=a.x; if(a.x>mx1)mx1=a.x; if(a.y<my0)my0=a.y; if(a.y>my1)my1=a.y; if(a.z<mz0)mz0=a.z; if(a.z>mz1)mz1=a.z }
+    const c0=v.modelToScreen({x:(mx0+mx1)/2,y:(my0+my1)/2,z:(mz0+mz1)/2}), ox=c0.x-W/2, oy=c0.y-H/2;
+    const step=Math.max(1,Math.floor(at.length/1500)); at=at.filter((a,j)=>j%step===0);
+    for(let k=0;k<3;k++){
+      let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+      for(const a of at){ const p=v.modelToScreen({x:a.x,y:a.y,z:a.z}), px=p.x-ox, py=p.y-oy; if(px<x0)x0=px; if(px>x1)x1=px; if(py<y0)y0=py; if(py>y1)y1=py }
+      const bw=Math.max(8,x1-x0), bh=Math.max(8,y1-y0), f=fill||0.86;
+      v.translate(W/2-(x0+x1)/2, (y0+y1)/2-H/2);
+      const z=Math.min(W*f/bw, H*f/bh); if(Math.abs(z-1)<0.02&&k) break;
+      v.zoom(z); v.render();
+    }
+  }catch(e){ v.zoom(1.3) }
+  v.render();
+}
+const SNAP={v:null,el:null,q:Promise.resolve()};
+function cropPicture(uri){
+  // cut away the empty white border so the protein fills the picture, then save it small (webp)
+  return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>{
+      const W=im.width,H=im.height, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d"); x.drawImage(im,0,0);
+      const px=x.getImageData(0,0,W,H).data; let x0=W,y0=H,x1=-1,y1=-1;
+      for(let y=0;y<H;y+=2) for(let i=0;i<W;i+=2){ const o=(y*W+i)*4; if(px[o]<251||px[o+1]<251||px[o+2]<251){ if(i<x0)x0=i; if(i>x1)x1=i; if(y<y0)y0=y; if(y>y1)y1=y } }
+      if(x1<0){ x0=0;y0=0;x1=W-1;y1=H-1 }
+      let bw=x1-x0, bh=y1-y0; const pad=Math.round(Math.max(bw,bh)*0.09)+8;
+      // keep a sensible shape for the card, not too tall or too thin
+      let cw=bw+2*pad, ch=bh+2*pad; if(ch>cw*1.1) cw=ch/1.1; if(cw>ch*1.6) ch=cw/1.6;
+      const cx=(x0+x1)/2, cy=(y0+y1)/2; const sc=Math.min(1,720/cw);
+      const o=document.createElement("canvas"); o.width=Math.round(cw*sc); o.height=Math.round(ch*sc); const ox=o.getContext("2d");
+      ox.fillStyle="#fff"; ox.fillRect(0,0,o.width,o.height); ox.imageSmoothingQuality="high";
+      ox.drawImage(c,cx-cw/2,cy-ch/2,cw,ch,0,0,o.width,o.height);
+      res(o.toDataURL("image/webp",0.86)) }; im.onerror=rej; im.src=uri });
+}
+function snapshot(m){
+  // one hidden viewer is reused for every picture, much faster than making a new one each time
+  return SNAP.q=SNAP.q.catch(()=>{}).then(()=>new Promise((res,rej)=>{
+    try{
+      if(!SNAP.v){ SNAP.el=document.createElement("div"); SNAP.el.style.cssText="position:fixed;left:-3000px;top:0;width:480px;height:480px"; document.body.appendChild(SNAP.el);
+        SNAP.v=$3Dmol.createViewer(SNAP.el,{backgroundColor:"white",antialias:true}) }
+      const v=SNAP.v; v.clear(); v.addModel(m.pdb,"pdb"); styleModel(v,m,"cartoon","conf");
+      v.zoomTo(m.source==="pdb"&&m.chains&&m.chains.length?{chain:m.chains,hetflag:false}:{hetflag:false}); v.render();
+      requestAnimationFrame(()=>{ try{ cropPicture(v.pngURI()).then(res,rej) }catch(e){ SNAP.v=null; rej(e) } });
+    }catch(e){ SNAP.v=null; rej(e) }
+  }));
+}
+function legendHTML(m){
+  if(m.source==="pdb") return `<span class="muted">Coloured by protein chain${m.chains&&m.chains.length?" ("+esc(m.chains.join(", "))+")":""}. Green sticks are bound ligands or cofactors.</span>`;
+  return `<span class="muted">Model confidence (pLDDT):</span>`+PL.map(p=>`<span><i class="sw" style="background:${p[1]}"></i>${p[2]}</span>`).join("");
+}
+const LIVE=new Map();
+function dropViewer(host){ const o=LIVE.get(host); if(!o) return; LIVE.delete(host);
+  try{ o.ro.disconnect(); o.v.spin(false); o.v.clear(); const gl=o.v.renderer&&o.v.renderer.context; const x=gl&&gl.getExtension("WEBGL_lose_context"); x&&x.loseContext() }catch(e){} }
+// Windows can take the graphics away from a window in the background. When that happens the
+// 3D view goes white, so build it again as soon as the window is back.
+function glLost(v){ try{ const gl=v.renderer&&v.renderer.context; return !gl||gl.isContextLost() }catch(e){ return true } }
+function healViewers(){
+  if(document.hidden) return;
+  for(const [h,o] of [...LIVE]) if((o.lost||glLost(o.v))&&document.body.contains(h)) structurePanel(o.i,h,o.big);
+  if(SNAP.v&&glLost(SNAP.v)){ try{ SNAP.el.remove() }catch(e){} SNAP.v=null }
+}
+document.addEventListener("visibilitychange",()=>setTimeout(healViewers,200));
+addEventListener("focus",()=>setTimeout(healViewers,200));
+async function structurePanel(i,host,big){
+  dropViewer(host);
+  const g=D.genes[i]; const k=skey(g);
+  host.innerHTML=`<div class="sv-wait"><div class="spin"></div><div><b>Loading the 3D structure</b><br><span class="muted">${ST.mem[k]?"":"Looking for an experimental or AlphaFold structure first, then predicting it with ESMFold if needed. A new prediction takes 5 to 30 seconds."}</span></div></div>`;
+  let m; try{ m=await getStructure(i) }catch(e){ host.innerHTML=e.offline?`<div class="sv-wait"><div><b>No internet connection</b><br><span class="muted">The first time a structure is opened it is downloaded. Structures you have already opened are saved and work offline.</span></div></div>`:`<div class="sv-wait"><div><b>The structure service did not answer</b><br><span class="muted">${esc(e.message)}. Close this panel and open the gene again in a moment.</span></div></div>`; return }
+  if(cur&&cur.i!==i&&!big) return;
+  if(!m.pdb){ host.innerHTML=`<div class="sv-wait"><div><b>No 3D structure for this gene</b><br><span class="muted">${esc(m.reason||"")}</span>${m.acc?`<br><a target="_blank" rel="noopener" href="https://www.uniprot.org/uniprotkb/${esc(m.acc)}">UniProt entry ${esc(m.acc)}</a>`:""}</div></div>`; return }
+  const simNote=m.similar?`<div class="note">${m.why==="different start"?`This strain's protein matches the reference strain's protein except near its start, so the reference structure is shown (UniProt ${esc(m.acc)}).`:`This strain's ${esc(g[2]||"protein")} differs slightly from the reference, so the structure shown is from the reference strain (UniProt ${esc(m.acc)}).`}</div>`:"";
+  host.innerHTML=simNote+`<div class="sv-bar">
+      <div class="seg" data-k="style"><button aria-pressed="true" data-v="cartoon">Cartoon</button><button aria-pressed="false" data-v="surface">Surface</button><button aria-pressed="false" data-v="sticks">Atoms</button></div>
+      <div class="seg" data-k="scheme"><button aria-pressed="true" data-v="conf">${m.source==="pdb"?"Chains":"Confidence"}</button><button aria-pressed="false" data-v="rainbow">N to C</button></div>
+      <div class="seg zoomer" aria-label="Zoom"><button data-a="zout" title="Zoom out" aria-label="Zoom out">−</button><button data-a="zin" title="Zoom in" aria-label="Zoom in">+</button><button data-a="fit" title="Reset view">Reset</button></div>
+      <button class="btn small" data-a="spin" aria-pressed="false">Rotate</button>
+      <span style="flex:1"></span>
+      ${big?"":`<button class="btn small" data-a="expand">Expand</button>`}
+    </div>
+    <div class="sv ${big?"sv-big":""}"></div>
+    <div class="sv-foot"><div class="maplegend" style="margin:0">${legendHTML(m)}</div><div class="hint">Drag to move. Right-drag to rotate. Scroll or pinch to zoom in where the mouse points.</div></div>
+    <div class="src"><b>${srcLabel(m)}</b>${m.plddt!=null&&m.source!=="pdb"?`, average confidence ${m.plddt}`:""}.
+      ${m.source==="esmfold"?"Predicted by Meta's ESMFold from the exact protein sequence of this gene.":m.source==="alphafold"?"Predicted by DeepMind's AlphaFold for the matching UniProt protein.":`Solved in the lab${m.method?" by "+m.method:""}${m.res&&m.res<9?" at "+m.res+" Å resolution":""}, covering ${m.cov||"most"}% of the protein.`}
+      <button class="btn small" data-a="pdb" title="Saves the structure file. Open it in PyMOL, ChimeraX or molstar.org/viewer" style="margin:0 6px">Save PDB file</button><a target="_blank" rel="noopener" href="${m.url}">Open source page</a>${m.acc?` <a target="_blank" rel="noopener" href="https://www.uniprot.org/uniprotkb/${esc(m.acc)}">UniProt ${esc(m.acc)}</a>`:""}</div>`;
+  const el=host.querySelector(".sv");
+  let v; try{ v=$3Dmol.createViewer(el,{backgroundColor:document.documentElement.dataset.theme==="dark"?"#18212A":"white",antialias:true}) }catch(e){ v=null }
+  if(!v){ el.innerHTML=`<div class="sv-wait"><div><b>The 3D view could not start</b><br><span class="muted">Close the other structure windows and open this gene again.</span></div></div>`; return }
+  v.addModel(m.pdb,"pdb"); const st={style:"cartoon",scheme:"conf",spin:false};
+  const draw=()=>{ v.removeAllSurfaces(); styleModel(v,m,st.style,st.scheme); v.render() };
+  draw(); fitView(v,m); v.render(); const home=v.getView();
+  // zoom towards the point under the mouse (scroll wheel or two-finger pinch)
+  const zoomAt=(f,cx,cy)=>{ const r=el.getBoundingClientRect(); v.zoom(f); if(cx!=null){ const dx=cx-r.left-r.width/2, dy=cy-r.top-r.height/2; v.translate(dx*(1-f),-dy*(1-f)) } v.render() };
+  el.addEventListener("wheel",e=>{ e.preventDefault(); e.stopPropagation(); zoomAt(Math.exp(-e.deltaY*((e.ctrlKey||e.metaKey)?0.012:0.0025)),e.clientX,e.clientY) },{passive:false,capture:true});
+  // left drag moves the protein, right drag rotates it
+  let drag=null;
+  el.addEventListener("contextmenu",e=>{ e.preventDefault(); e.stopPropagation() },true);
+  el.addEventListener("mousedown",e=>{ if(e.button!==0&&e.button!==2) return; e.preventDefault(); e.stopPropagation(); drag={b:e.button,x:e.clientX,y:e.clientY}; el.style.cursor=e.button===0?"grabbing":"move" },true);
+  const mv=e=>{ if(!drag) return; e.preventDefault(); e.stopPropagation(); const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY;
+    if(drag.b===0) v.translate(dx,-dy); else { if(dx) v.rotate(dx*0.5,"y"); if(dy) v.rotate(dy*0.5,"x") } v.render() };
+  const up=()=>{ if(!drag) return; drag=null; el.style.cursor="grab" };
+  el.addEventListener("mousemove",mv,true); addEventListener("mousemove",mv); addEventListener("mouseup",up);
+  el.style.cursor="grab";
+  host.onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
+    const a=b.dataset.a;
+    if(a==="zin"){ zoomAt(1.3); return }
+    if(a==="zout"){ zoomAt(1/1.3); return }
+    if(a==="fit"){ st.spin=false; v.spin(false); const sb=host.querySelector('[data-a="spin"]'); sb&&sb.setAttribute("aria-pressed",false); v.setView(home); fitView(v,m); v.render(); return }
+    if(a==="spin"){ st.spin=!st.spin; b.setAttribute("aria-pressed",st.spin); v.spin(st.spin?"y":false); return }
+    if(a==="pdb"){ saveText(m.pdb,(g[2]||"gene_"+g[1])+"_"+(m.id||m.source)+".pdb"); toast("Saved the PDB file. Open it in PyMOL, ChimeraX or molstar.org/viewer"); return }
+    if(a==="expand"){ openBig(i); return }
+    const sg=b.closest(".seg[data-k]");
+    if(sg){ st[sg.dataset.k]=b.dataset.v; sg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b)); draw() } };
+  const ro=new ResizeObserver(()=>{v.resize();v.render()}); ro.observe(el);
+  const live={v,ro,i,big}; LIVE.set(host,live);
+  el.addEventListener("webglcontextlost",e=>{ e.preventDefault(); live.lost=true; setTimeout(healViewers,300) },true);
+}
+function openBig(i){
+  const g=D.genes[i];
+  $("#bigTitle").innerHTML=esc(g[2]||"Gene "+g[1])+` <span class="codon" style="background:${g[13]==="Incomplete"?css("--inc"):codonColor(g[11])}">${g[11]}</span>`;
+  $("#bigSub").textContent=g[3]||""; $("#bigFacts").innerHTML=[["Length",fmt(g[9])+" nt, "+fmt(g[10])+" aa"],["Position",g[5]+".."+g[6]+" ("+(g[4]==="-"?"−":"+")+")"],["Start codon",g[11]+", "+g[13]],["Stop codon",g[12]],["GC",g[14]+"%"],["Shine–Dalgarno",g[17]===1?"Present":g[17]===0?"Not found":"Unknown"]].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("");
+  $("#big").classList.add("on"); lockScroll(); bigTab("structure"); structurePanel(i,$("#bigView"),true);
+}
+function bigTab(t){
+  $$("#bigTabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+  $("#bigView").hidden=t!=="structure"; const o=$("#bigOther"); o.hidden=t==="structure";
+  if(t!=="structure"){ const src=document.querySelector('#dBody .tp[data-t="'+t+'"]'); o.innerHTML=src?src.innerHTML:"";
+    o.onclick=e=>{ const a=e.target.closest("[data-act]"); if(!a||!cur||!cur.x) return; const x=cur.x, g=cur.g;
+      if(a.dataset.act==="cpF") navigator.clipboard.writeText(x.fasta).then(()=>toast("FASTA copied"));
+      if(a.dataset.act==="cpP") navigator.clipboard.writeText(x.protein).then(()=>toast("Protein copied"));
+      if(a.dataset.act==="dlF") saveText(x.fasta,(g[2]||"gene_"+g[1])+".fasta") } }
+}
+$("#bigTabs").onclick=e=>{ const b=e.target.closest("button[data-t]"); if(b) bigTab(b.dataset.t) };
+function closeBig(){ $("#big").classList.remove("on"); lockScroll(); dropViewer($("#bigView")); $("#bigView").innerHTML="" }
+$("#bigClose").onclick=closeBig;
+
+/* ------- genome map zoom ------- */
+const MZ={k:1,x:380,y:380,
+  svg(){return $("#bigMap svg")},
+  apply(){ const v=this.svg(); if(!v) return; this.k=Math.min(40,Math.max(1,this.k)); const w=760/this.k;
+    if(this.k===1){this.x=380;this.y=380}
+    this.x=Math.min(760-w/2+60,Math.max(w/2-60,this.x)); this.y=Math.min(760-w/2+60,Math.max(w/2-60,this.y));
+    v.setAttribute("viewBox",`${(this.x-w/2).toFixed(2)} ${(this.y-w/2).toFixed(2)} ${w.toFixed(2)} ${w.toFixed(2)}`) },
+  pt(cx,cy){ const v=this.svg(), r=v.getBoundingClientRect(), w=760/this.k, s=Math.min(r.width,r.height);
+    const ox=r.left+(r.width-s)/2, oy=r.top+(r.height-s)/2; return [this.x-w/2+(cx-ox)/s*w, this.y-w/2+(cy-oy)/s*w] },
+  zoomAt(f,cx,cy){ const v=this.svg(); if(!v) return; let p;
+    if(cx==null){ p=[this.x,this.y] } else p=this.pt(cx,cy);
+    const k0=this.k; this.k=Math.min(40,Math.max(1,this.k*f)); const r=k0/this.k;
+    this.x=p[0]+(this.x-p[0])*r; this.y=p[1]+(this.y-p[1])*r; this.apply() }
+};
+(()=>{ const box=$("#mapZoom");
+  box.querySelector(".mz-btns").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; e.stopPropagation();
+    if(b.dataset.z==="in") MZ.zoomAt(1.6); else if(b.dataset.z==="out") MZ.zoomAt(1/1.6); else { MZ.k=1; MZ.apply() } };
+  box.addEventListener("wheel",e=>{
+    if(e.ctrlKey||e.metaKey){ e.preventDefault(); MZ.zoomAt(Math.exp(-e.deltaY*0.012),e.clientX,e.clientY); return }
+    if(MZ.k>1){ e.preventDefault(); const s=Math.min(box.clientWidth,box.clientHeight); MZ.x+=e.deltaX/s*760/MZ.k; MZ.y+=e.deltaY/s*760/MZ.k; MZ.apply() }
+  },{passive:false});
+  let d=null;
+  box.addEventListener("pointerdown",e=>{ if(e.button!==0||e.target.closest(".mz-btns")) return; d={x:e.clientX,y:e.clientY,mx:MZ.x,my:MZ.y,moved:false} });
+  addEventListener("pointermove",e=>{ if(!d) return; const dx=e.clientX-d.x, dy=e.clientY-d.y;
+    if(!d.moved&&Math.hypot(dx,dy)<5) return; d.moved=true; box.classList.add("drag"); card.classList.remove("on");
+    const s=Math.min(box.clientWidth,box.clientHeight); MZ.x=d.mx-dx/s*760/MZ.k; MZ.y=d.my-dy/s*760/MZ.k; MZ.apply() });
+  addEventListener("pointerup",()=>{ if(d&&d.moved){ box.classList.add("dragged"); setTimeout(()=>box.classList.remove("dragged"),0) } box.classList.remove("drag"); d=null });
+  box.addEventListener("click",e=>{ if(box.classList.contains("dragged")){ e.stopPropagation(); e.preventDefault() } },true);
+})();
+
+/* ------- hover card ------- */
+const card=$("#card"); let hov={i:-1,t:null,x:0,y:0};
+function placeCard(x,y){
+  // keep the whole card inside the window, beside the mouse, never on top of it
+  const w=card.offsetWidth||430,h=card.offsetHeight||480, W=innerWidth, H=innerHeight-34;
+  let L=x+20; if(L+w>W-10) L=x-w-20; if(L<10) L=Math.max(10,Math.min(W-w-10,x+20));
+  let T=y-h/3; T=Math.min(Math.max(10,T),H-h-10); if(T<10) T=10;
+  card.style.left=L+"px"; card.style.top=T+"px" }
+function cardHTML(g,body){
+  return `<div class="ch"><div><b>${esc(g[2]||"Gene "+g[1])}</b><div class="muted">${esc(g[3]||"")}</div></div><span class="codon" style="background:${g[13]==="Incomplete"?css("--inc"):codonColor(g[11])}">${g[11]||"—"}</span></div>
+   <div class="cimg">${body}</div>
+   <div class="cfacts"><span>${fmt(g[9])} nt</span><span>${fmt(g[10])} aa</span><span>${g[4]==="-"?"−":"+"} strand</span><span>${esc(g[5])}..${esc(g[6])}</span></div>
+   <div class="chint">Click for the full view</div>`;
+}
+function cardBody(g){
+  const k=skey(g), m=ST.mem[k];
+  if(m&&!m.pdb) return `<div class="cmsg">${esc(m.reason||"No 3D structure")}</div>`;
+  if(ST.ready.has(k)||(m&&m.pdb)) return `<img src="/api/thumb?key=${encodeURIComponent(k)}&v=5" alt="3D structure of ${esc(g[2]||"gene "+g[1])}"><div class="csrc">${m?esc(srcLabel(m)):""}</div>`;
+  return `<div class="cmsg"><div class="spin sm"></div>Loading the real 3D structure…</div>`;
+}
+function showCard(i){
+  const g=D.genes[i]; card.innerHTML=cardHTML(g,cardBody(g)); card.classList.add("on"); placeCard(hov.x,hov.y);
+  card.querySelectorAll("img").forEach(im=>im.onload=()=>placeCard(hov.x,hov.y));
+  const k=skey(g);
+  if(!ST.mem[k]||(!ST.mem[k].pdb&&!ST.mem[k].none)){
+    const tryLoad=n=>getStructure(i).then(()=>{ if(hov.i===i){ card.querySelector(".cimg").innerHTML=cardBody(g); placeCard(hov.x,hov.y) } }).catch(e=>{
+      if(hov.i!==i) return;
+      // the structure sites sometimes answer slowly, so keep trying quietly while the mouse stays here
+      card.querySelector(".cimg").innerHTML=`<div class="cmsg"><div class="spin sm"></div>${e.offline?"Waiting for the internet connection…":"Still downloading this structure…"}</div>`;
+      if(n<12) setTimeout(()=>{ if(hov.i===i) tryLoad(n+1) },3000);
+      else card.querySelector(".cimg").innerHTML=`<div class="cmsg">The structure website is not answering for this gene right now. The app keeps trying in the background.</div>` });
+    tryLoad(0);
+  }
+  else if(ST.mem[k].pdb && !ST.ready.has(k)) ST.ready.add(k);
+}
+let lastMove=0;
+document.addEventListener("mousemove",e=>{
+  hov.x=e.clientX; hov.y=e.clientY; lastMove=performance.now();
+  const t=e.target.closest&&e.target.closest("[data-gi]");
+  if(!t){ if(hov.i!==-1){ clearTimeout(hov.t); hov.i=-1; card.classList.remove("on") } return }
+  const i=+t.dataset.gi; if(i===hov.i){ if(card.classList.contains("on")) placeCard(e.clientX,e.clientY); return }
+  hov.i=i; clearTimeout(hov.t); card.classList.remove("on"); hov.t=setTimeout(()=>{ if(hov.i===i) showCard(i) },140);
+});
+document.addEventListener("click",e=>{const p=e.target.closest("[data-gi]"); if(p&&!e.target.closest(".drawer")){ card.classList.remove("on"); openGene(+p.dataset.gi) }});
+
+/* ------- background preparation (the app downloads every structure, the window draws the pictures) ------- */
+const PF={job:null,busy:false};
+async function startPrefetch(){
+  try{ const ks=await (await fetch("/api/cached_keys")).json(); ks.forEach(k=>ST.ready.add(k)) }catch(e){}
+  updStatus(); thumbLoop();
+}
+async function thumbLoop(){
+  if(PF.busy) return; PF.busy=true;
+  try{ for(;;){
+      const ks=await (await fetch("/api/needs_thumbs")).json(); if(!ks.length) break;
+      for(const k of ks){ if(ST.ready.has(k)) continue;
+        const r=await fetch("/api/cache?key="+encodeURIComponent(k)); if(!r.ok) continue;
+        const m=await r.json();
+        // draw pictures only while you are not using the app, so it never feels slow
+        while(performance.now()-lastMove<1500||$("#drawer.on,#big.on,#loading.on")||document.hidden) await new Promise(z=>setTimeout(z,400));
+        if(m.pdb&&!m.thumb) await saveThumb(k,m); else ST.ready.add(k);
+        await new Promise(z=>setTimeout(z,60)) }
+    } }catch(e){}
+  PF.busy=false;
+}
+async function updStatus(){
+  if(!D) return; let j; try{ j=await (await fetch("/api/prepare_status")).json() }catch(e){ return } PF.job=j;
+  const left=j.total-j.done, pics=j.pictures;
+  const pct=Math.floor(j.done*100/Math.max(1,j.total)), all=!j.running&&j.done>=j.total;
+  const bar=`<span class="pbar${j.offline?" off":all?" full":""}" title="${fmt(j.done)} of ${fmt(j.total)} structures saved"><i style="width:${all?100:pct}%"></i></span>`;
+  if(j.mode!=="offline"){ $("#sbStruct").innerHTML=`3D structures load when you open a gene${j.done?` <b>(${fmt(j.done)} saved)</b>`:""}`; thumbLoop(); return }
+  $("#sbStruct").innerHTML=j.running&&j.offline?`3D structures ${bar}<b>${fmt(j.done)} / ${fmt(j.total)}</b> (${pct}%) waiting for internet`
+    : j.running?`Downloading 3D structures ${bar}<b>${fmt(j.done)} / ${fmt(j.total)}</b> (${pct}%)`
+    : `3D structures ${bar}<b>all ${fmt(j.total)} saved</b>${j.failed?`, ${fmt(j.failed)} will be retried`:""}`;
+  thumbLoop();
+}
+setInterval(updStatus,3000);
+setInterval(()=>fetch("/api/ping").catch(()=>{}),5000); fetch("/api/ping").catch(()=>{});
+addEventListener("pagehide",()=>{ try{ navigator.sendBeacon("/api/bye","{}") }catch(e){} });
+
+/* ------- codon page ------- */
+function buildCodons(){
+  const t=D.total, rows=D.codon_rows, mx=Math.max(...rows.map(r=>r.n));
+  $("#codonTable").innerHTML=`<thead><tr><th>Start Codon</th><th>Amino Acid</th><th class="r">Genes</th><th>Share of All Genes</th><th class="r">Mean Length</th><th class="r">GC %</th><th class="r">+ / − Strand</th><th class="r">Shine–Dalgarno</th></tr></thead><tbody>`+
+   rows.map(r=>`<tr><td><span class="codon" style="background:${codonColor(r.codon)}">${r.codon}</span> <span class="muted" style="font-size:12.5px">${r.codon==="ATG"?"Standard":"Alternative"}</span></td><td>${r.aa}</td><td class="r"><b>${fmt(r.n)}</b></td>
+   <td><span class="bar-in"><i style="width:${(100*r.n/mx).toFixed(1)}%;background:${codonColor(r.codon)}"></i></span> <span style="margin-left:8px">${(100*r.n/t).toFixed(2)}%</span></td>
+   <td class="r">${fmt(r.mean)} nt</td><td class="r">${r.gc}</td><td class="r">${fmt(r.plus)} / ${fmt(r.minus)}</td><td class="r">${D.sd[r.codon]?D.sd[r.codon].pct+"%":"—"}</td></tr>`).join("")+
+   `<tr><td><span class="codon" style="background:${css("--inc")}">—</span> <span class="muted" style="font-size:12.5px">Incomplete</span></td><td class="muted">No Reliable Start</td><td class="r"><b>${fmt(D.groups.Incomplete||0)}</b></td><td><span class="bar-in"><i style="width:${(100*(D.groups.Incomplete||0)/mx).toFixed(1)}%;background:${css("--inc")}"></i></span> <span style="margin-left:8px">${(100*(D.groups.Incomplete||0)/t).toFixed(2)}%</span></td><td colspan="4" class="muted">Edge Genes and Pseudogenes${D.pseudo?` (${D.pseudo} Pseudogenes)`:""}</td></tr></tbody>`;
+}
+function lenChart(){
+  const B=D.bins, W=560, H=250, l=40, b=48, t=10, mx=Math.max(...B.map(x=>x[1]+x[2]))||1, bw=(W-l-10)/B.length;
+  let s=`<svg viewBox="0 0 ${W} ${H}">`; const y=v=>H-b-(H-b-t)*v/mx;
+  for(let k=0;k<=4;k++){const v=Math.round(mx*k/4),yy=y(v);s+=`<line x1="${l}" x2="${W-6}" y1="${yy}" y2="${yy}" stroke="${css("--rule2")}"/><text x="${l-6}" y="${yy+3}" text-anchor="end">${fmt(v)}</text>`}
+  B.forEach((x,i)=>{const X=l+i*bw+3,w=bw-6; s+=`<rect x="${X}" y="${y(x[1])}" width="${w}" height="${H-b-y(x[1])}" fill="${css("--std")}" rx="2"><title>${x[0]} nt: ${x[1]} ATG</title></rect><rect x="${X}" y="${y(x[1]+x[2])}" width="${w}" height="${y(x[1])-y(x[1]+x[2])}" fill="${css("--alt")}" rx="2"><title>${x[0]} nt: ${x[2]} alternative</title></rect>`;
+    s+=`<text x="${X+w/2}" y="${H-b+14}" text-anchor="end" transform="rotate(-35 ${X+w/2} ${H-b+14})">${x[0]}</text>`});
+  s+=`<rect x="${W-190}" y="${t}" width="10" height="10" rx="2" fill="${css("--std")}"/><text x="${W-175}" y="${t+9}">ATG</text><rect x="${W-130}" y="${t}" width="10" height="10" rx="2" fill="${css("--alt")}"/><text x="${W-115}" y="${t+9}">Alternative</text>`;
+  $("#lenChart").innerHTML=s+"</svg>";
+}
+function stopChart(){
+  const S=Object.entries(D.stops).sort((a,b)=>b[1]-a[1]), tot=S.reduce((a,x)=>a+x[1],0), W=560, rowH=46;
+  let s=`<svg viewBox="0 0 ${W} ${S.length*rowH+10}">`; const mx=Math.max(...S.map(x=>x[1]));
+  S.forEach(([c,n],i)=>{const y=i*rowH+8, w=(W-170)*n/mx; s+=`<text x="0" y="${y+20}" style="font-family:var(--mono);font-weight:700;font-size:14px;fill:${css("--ink")}">${c}</text><rect x="54" y="${y+4}" width="${w}" height="24" rx="5" fill="${css("--skewn")}" opacity="${1-i*.22}"/><text x="${60+w}" y="${y+21}" style="font-size:12.5px">${fmt(n)} (${(100*n/tot).toFixed(1)}%)</text>`});
+  const top=S[0]; $("#stopChart").innerHTML=s+`</svg><p class="muted" style="font-size:13px;margin:10px 0 0">${top?top[0]+" is the most used stop codon here"+(top[0]==="TGA"&&D.genome_gc>55?". Like GTG starts, that fits the genome's bias toward G and C.":"."):""}</p>`;
+}
+function logoSVG(cols){
+  if(!cols||!cols.length) return '<p class="muted">Needs the genome FASTA to read upstream sequence.</p>';
+  const n=cols.length, W=560, H=170, l=34, b=26, cw=(W-l-6)/n, hh=H-b-8, col=document.documentElement.dataset.theme==="dark"?{A:"#4CC47E",C:"#6EA6EC",G:"#E9A93A",T:"#E46FA4"}:{A:"#2E9D5B",C:"#3E7CC9",G:"#C9820A",T:"#C23B78"};
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  for(let k=0;k<=2;k++){const yy=H-b-hh*k/2;s+=`<line x1="${l}" x2="${W}" y1="${yy}" y2="${yy}" stroke="${css("--rule2")}"/><text x="${l-6}" y="${yy+3}" text-anchor="end">${k*50}%</text>`}
+  cols.forEach((c,i)=>{let y=H-b; const x=l+i*cw; Object.entries(c).sort((a,b)=>a[1]-b[1]).forEach(([base,f])=>{const h=f*hh; if(h<1)return; const sy=h/(16*0.72);
+      s+=`<text x="0" y="0" font-size="16" text-anchor="middle" style="fill:${col[base]}" transform="translate(${x+cw/2} ${y}) scale(${(cw*0.95/10.5).toFixed(3)} ${sy.toFixed(3)})">${base}</text>`; y-=h});
+    s+=`<text x="${x+cw/2}" y="${H-8}" text-anchor="middle" font-size="10">${i-n}</text>`});
+  return s+"</svg>";
+}
+
+/* ------- printable report ------- */
+function pct(n,t){return (100*n/Math.max(1,t)).toFixed(2)+"%"}
+function buildReport(){
+  const t=D.total, G=D.groups, org=D.organism||"Uploaded genome", sp=org.split(" ");
+  const src=Object.entries(D.sources||{}).map(x=>x[0]+" ("+fmt(x[1])+")").join(", ");
+  const named=D.genes.filter(g=>g[13]==="Alternative"&&g[2]&&!/_/.test(g[2])).sort((a,b)=>b[9]-a[9]).slice(0,30);
+  const dateStr=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+  const pg=D.per_group;
+  return `
+  <header class="r-head">
+    <div class="r-course">ORF Sorter report</div>
+    <h1>Separating predicted genes by start codon</h1>
+    <p class="r-org"><i>${esc(sp.slice(0,2).join(" "))}</i> ${esc(sp.slice(2).join(" "))}${D.accession?", "+esc(D.accession):""}</p>
+    <table class="r-meta"><tr><th>Made with</th><td>ORF Sorter, © Yahya Automation</td></tr><tr><th>Date</th><td>${dateStr}</td></tr></table>
+  </header>
+
+  <h2>1. Genome</h2>
+  <table class="r-kv">
+    <tr><th>Organism</th><td><i>${esc(sp.slice(0,2).join(" "))}</i> ${esc(sp.slice(2).join(" "))}</td></tr>
+    <tr><th>Accession</th><td>${esc(D.accession||"")}</td></tr>
+    <tr><th>Genome length</th><td>${fmt(D.genome_len)} bp</td></tr>
+    <tr><th>GC content</th><td>${D.genome_gc}%</td></tr>
+    <tr><th>Gene prediction</th><td>${src||"GeneMark"}</td></tr>
+    <tr><th>Input files</th><td>${D.files.map(f=>esc(f.name)).join("<br>")}</td></tr>
+  </table>
+
+  <h2>2. Result: standard and alternative start codons</h2>
+  <table class="r-t"><thead><tr><th>Group</th><th>Start Codons</th><th class="n">Genes</th><th class="n">Share</th></tr></thead><tbody>
+    <tr><td>Standard start</td><td>ATG</td><td class="n">${fmt(G.Standard||0)}</td><td class="n">${pct(G.Standard||0,t)}</td></tr>
+    <tr><td>Alternative start</td><td>${Object.keys(D.codons).filter(c=>c!=="ATG").join(", ")}</td><td class="n">${fmt(G.Alternative||0)}</td><td class="n">${pct(G.Alternative||0,t)}</td></tr>
+    <tr><td>Incomplete or Pseudogene</td><td>No Reliable Start</td><td class="n">${fmt(G.Incomplete||0)}</td><td class="n">${pct(G.Incomplete||0,t)}</td></tr>
+    <tr class="tot"><td>Total</td><td></td><td class="n">${fmt(t)}</td><td class="n">100%</td></tr></tbody></table>
+  <div class="r-bar">${["Standard","Alternative","Incomplete"].filter(k=>G[k]).map(k=>`<span style="flex:${G[k]};background:${css(GCOL[k])}"></span>`).join("")}</div>
+
+  <h2>3. Start codon usage</h2>
+  <table class="r-t"><thead><tr><th>Codon</th><th>Amino acid</th><th>Type</th><th class="n">Genes</th><th class="n">Share</th><th class="n">Mean length</th><th class="n">GC %</th><th class="n">+ / − strand</th><th class="n">Shine–Dalgarno</th></tr></thead><tbody>
+    ${D.codon_rows.map(r=>`<tr><td><b>${r.codon}</b></td><td>${r.aa}</td><td>${r.codon==="ATG"?"Standard":"Alternative"}</td><td class="n">${fmt(r.n)}</td><td class="n">${pct(r.n,t)}</td><td class="n">${fmt(r.mean)} nt</td><td class="n">${r.gc}</td><td class="n">${fmt(r.plus)} / ${fmt(r.minus)}</td><td class="n">${D.sd[r.codon]?D.sd[r.codon].pct+"%":"–"}</td></tr>`).join("")}
+  </tbody></table>
+
+  <h2>4. Stop codon usage</h2>
+  <table class="r-t r-narrow"><thead><tr><th>Codon</th><th class="n">Genes</th><th class="n">Share</th></tr></thead><tbody>
+    ${Object.entries(D.stops).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<tr><td><b>${c}</b></td><td class="n">${fmt(n)}</td><td class="n">${pct(n,t)}</td></tr>`).join("")}
+  </tbody></table>
+
+  <h2>5. Gene statistics by group</h2>
+  <table class="r-t"><thead><tr><th>Group</th><th class="n">Genes</th><th class="n">Shortest</th><th class="n">Longest</th><th class="n">Mean</th><th class="n">Median</th><th class="n">GC %</th></tr></thead><tbody>
+    ${Object.entries(pg).map(([k,d])=>`<tr><td>${k}</td><td class="n">${fmt(d.count)}</td><td class="n">${fmt(d.min)} nt</td><td class="n">${fmt(d.max)} nt</td><td class="n">${fmt(Math.round(d.mean))} nt</td><td class="n">${fmt(d.median)} nt</td><td class="n">${d.gc.toFixed(2)}</td></tr>`).join("")}
+  </tbody></table>
+  <table class="r-kv">
+    <tr><th>Largest gene</th><td>${esc(D.largest.name||"gene "+D.largest.num)}${D.largest.product?", "+esc(D.largest.product):""}: ${fmt(D.largest.len)} nt, ${fmt(D.largest.aa)} aa, start ${D.largest.start}</td></tr>
+    <tr><th>Smallest gene</th><td>${esc(D.smallest.name||"gene "+D.smallest.num)}${D.smallest.product?", "+esc(D.smallest.product):""}: ${fmt(D.smallest.len)} nt, ${fmt(D.smallest.aa)} aa, start ${D.smallest.start}</td></tr>
+    <tr><th>Coding share</th><td>${D.coding_pct}% of the genome</td></tr>
+    <tr><th>Gene density</th><td>${D.genes_per_kb} genes per kb</td></tr>
+    <tr><th>GC of genes / GC3</th><td>${D.coding_gc}% / ${D.gc3}%</td></tr>
+    <tr><th>Strands</th><td>${fmt(D.strand["+"])} on + strand, ${fmt(D.strand["-"])} on − strand</td></tr>
+  </table>
+
+  <div class="r-fig r-map r-break"><h2>6. Genome Map</h2>${mapSVG(620,true)}
+    <p class="r-cap">Figure 1. Circular map of the chromosome. Outer two rings: predicted genes on the + and − strands, teal = ATG start, amber = alternative start, grey = incomplete. Inner rings: GC content and GC skew (10 kb windows); ori and ter mark the replication origin and terminus.</p></div>
+
+  <div class="r-fig r-len"><h2>7. Gene length by start group</h2>${$("#lenChart").innerHTML}
+    <p class="r-cap">Figure 2. Number of complete genes in each 300 nt length range, ATG starts (teal) and alternative starts (amber).</p></div>
+
+  <h2 class="r-break">8. Alternative start genes with known names</h2>
+  <table class="r-t r-small"><thead><tr><th>Gene</th><th>Product</th><th>Start</th><th class="n">Length</th><th>Position</th></tr></thead><tbody>
+    ${named.map(g=>`<tr><td><b>${esc(g[2])}</b></td><td>${esc(g[3])}</td><td>${g[11]}</td><td class="n">${fmt(g[9])} nt</td><td class="pos">${esc(g[5])}..${esc(g[6])} (${g[4]==="-"?"−":"+"})</td></tr>`).join("")}
+  </tbody></table>
+  <p class="r-cap">The ${named.length} longest named genes that start with an alternative codon. The full list is in the alternative start genes file and the gene table.</p>
+
+  <h2>9. Output files</h2>
+  <table class="r-t r-small"><tbody>
+    <tr><td><b>1 - Standard start genes (ATG).fasta</b></td><td>${fmt(G.Standard||0)} genes that start with ATG</td></tr>
+    <tr><td><b>2 - Alternative start genes (GTG, TTG and others).fasta</b></td><td>${fmt(G.Alternative||0)} genes with an alternative start codon</td></tr>
+    <tr><td><b>3 - Incomplete genes (no clear start).fasta</b></td><td>${fmt(G.Incomplete||0)} edge genes and pseudogenes</td></tr>
+    <tr><td><b>Proteins</b> folder</td><td>protein translations of both groups</td></tr>
+    <tr><td><b>Genes by start codon</b> folder</td><td>one file per start codon</td></tr>
+    <tr><td><b>Gene table (opens in Excel).csv</b></td><td>every gene with position, length, codons, group and GC</td></tr>
+    <tr><td><b>Summary report.txt</b></td><td>all counts and statistics as plain text</td></tr>
+  </tbody></table>
+
+  <h2>10. Method</h2>
+  <ol class="r-ol">
+    <li>The genome and its GeneMark gene predictions were loaded. Each gene was cut out of the genome using its left end, right end and strand; minus-strand genes were reverse complemented so that every gene reads 5′ to 3′.</li>
+    <li>The first three bases of every gene were taken as its start codon.</li>
+    <li>ATG genes were written to the standard file. GTG, TTG, CTG, ATT, ATC and ATA genes (the starts allowed by the bacterial genetic code, NCBI table 11) were written to the alternative file. Genes cut by the sequence edge and pseudogenes were kept apart as incomplete.</li>
+    <li>Each group was translated to protein and analysed for length, GC, stop codons and the Shine–Dalgarno site in the 20 bases upstream of the start.</li>
+  </ol>`;
+}
+function printReport(){
+  if(!D) return;
+  const wasDark=document.documentElement.dataset.theme==="dark";
+  if(wasDark) document.documentElement.dataset.theme="light";
+  lenChart();
+  $("#report").innerHTML=buildReport();
+  document.body.classList.add("printing");
+  const done=()=>{ document.body.classList.remove("printing"); if(wasDark){ document.documentElement.dataset.theme="dark"; drawAll() } window.removeEventListener("afterprint",done) };
+  window.addEventListener("afterprint",done);
+  setTimeout(()=>window.print(),80);
+}
+
+/* ------- export ------- */
+function buildExport(){
+  const G=D.groups, alts=Object.keys(D.codons).filter(c=>c!=="ATG").join(", ");
+  const sec=(title,note,rows,wide)=>`<div class="exp-sec${wide?" wide":""}"><div class="exp-h"><div><h2>${title}</h2>${note?`<p class="muted">${note}</p>`:""}</div>${rows.length>1?`<a class="btn small primary" href="/api/download_all?names=${rows.map(r=>r[0]).join(",")}&part=${encodeURIComponent(title)}" download title="Download the ${rows.length} files of this section as one ZIP">Download all</a>`:""}</div><div class="rows">${rows.map(i=>`<div class="exp"><div class="exp-ic">${i[4]||"📄"}</div><div><b>${esc(i[1])}</b><span>${i[2]}</span></div><a class="btn small" href="/api/download?name=${i[0]}" download>Download</a></div>`).join("")}</div></div>`;
+  const main=[["standard","1 - Standard start genes (ATG).fasta",`${fmt(G.Standard||0)} genes that start with ATG`],
+    ["alternative","2 - Alternative start genes (GTG, TTG and others).fasta",`${fmt(G.Alternative||0)} genes that start with ${alts}`]];
+  if(G.Incomplete) main.push(["incomplete","3 - Incomplete genes (no clear start).fasta",`${fmt(G.Incomplete)} genes cut off at the sequence end, or pseudogenes`]);
+  const prot=[["standard_protein","Standard start proteins.fasta","Protein sequence of every ATG gene"],["alternative_protein","Alternative start proteins.fasta","Protein sequence of every alternative start gene"]];
+  const cod=Object.keys(D.codons).map(c=>["codon_"+c,c+" genes.fasta",`${fmt(D.codons[c])} genes`]);
+  const other=[["csv","Gene table (opens in Excel).csv","Every gene in one table: position, length, codons, group"],["report","Summary report.txt","All counts and percentages as plain text"],["about","About these files.txt","Explains what each file is, in plain words"]];
+  $("#expList").innerHTML=sec("Main files","The predicted genes, split by their start codon.",main,true).replace('exp-sec wide"','exp-sec wide first"')
+  SAVE_TREE=`<div class="tree"><pre>📁 ${esc((D.organism||"Genome").replace(" strain "," "))} - results (date and time)
+   📄 1 - Standard start genes (ATG).fasta
+   📄 2 - Alternative start genes (GTG, TTG and others).fasta${G.Incomplete?"\n   📄 3 - Incomplete genes (no clear start).fasta":""}
+   📁 Proteins
+   📁 Genes by start codon
+   📄 Gene table (opens in Excel).csv
+   📄 Summary report.txt
+   📄 About these files.txt</pre><span class="muted">Every save makes a new dated folder, so older results are never overwritten.</span></div>`;
+  $("#expList").innerHTML+=``
+   +sec("Proteins","Inside the Proteins folder.",prot)
+   +sec("Table and reports","Gene table, report and a note explaining the files.",other)
+   +sec("Genes by start codon","Inside the Genes by start codon folder, one file for each start codon.",cod,true);
+}
+$("#printBtn").onclick=printReport;
+let SAVE_TREE="";
+$("#saveAll").onclick=()=>{ $("#saveTree").innerHTML=SAVE_TREE; $("#saveWhere").textContent=$("#outPath").textContent; $("#saveDlg").classList.add("on"); $("#saveOk").focus() };
+$("#saveNo").onclick=()=>$("#saveDlg").classList.remove("on");
+$("#saveDlg").onclick=e=>{ if(e.target.id==="saveDlg") $("#saveDlg").classList.remove("on") };
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("#saveDlg").classList.contains("on")){ e.stopImmediatePropagation(); $("#saveDlg").classList.remove("on") } },true);
+$("#saveOk").onclick=async()=>{ $("#saveDlg").classList.remove("on"); busy(true,"Saving the files…","Into a new folder in Output"); try{ const r=await fetch("/api/save",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}); const d=await r.json(); if(d.error) toast(d.error); else { toast(`Saved ${d.files.length} files in the folder "${d.name}"`); fetch("/api/open_folder",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"output",path:d.folder})}).catch(()=>{}) } }finally{busy(false)} };
+</script>
+<style>
+/* website: files are dropped in, there are no folders to set up */
+#openBtn,#openOut,#saveAll,.outbox,#seqPanel{display:none!important}
+.sources{grid-template-columns:1fr!important;max-width:640px}
+body:not(.loaded) main{padding-bottom:28px}
+.privacy{margin:10px 0 0;font-size:12.5px;color:var(--ink3)}
+.side-foot .weblinks{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.side-foot .weblinks a{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 10px;border-radius:9px;font-size:12.5px;font-weight:600;text-decoration:none;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
+.side-foot .weblinks a:hover{background:rgba(255,255,255,.18)}
+.side-foot .weblinks a.sub{background:none;border:0;font-weight:500;color:var(--sidetx);padding:2px}
+.side-foot .weblinks svg{width:15px;height:15px;flex:none}
+html.mini .side-foot .weblinks span,html.mini .side-foot .weblinks a.sub{display:none}
+html.mini .side-foot .weblinks a{padding:8px 0}
+</style>
+<script>
+(function(){
+  var $1 = function(s){ return document.querySelector(s) };
+  var drop = $1("#drop");
+  var h2 = drop && drop.parentNode.querySelector("h2");
+  if (h2) h2.textContent = "Your files";
+  if (drop) drop.insertAdjacentHTML("afterend", '<p class="privacy">Your files stay in this browser and are never uploaded. When you open a gene in 3D, only its protein ID or sequence is sent to UniProt, RCSB PDB, AlphaFold or ESMFold to find the structure.</p>');
+  var foot = $1(".side-foot");
+  if (foot) foot.insertAdjacentHTML("afterbegin", '<div class="weblinks"><a href="/download" title="Download the Windows app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span>Get the Windows app</span></a><a class="sub" href="/report" target="_blank" rel="noopener">Product report</a></div>');
+
+  // the Method page talks about saving into a folder, the website downloads instead
+  document.querySelectorAll("#p-method h3").forEach(function(h){
+    var p = h.nextElementSibling; if (!p) return;
+    if (/Save the results/.test(h.textContent)) { h.textContent = "Download the results"; p.innerHTML = p.innerHTML.replace(/^Each save makes a new folder in the output folder,/, "Download all (ZIP) on the Export page gives one folder") }
+  });
+
+  // sample genome: E. coli K-12 MG1655, the best studied bacterium, straight from NCBI.
+  // It is only for looking around, so it is kept out of the history.
+  var NCBI = "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_000005845.2/download?include_annotation_type=GENOME_FASTA&include_annotation_type=GENOME_GFF";
+  async function unzip(buf){
+    var d = new DataView(buf), u8 = new Uint8Array(buf), e = -1;
+    for (var i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (d.getUint32(i, true) === 0x06054b50) { e = i; break }
+    if (e < 0) throw new Error("NCBI sent an unreadable file");
+    var n = d.getUint16(e + 10, true), cd = d.getUint32(e + 16, true);
+    if (cd === 0xffffffff || n === 0xffff) {
+      var z = d.getUint32(e - 20 + 8, true) + d.getUint32(e - 20 + 12, true) * 4294967296;
+      n = Number(d.getBigUint64(z + 32, true)); cd = Number(d.getBigUint64(z + 48, true));
+    }
+    var out = {}, p = cd;
+    for (var k = 0; k < n; k++) {
+      if (d.getUint32(p, true) !== 0x02014b50) break;
+      var meth = d.getUint16(p + 10, true), csz = d.getUint32(p + 20, true), usz = d.getUint32(p + 24, true);
+      var nl = d.getUint16(p + 28, true), el = d.getUint16(p + 30, true), cl = d.getUint16(p + 32, true), off = d.getUint32(p + 42, true);
+      var name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+      var x = p + 46 + nl, xe = x + el;
+      while (x + 4 <= xe) {
+        var id = d.getUint16(x, true), sz = d.getUint16(x + 2, true), q = x + 4;
+        if (id === 1) {
+          if (usz === 0xffffffff) { usz = Number(d.getBigUint64(q, true)); q += 8 }
+          if (csz === 0xffffffff) { csz = Number(d.getBigUint64(q, true)); q += 8 }
+          if (off === 0xffffffff) { off = Number(d.getBigUint64(q, true)) }
+        }
+        x += 4 + sz;
+      }
+      p = xe + cl;
+      if (!/\.(fna|gff)$/.test(name)) continue;
+      var start = off + 30 + d.getUint16(off + 26, true) + d.getUint16(off + 28, true);
+      var data = u8.slice(start, start + csz);
+      out[name.split(".").pop()] = meth === 0 ? new TextDecoder().decode(data)
+        : await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    }
+    return out;
+  }
+  var an = window.analyse, isSample = false;
+  window.analyse = async function(url, body){
+    isSample = !!(body && body.sample);
+    await an(url, body);
+    if (isSample && typeof D !== "undefined" && D) { $1("#curBox").hidden = true; $1(".start").classList.remove("has-run") }
+  };
+  async function loadSample(){
+    busy(true, "Downloading the sample genome from NCBI…", "Escherichia coli K-12 MG1655, about 2 MB");
+    try {
+      var r = await fetch(NCBI); if (!r.ok) throw new Error("NCBI answered " + r.status);
+      var f = await unzip(await r.arrayBuffer());
+      if (!f.fna || !f.gff) throw new Error("the genome files were missing from NCBI's download");
+      await analyse("/api/analyze", { sample: true, files: [
+        { name: "Escherichia coli K-12 MG1655 genome (sample).fasta", text: f.fna },
+        { name: "Escherichia coli K-12 MG1655 annotation (sample).gff3", text: f.gff } ] });
+    } catch (e) { busy(false); go("start"); showErr("The sample could not be loaded: " + e.message + ". Check the internet connection and try again.") }
+  }
+  // the last step of the setup: own files or the sample
+  window.webStart = function(what){
+    if (what === "sample") return loadSample();
+    go("start"); var p = document.getElementById("picker"); if (p) p.click();
+  };
+})();
+</script>
+</body>
+</html>

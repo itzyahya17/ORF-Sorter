@@ -10,3 +10,5 @@ Output/
 *results*/
 Thumbs.db
 .DS_Store
+installer/stage/
+*.exe

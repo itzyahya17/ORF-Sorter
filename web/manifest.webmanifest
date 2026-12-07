@@ -1,0 +1,1 @@
+{"name": "ORF Sorter", "short_name": "ORF Sorter", "display": "standalone", "background_color": "#0B3D3A", "theme_color": "#0B3D3A", "start_url": "/", "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icons/ring-256.png", "sizes": "256x256", "type": "image/png"}, {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}]}

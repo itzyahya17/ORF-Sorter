@@ -4,6 +4,9 @@ Sort predicted bacterial genes by their start codon, and explore the genome whil
 
 Most genes start with **ATG**, but bacteria also start genes with **GTG**, **TTG** and a few rarer codons. ORF Sorter takes gene predictions from GeneMark (or NCBI), cuts every gene out of the genome, reads its first three bases and writes the standard (ATG) and alternative start genes into separate FASTA files. Around that it gives you a full desktop app: a genome map, a searchable gene table, start codon statistics and the real 3D structure of each protein.
 
+**Use it in the browser:** [orf-sorter.pages.dev](https://orf-sorter.pages.dev) (nothing to install)  
+**Windows app:** [Download the setup](https://orf-sorter.pages.dev/download)
+
 ![Overview](screenshots/overview.png)
 
 Full write-up: [ORF Sorter product report (PDF)](docs/ORF%20Sorter%20-%20Product%20Report.pdf)
@@ -14,9 +17,11 @@ Full write-up: [ORF Sorter product report (PDF)](docs/ORF%20Sorter%20-%20Product
 - **Handles both strands.** Minus strand genes are reverse complemented before the start codon is read. Start codons follow the bacterial genetic code (NCBI translation table 11).
 - **Genome map** with both strands, GC content and GC skew, so you can see the origin and terminus of replication. Zoom in and click any gene.
 - **Gene table** with search (by name, product or DNA motif), filters and sorting. Each gene opens with its DNA, upstream region, Shine-Dalgarno site, protein and details.
-- **3D protein structures.** For each gene the app finds the protein on UniProt and shows a lab solved structure from the RCSB PDB if one exists, otherwise the AlphaFold model, otherwise an ESMFold prediction. Structures are saved once and then work offline.
+- **3D protein structures.** For each gene the app finds the protein on UniProt and shows a lab solved structure from the RCSB PDB if one exists, otherwise the AlphaFold model, otherwise an ESMFold prediction. In Online mode a structure is fetched when you open its gene. In Offline mode (desktop app) every structure downloads in the background so all of them work without internet.
 - **Start codon statistics**: counts, gene lengths, Shine-Dalgarno rates and stop codon use for each group.
 - **History** of past analyses, so you can reopen one in a click.
+- **Settings** page for the theme (light, dark or match the computer), the 3D structure mode and saved structures, and the input and output folders.
+- **First-time setup** that asks a few questions (folders, online or offline, theme) and then shows how to use the app.
 
 ![3D structure of a gene](screenshots/gene-3d.png)
 
@@ -34,7 +39,11 @@ The app works out which file is which by itself. Sample data for *Mycobacterium 
 
 ## Running it
 
-You need **Python 3.8 or newer**. Nothing else to install: it only uses the Python standard library.
+**Website:** open [orf-sorter.pages.dev](https://orf-sorter.pages.dev). The same Python program runs inside the browser (Pyodide), files are never uploaded.
+
+**Windows app:** run `ORF-Sorter-Setup.exe` from the website. It installs for your account only, bundles its own Python and adds Start menu and Desktop shortcuts. Windows may warn about an unknown publisher the first time because the setup is not code signed.
+
+**From the source:** you need **Python 3.8 or newer**. Nothing else to install: it only uses the Python standard library.
 
 **Windows:** double click `Run ORF Sorter.bat`. The app opens in its own window, using your default browser if it is Chromium based (Brave, Chrome, Vivaldi), otherwise Edge and adds an ORF Sorter shortcut to your Desktop for next time. A short walkthrough helps you pick an input and output folder.
 
@@ -60,7 +69,7 @@ ORF Sorter is two files. `app/orf_sorter.py` holds all the logic and a small web
 2. Each gene is cut out of the genome. Minus strand genes are reverse complemented.
 3. The first codon decides the group: ATG is standard; GTG, TTG, CTG, ATT, ATC and ATA are alternative; genes cut by the sequence edge and pseudogenes are kept apart as incomplete.
 4. Everything is counted (GC, GC3, Shine-Dalgarno, stop codons, lengths, GC skew) and sent to the window, which draws the charts and tables.
-5. 3D structures are looked up in the background through UniProt, RCSB PDB, AlphaFold DB and ESMFold, and stored in `app/structure_cache`.
+5. 3D structures are looked up through UniProt, RCSB PDB, AlphaFold DB and ESMFold (when a gene is opened, or all in the background in Offline mode) and stored in `app/structure_cache`.
 
 ![Genome map](screenshots/genome-map.png)
 
@@ -75,6 +84,8 @@ ORF-Sorter/
 │   ├── 3Dmol-min.js          3D viewer (3Dmol.js, BSD licence)
 │   ├── structure_map.json    UniProt links for the sample genome
 │   └── icons/
+├── web/                      the website (Cloudflare Pages). Deploy it together with the files from app/
+├── installer/                NSIS script for the Windows setup
 ├── docs/                     product report (PDF)
 ├── sample_data/              example genome and gene predictions
 └── screenshots/

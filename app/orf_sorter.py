@@ -758,7 +758,7 @@ def run_cli(args):
 
 def find_project_files(base):
     found = []
-    skip = ("4. results", "3. program", "orf_sorter_results", "__pycache__", os.sep + "app", os.sep + "output", "structure_cache")
+    skip = ("4. results", "3. program", "orf_sorter_results", "__pycache__", os.sep + "app", os.sep + "output", "structure_cache", os.sep + "python")
     for root, dirs, files in os.walk(base):
         rel = root[len(base):].lower()
         if any(s in rel for s in skip) or re.search(r"(^|[\\/ ._(-])old([\\/ )._-]|$)", rel):
@@ -1010,6 +1010,8 @@ class StructureStore:
         self.inflight = {}
         self.tries = {}
         self.keeper = False
+        # "online": a structure is fetched when its gene is opened. "offline": all of them download in the background
+        self.mode = lambda: "online"
         threading.Thread(target=self.tidy, daemon=True).start()
 
     def tidy(self):
@@ -1044,7 +1046,7 @@ class StructureStore:
             with self.lock:
                 busy = self.job["running"]
                 genes, org = self.genes, self.organism
-            if not busy and genes and any(g.seq and not self.has(gene_key(g)) for g in genes):
+            if self.mode() == "offline" and not busy and genes and any(g.seq and not self.has(gene_key(g)) for g in genes):
                 self.start(genes, org)
 
     def path(self, key, ext):
@@ -1156,6 +1158,13 @@ class StructureStore:
 
     def start(self, genes, organism, priority=None):
         import threading
+        if self.mode() != "offline":
+            with self.lock:
+                self.gen += 1
+                self.genes, self.organism, self.queue = genes, organism, []
+                have = sum(1 for g in genes if g.seq and self.has(gene_key(g)))
+                self.job.update(total=len(genes), done=have, saved=0, none=0, failed=0, offline=False, running=False)
+            return
         with self.lock:
             self.gen += 1
             self.genes = genes
@@ -1171,6 +1180,33 @@ class StructureStore:
         if not self.keeper:
             self.keeper = True
             threading.Thread(target=self.keep_trying, daemon=True).start()
+
+    def stop(self):
+        with self.lock:
+            self.gen += 1
+            self.queue = []
+            self.job["running"] = False
+
+    def size(self):
+        n = b = 0
+        if os.path.isdir(self.folder):
+            for f in os.listdir(self.folder):
+                try:
+                    b += os.path.getsize(os.path.join(self.folder, f))
+                except OSError:
+                    pass
+                if f.endswith(".meta.json") or (f.endswith(".json") and not f.endswith(".meta.json")):
+                    n += 1
+        return n, b
+
+    def clear(self):
+        self.stop()
+        if os.path.isdir(self.folder):
+            for f in os.listdir(self.folder):
+                try:
+                    os.remove(os.path.join(self.folder, f))
+                except OSError:
+                    pass
 
     def bump(self, g):
         with self.lock:
@@ -1286,6 +1322,8 @@ def run_app(port=0, open_browser=True):
     cache_dir = os.path.join(here, "structure_cache")
     settings_file = os.path.join(here, "orf_sorter_settings.json")
     store = StructureStore(cache_dir, os.path.join(here, "structure_map.json"))
+    # installed with the Windows setup: the app lives in AppData, so it is not offered as a place for files
+    installed = os.path.isfile(os.path.join(project, "installed.txt"))
 
     def load_settings():
         try:
@@ -1311,6 +1349,8 @@ def run_app(port=0, open_browser=True):
                 pass
         return d
 
+    store.mode = lambda: "offline" if load_settings().get("structures") == "offline" else "online"
+
     def save_settings(d):
         with open(settings_file, "w", encoding="utf-8") as f:
             json.dump(d, f, indent=2)
@@ -1325,7 +1365,7 @@ def run_app(port=0, open_browser=True):
         d = next((p for p in desk if os.path.isdir(p)), None)
         places = []
         for label, base in (("Desktop", d), ("Documents", os.path.join(home, "Documents")),
-                            ("Downloads", os.path.join(home, "Downloads")), ("App folder", project)):
+                            ("Downloads", os.path.join(home, "Downloads")), ("App folder", None if installed else project)):
             if base and os.path.isdir(base):
                 places.append({"label": label, "path": base})
         out = {"desktop": d, "places": places, "input": [], "output": []}
@@ -1529,7 +1569,11 @@ def run_app(port=0, open_browser=True):
                 with store.lock:
                     j = dict(store.job)
                 j["pictures"] = len(store.thumbs())
+                j["mode"] = store.mode()
                 return self.reply(200, j)
+            if u.path == "/api/cache_info":
+                n, b = store.size()
+                return self.reply(200, {"count": n, "bytes": b, "mode": store.mode()})
             if u.path == "/api/bump":
                 for x in reversed(q.get("i", [""])[0].split(",")):
                     if x.isdigit() and int(x) < len(S["genes"]):
@@ -1557,7 +1601,8 @@ def run_app(port=0, open_browser=True):
             if u.path == "/api/settings":
                 st = load_settings()
                 return self.reply(200, {"input_folder": st.get("input_folder", ""), "output_folder": st.get("output_folder", ""),
-                                        "tour_done": bool(st.get("tour_done")),
+                                        "tour_done": bool(st.get("tour_done")), "installed": installed,
+                                        "structures": "offline" if st.get("structures") == "offline" else "online",
                                         "input_ok": os.path.isdir(st.get("input_folder", "")),
                                         "output_ok": os.path.isdir(st.get("output_folder", ""))})
             if u.path == "/api/folders":
@@ -1709,6 +1754,22 @@ def run_app(port=0, open_browser=True):
                     st["tour_done"] = True
                     save_settings(st)
                     return self.reply(200, {"ok": True})
+                if u.path == "/api/prefs":
+                    st = load_settings()
+                    if data.get("structures") in ("online", "offline"):
+                        st["structures"] = data["structures"]
+                        save_settings(st)
+                        if st["structures"] == "offline":
+                            if S["genes"]:
+                                store.start(S["genes"], organism_name(S["genome"], S["kinds"]) or "")
+                        else:
+                            store.stop()
+                    return self.reply(200, {"ok": True, "structures": st.get("structures", "online")})
+                if u.path == "/api/cache_clear":
+                    store.clear()
+                    if S["genes"]:
+                        store.start(S["genes"], organism_name(S["genome"], S["kinds"]) or "")
+                    return self.reply(200, {"ok": True})
                 if u.path == "/api/open_folder":
                     folder = load_settings().get(("output" if data.get("kind") == "output" else "input") + "_folder", "")
                     sub = os.path.abspath(data.get("path") or "")
@@ -1737,6 +1798,9 @@ def run_app(port=0, open_browser=True):
                 return self.reply(500, {"error": str(e)})
             self.reply(404, {"error": "not found"})
 
+    # the website runs this same file in the browser and only needs the request handler
+    if os.environ.get("ORF_WEB"):
+        return Handler, S, store
     srv = None
     if not port:
         try:
@@ -1769,7 +1833,8 @@ def run_app(port=0, open_browser=True):
 
     if open_browser:
         threading.Thread(target=watchdog, daemon=True).start()
-        threading.Thread(target=lambda: ensure_shortcut(here, common_places().get("desktop")), daemon=True).start()
+        if not installed:
+            threading.Thread(target=lambda: ensure_shortcut(here, common_places().get("desktop")), daemon=True).start()
         threading.Timer(0.4, lambda: open_window(url)).start()
     try:
         srv.serve_forever()
