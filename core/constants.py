@@ -3,6 +3,7 @@
 STANDARD = "ATG"
 ALTERNATIVE = ["GTG", "TTG", "CTG", "ATT", "ATC", "ATA"]
 STOPS = ["TAA", "TAG", "TGA"]
+SD_MOTIFS = ("GGAG", "GAGG", "AGGA", "GGAGG", "AGGAG")
 
 CODON_AA = {}
 _bases = "TCAG"

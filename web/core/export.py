@@ -6,7 +6,7 @@ from datetime import datetime
 
 from core.constants import STANDARD, ALTERNATIVE, AA_NAME
 from core.sequence import translate
-from core.analysis import analyse
+from core.analysis import analyse, fasta_text, csv_text
 
 
 def write_fasta(path, genes, protein=False):

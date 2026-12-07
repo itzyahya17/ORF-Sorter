@@ -5,6 +5,8 @@ import re
 import threading
 import time
 
+from core.sequence import translate
+
 PROXY_HOSTS = ("rest.uniprot.org", "alphafold.ebi.ac.uk", "files.rcsb.org", "api.esmatlas.com")
 
 

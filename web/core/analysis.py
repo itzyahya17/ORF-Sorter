@@ -1,8 +1,9 @@
 """Counts, motifs, tracks and UI payloads."""
 import csv
 import io
+import os
 
-from core.constants import STANDARD, ALTERNATIVE, STOPS, AA_NAME
+from core.constants import STANDARD, ALTERNATIVE, STOPS, AA_NAME, SD_MOTIFS
 from core.sequence import gc_percent, revcomp, translate
 
 
@@ -198,6 +199,10 @@ def csv_text(genes):
 
 
 def payload(genes, genome, glen, kinds):
+    # Late imports avoid cycles with core.export / core.structures
+    from core.export import organism_name
+    from core.structures import gene_key
+
     st = analyse(genes, glen)
     add_upstream(genes, genome)
     org = organism_name(genome, kinds)

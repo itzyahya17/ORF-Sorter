@@ -10,8 +10,11 @@
   --side: #0f3b39;
   --side2: #16504d;
   --sidetx: #bfdad6;
+  --danger: #b42318;
   --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   --disp: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --radius: 10px;
+  --shadow: 0 10px 30px rgba(15, 40, 50, 0.08);
 }
 
 [data-theme="dark"] {
@@ -26,6 +29,8 @@
   --side: #0a1f1e;
   --side2: #123331;
   --sidetx: #9dc4bf;
+  --danger: #f97066;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
 * {
@@ -43,4 +48,35 @@ body {
   font-family: var(--font);
   color: var(--ink);
   background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--std);
+}
+
+:focus-visible {
+  outline: 2px solid var(--std);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
 }

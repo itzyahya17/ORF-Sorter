@@ -4,14 +4,17 @@ Read this first before changing anything.
 
 ## Progress
 
-- Current chat step: Chat 1b done. Next: Chat 2 (workbench shell website).
-- Done: Chat 0, Chat 1, Chat 1b (structure + ORF Sorter split into `core` / `api` / `desktop` / `frontend`).
-- Chat order ahead: 2 (shell) → 3 (Windows desktop) → **3b (mobile + Google Play)** → 4…12.
-- AGENTS.md now includes the phone/tablet rule (responsive, touch, no hover-only, warn before heavy mobile downloads).
-- Name: **BioLoom** (kept by user). Clash note: biomedical image-text model (2025) and older BioByte Bio-Loom. Domains: `bioloom.com` / `.app` look taken; `bioloom.dev` looks free.
-- Logo: option A helix weave in `brand/logos/`. Icons in `brand/icons/`. Rebuild: `python brand/make_brand.py`.
-- Checks this step: `pytest` 9 passed, CLI sample genome OK, desktop HTTP UI/ping/3Dmol OK, `python build/build.py` OK, Playwright smoke OK, `frontend` check+build OK.
+- Current chat step: Chat 2 done. Next: Chat 3 (Windows desktop app and installer for BioLoom).
+- Done: Chat 0, Chat 1, Chat 1b, Chat 2 (BioLoom workbench shell website).
+- Chat order ahead: 3 (Windows desktop) → **3b (mobile + Google Play)** → 4…12.
+- Chat 2 delivered:
+  - Svelte shell in `frontend/`: Home tool cards by section, sidebar, Settings (theme), Projects (IndexedDB), app + ORF Sorter walkthroughs.
+  - ORF Sorter under Genomes embeds legacy `web/` at `/orf-embed/` (same origin; Pyodide loads only then). Save to project + Open full page.
+  - Vite plugin `frontend/vite-plugin-orf-legacy.ts` serves `web/` assets and repo `sample_data/`.
+  - Fixes found while wiring the embed: SW no longer relays `/api/*.py` package files; Pyodide `indexURL` pinned; missing Chat 1b symbols restored (`SD_MOTIFS`, `organism_name`/`gene_key` wiring, `translate` in structures).
+- Checks this step: `pytest` 9 passed, E. coli payload 4318 genes OK, `npm --prefix frontend run check` OK, Playwright `e2e/bioloom-shell.spec.ts` 4 passed, browser sample genome in `/orf-embed/` OK (Overview with 3876 ATG / 424 alternative).
 - Autopilot decisions (do not re-ask): keep teal/amber and ORF Sorter look; agent picks logo and structure; browser/WASM first; tool name "ORF Sorter" under Genomes; ask before Cloudflare login / deploy / push / delete; public APIs + optional NCBI key later; user tests Windows; do not skip tools; Learn = tips + teaching; stay on `*.pages.dev`; phone-friendly from now on.
+- Run shell locally: `npm --prefix frontend run dev` then http://127.0.0.1:5173
 
 ## Brand (BioLoom)
 
@@ -44,7 +47,7 @@ Simple words: science in `core`, HTTP in `api`, window/CLI in `desktop`, UI in `
 core/                 Python science only (no UI). pytest in tests/
 api/                  Shared HTTP Handler (desktop + Pyodide)
 desktop/              CLI, Chromium window, shortcuts
-frontend/             BioLoom shell (Svelte). Chat 2 fills this out
+frontend/             BioLoom shell (Svelte). Chat 2 filled this out
 tools/orf_sorter/     Plugin manifest for ORF Sorter
 brand/                Logos and tool icons
 app/                  Legacy UI assets + thin orf_sorter.py entry
@@ -58,13 +61,13 @@ web/                  Built legacy site (do not edit index.html by hand)
   py-packages.json
   py-worker.js, web_glue.py, sw.js, download.html
 tests/                Unit tests for core
-e2e/                  Playwright smoke tests
+e2e/                  Playwright smoke tests (desktop + bioloom-shell)
 .github/workflows/ci.yml
 build/                build.py, installer.nsi, webhead/webtail
 sample_data/
 ```
 
-Chat 2 builds the workbench shell in `frontend/` and keeps this legacy `web/` ORF Sorter site working. Chat 3 wires desktop/installer to BioLoom. Chat 3b makes phone/tablet/PWA/Play Store packaging.
+Chat 3 wires desktop/installer to BioLoom. Chat 3b makes phone/tablet/PWA/Play Store packaging.
 
 ## How the two versions work
 
@@ -74,13 +77,15 @@ Website: the same `orf_sorter.py` runs inside the browser with Pyodide. `index.h
 
 Structure lookups: UniProt -> RCSB PDB first, then AlphaFold DB, then ESMFold prediction from the protein sequence.
 
+BioLoom shell: Svelte SPA at `/`. ORF Sorter tool page iframes `/orf-embed/` (legacy web app on the same origin). Projects are stored in IndexedDB in the browser for now (Chat 3 moves them to a folder on desktop).
+
 ## Building the website
 
 `index.html` is made from three parts: `app/orf_sorter_ui.html` + a web head (web-only meta tags, boot screen, service worker setup, download handler) + a web tail (web-only CSS and the NCBI sample loader). Run `python build/build.py` from the repo root (it uses `build/webhead.html` and `build/webtail.html`). It also writes `_headers` with SHA-256 hashes of the inline scripts for the CSP, so any change to inline script means rebuilding.
 
 After building, the `web/` folder is deployed as is.
 
-Deploying: Cloudflare Pages project `orf-sorter`, direct upload (Workers & Pages > orf-sorter > Create deployment > Production > upload the web folder or a zip of it). Keep `_redirects` with the `/report` line.
+Deploying: Cloudflare Pages project `orf-sorter`, direct upload (Workers & Pages > orf-sorter > Create deployment > Production > upload the web folder or a zip of it). Keep `_redirects` with the `/report` line. Ask before deploying BioLoom.
 
 ## Windows installer
 
@@ -99,7 +104,7 @@ The installed app skips the "App folder" option and the old desktop shortcut log
 
 Grow ORF Sorter into BioLoom, a general bioinformatics workbench (any organism, but no heavy read assembly or RNA-seq). ORF Sorter becomes one Genomes tool.
 
-Chat order: 2 shell → 3 Windows desktop → **3b mobile app and Google Play** (PWA, TWA/Bubblewrap `.aab`, Play listing, privacy page, signing key outside the repo) → 4 Search → 5 Sequences → 6 Alignment → 7 Proteins → 8 gene prediction → 9 compare genomes → 9b coverage → 10 polish → 11 release → 12 accuracy checks for a paper.
+Chat order: 2 shell (done) → 3 Windows desktop → **3b mobile app and Google Play** (PWA, TWA/Bubblewrap `.aab`, Play listing, privacy page, signing key outside the repo) → 4 Search → 5 Sequences → 6 Alignment → 7 Proteins → 8 gene prediction → 9 compare genomes → 9b coverage → 10 polish → 11 release → 12 accuracy checks for a paper.
 
 Each step should be tested and released on its own.
 

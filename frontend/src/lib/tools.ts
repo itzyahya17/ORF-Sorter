@@ -14,10 +14,164 @@ export type ToolDef = {
   icon: string;
   status: "ready" | "soon";
   route: string;
+  blurb: string;
 };
 
 /** Tools register here. Adding a tool should not require editing the shell layout. */
 export const tools: ToolDef[] = [
+  {
+    id: "search",
+    name: "Search",
+    section: "Search",
+    icon: "/brand/icons/search.svg",
+    status: "soon",
+    route: "/tools/search",
+    blurb: "NCBI, UniProt, PDB, AlphaFold and Ensembl in one place.",
+  },
+  {
+    id: "reverse-complement",
+    name: "Reverse complement",
+    section: "Sequences",
+    icon: "/brand/icons/reverse-complement.svg",
+    status: "soon",
+    route: "/tools/reverse-complement",
+    blurb: "Flip and complement a DNA sequence.",
+  },
+  {
+    id: "translate",
+    name: "Translate",
+    section: "Sequences",
+    icon: "/brand/icons/translate.svg",
+    status: "soon",
+    route: "/tools/translate",
+    blurb: "All six frames with a genetic code picker.",
+  },
+  {
+    id: "find-orfs",
+    name: "Find ORFs",
+    section: "Sequences",
+    icon: "/brand/icons/find-orfs.svg",
+    status: "soon",
+    route: "/tools/find-orfs",
+    blurb: "Open reading frames in a sequence you paste or open.",
+  },
+  {
+    id: "gc-content",
+    name: "GC content",
+    section: "Sequences",
+    icon: "/brand/icons/gc-content.svg",
+    status: "soon",
+    route: "/tools/gc-content",
+    blurb: "Overall GC and a sliding window chart.",
+  },
+  {
+    id: "codon-usage",
+    name: "Codon usage",
+    section: "Sequences",
+    icon: "/brand/icons/codon-usage.svg",
+    status: "soon",
+    route: "/tools/codon-usage",
+    blurb: "Codon table for a coding sequence.",
+  },
+  {
+    id: "restriction-sites",
+    name: "Restriction sites",
+    section: "Sequences",
+    icon: "/brand/icons/restriction-sites.svg",
+    status: "soon",
+    route: "/tools/restriction-sites",
+    blurb: "Common cutters on a sequence map.",
+  },
+  {
+    id: "primer-design",
+    name: "Primer design",
+    section: "Sequences",
+    icon: "/brand/icons/primer-design.svg",
+    status: "soon",
+    route: "/tools/primer-design",
+    blurb: "Primers for a region, with Tm and dimer checks.",
+  },
+  {
+    id: "sequence-stats",
+    name: "Sequence stats",
+    section: "Sequences",
+    icon: "/brand/icons/sequence-stats.svg",
+    status: "soon",
+    route: "/tools/sequence-stats",
+    blurb: "Length, composition and simple summaries.",
+  },
+  {
+    id: "pairwise-align",
+    name: "Pairwise align",
+    section: "Alignment",
+    icon: "/brand/icons/pairwise-align.svg",
+    status: "soon",
+    route: "/tools/pairwise-align",
+    blurb: "Align two sequences.",
+  },
+  {
+    id: "multiple-align",
+    name: "Multiple align",
+    section: "Alignment",
+    icon: "/brand/icons/multiple-align.svg",
+    status: "soon",
+    route: "/tools/multiple-align",
+    blurb: "Align a set of sequences.",
+  },
+  {
+    id: "blast",
+    name: "BLAST",
+    section: "Alignment",
+    icon: "/brand/icons/blast.svg",
+    status: "soon",
+    route: "/tools/blast",
+    blurb: "Search public databases with your sequence.",
+  },
+  {
+    id: "tree",
+    name: "Tree",
+    section: "Alignment",
+    icon: "/brand/icons/tree.svg",
+    status: "soon",
+    route: "/tools/tree",
+    blurb: "Build a simple tree from an alignment.",
+  },
+  {
+    id: "structure",
+    name: "Structure",
+    section: "Proteins",
+    icon: "/brand/icons/structure.svg",
+    status: "soon",
+    route: "/tools/structure",
+    blurb: "Look up or open a 3D protein structure.",
+  },
+  {
+    id: "protein-props",
+    name: "Protein properties",
+    section: "Proteins",
+    icon: "/brand/icons/protein-props.svg",
+    status: "soon",
+    route: "/tools/protein-props",
+    blurb: "Mass, pI and other protein stats.",
+  },
+  {
+    id: "domains",
+    name: "Domains",
+    section: "Proteins",
+    icon: "/brand/icons/domains.svg",
+    status: "soon",
+    route: "/tools/domains",
+    blurb: "Domain hits for a protein sequence.",
+  },
+  {
+    id: "signal-peptide",
+    name: "Signal peptide",
+    section: "Proteins",
+    icon: "/brand/icons/signal-peptide.svg",
+    status: "soon",
+    route: "/tools/signal-peptide",
+    blurb: "Signal peptide prediction.",
+  },
   {
     id: "orf-sorter",
     name: "ORF Sorter",
@@ -25,23 +179,134 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/orf-sorter.svg",
     status: "ready",
     route: "/tools/orf-sorter",
+    blurb: "Sort GeneMark genes by start codon and explore structures.",
+  },
+  {
+    id: "gene-predict",
+    name: "Gene prediction",
+    section: "Genomes",
+    icon: "/brand/icons/gene-predict.svg",
+    status: "soon",
+    route: "/tools/gene-predict",
+    blurb: "Predict genes in a prokaryotic genome.",
+  },
+  {
+    id: "trna",
+    name: "tRNA",
+    section: "Genomes",
+    icon: "/brand/icons/trna.svg",
+    status: "soon",
+    route: "/tools/trna",
+    blurb: "Find tRNA genes.",
+  },
+  {
+    id: "crispr",
+    name: "CRISPR",
+    section: "Genomes",
+    icon: "/brand/icons/crispr.svg",
+    status: "soon",
+    route: "/tools/crispr",
+    blurb: "CRISPR arrays and spacers.",
+  },
+  {
+    id: "resistance",
+    name: "Resistance",
+    section: "Genomes",
+    icon: "/brand/icons/resistance.svg",
+    status: "soon",
+    route: "/tools/resistance",
+    blurb: "Resistance gene screen.",
+  },
+  {
+    id: "compare-genomes",
+    name: "Compare genomes",
+    section: "Genomes",
+    icon: "/brand/icons/compare-genomes.svg",
+    status: "soon",
+    route: "/tools/compare-genomes",
+    blurb: "Compare two or more genomes.",
+  },
+  {
+    id: "rna-structure",
+    name: "RNA structure",
+    section: "RNA",
+    icon: "/brand/icons/rna-structure.svg",
+    status: "soon",
+    route: "/tools/rna-structure",
+    blurb: "Fold and view RNA secondary structure.",
+  },
+  {
+    id: "ncrna",
+    name: "ncRNA",
+    section: "RNA",
+    icon: "/brand/icons/ncrna.svg",
+    status: "soon",
+    route: "/tools/ncrna",
+    blurb: "Non-coding RNA helpers.",
+  },
+  {
+    id: "scoring-matrix",
+    name: "Scoring matrices",
+    section: "Learn",
+    icon: "/brand/icons/scoring-matrix.svg",
+    status: "soon",
+    route: "/tools/scoring-matrix",
+    blurb: "PAM and BLOSUM viewer.",
+  },
+  {
+    id: "align-algorithms",
+    name: "Align algorithms",
+    section: "Learn",
+    icon: "/brand/icons/align-algorithms.svg",
+    status: "soon",
+    route: "/tools/align-algorithms",
+    blurb: "Needleman-Wunsch and Smith-Waterman step by step.",
+  },
+  {
+    id: "dot-plot",
+    name: "Dot plot",
+    section: "Learn",
+    icon: "/brand/icons/dot-plot.svg",
+    status: "soon",
+    route: "/tools/dot-plot",
+    blurb: "Read and make simple dot plots.",
+  },
+  {
+    id: "pubmed",
+    name: "PubMed tips",
+    section: "Learn",
+    icon: "/brand/icons/pubmed.svg",
+    status: "soon",
+    route: "/tools/pubmed",
+    blurb: "Short guides for papers and databases.",
   },
 ];
 
+export const SECTION_ORDER: ToolSection[] = [
+  "Search",
+  "Sequences",
+  "Alignment",
+  "Proteins",
+  "Genomes",
+  "RNA",
+  "Learn",
+];
+
 export function toolsBySection(): Record<ToolSection, ToolDef[]> {
-  const order: ToolSection[] = [
-    "Search",
-    "Sequences",
-    "Alignment",
-    "Proteins",
-    "Genomes",
-    "RNA",
-    "Learn",
-  ];
-  const out = Object.fromEntries(order.map((s) => [s, [] as ToolDef[]])) as Record<
+  const out = Object.fromEntries(SECTION_ORDER.map((s) => [s, [] as ToolDef[]])) as Record<
     ToolSection,
     ToolDef[]
   >;
   for (const t of tools) out[t.section].push(t);
   return out;
+}
+
+export function getTool(id: string): ToolDef | undefined {
+  return tools.find((t) => t.id === id);
+}
+
+export function toolFromPath(pathname: string): ToolDef | undefined {
+  const m = pathname.match(/^\/tools\/([^/]+)/);
+  if (!m) return undefined;
+  return getTool(m[1]);
 }

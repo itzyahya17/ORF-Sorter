@@ -1,131 +1,136 @@
 <script lang="ts">
-  import { toolsBySection } from "./lib/tools";
-  const sections = toolsBySection();
+  import { onMount } from "svelte";
+  import ComingSoon from "./components/ComingSoon.svelte";
+  import Home from "./components/Home.svelte";
+  import Projects from "./components/Projects.svelte";
+  import Settings from "./components/Settings.svelte";
+  import Sidebar from "./components/Sidebar.svelte";
+  import Walkthrough from "./components/Walkthrough.svelte";
+  import { parsePath, routeTitle, type Route } from "./lib/router";
+  import { APP_TOUR_KEY, hasSeen, walkthroughFor } from "./lib/walkthrough";
+  import OrfSorterPage from "./tools/orf-sorter/OrfSorterPage.svelte";
+
+  let route = $state<Route>(parsePath());
+  let menuOpen = $state(false);
+  let tourOpen = $state(false);
+  let tour = $state(walkthroughFor("home"));
+
+  function syncRoute() {
+    route = parsePath();
+    document.title = routeTitle(route);
+    menuOpen = false;
+    const next = walkthroughFor(
+      route.name,
+      route.name === "tool" ? route.tool.id : undefined,
+    );
+    tour = next;
+    if (route.name === "tool" && route.tool.status === "ready" && !hasSeen(next.key)) {
+      tourOpen = true;
+    }
+  }
+
+  function openWalkthrough() {
+    tour = walkthroughFor(route.name, route.name === "tool" ? route.tool.id : undefined);
+    tourOpen = true;
+  }
+
+  onMount(() => {
+    syncRoute();
+    if (!hasSeen(APP_TOUR_KEY)) tourOpen = true;
+    const onPop = () => syncRoute();
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  });
 </script>
 
 <div class="shell">
-  <aside>
-    <div class="brand">
-      <img src="/brand/logos/bioloom-app.svg" width="28" height="28" alt="" />
-      <b>BioLoom</b>
-    </div>
-    <nav>
-      <button type="button" aria-current="page">Home</button>
-      <button type="button">Settings</button>
-      <button type="button">Walkthrough</button>
-    </nav>
-    <p class="copy">© Yahya Automation</p>
-  </aside>
-  <main>
-    <h1>BioLoom</h1>
-    <p class="lead">Bioinformatics workbench. ORF Sorter is the first tool under Genomes.</p>
-    {#each Object.entries(sections) as [section, list]}
-      <section>
-        <h2>{section}</h2>
-        {#if list.length === 0}
-          <p class="soon">Coming soon</p>
-        {:else}
-          <ul>
-            {#each list as tool}
-              <li>
-                <strong>{tool.name}</strong>
-                <span>{tool.status === "ready" ? "Ready" : "Coming soon"}</span>
-              </li>
-            {/each}
-          </ul>
-        {/if}
-      </section>
-    {/each}
+  <button type="button" class="menu" aria-label="Open menu" onclick={() => (menuOpen = true)}>
+    <span></span><span></span><span></span>
+  </button>
+
+  <Sidebar route={route} open={menuOpen} onWalkthrough={openWalkthrough} onClose={() => (menuOpen = false)} />
+
+  <main class:flush={route.name === "tool" && route.tool.status === "ready"}>
+    {#if route.name === "home"}
+      <Home />
+    {:else if route.name === "settings"}
+      <Settings />
+    {:else if route.name === "projects"}
+      <Projects />
+    {:else if route.name === "tool" && route.tool.id === "orf-sorter"}
+      <OrfSorterPage />
+    {:else if route.name === "tool"}
+      <ComingSoon tool={route.tool} />
+    {:else}
+      <div class="missing">
+        <h1>Page not found</h1>
+        <p>That link is not part of BioLoom yet.</p>
+      </div>
+    {/if}
   </main>
 </div>
+
+<Walkthrough open={tourOpen} steps={tour.steps} storageKey={tour.key} onClose={() => (tourOpen = false)} />
 
 <style>
   .shell {
     display: grid;
     grid-template-columns: 260px 1fr;
     height: 100%;
-  }
-  aside {
-    background: var(--side);
-    color: var(--sidetx);
-    padding: 18px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: #fff;
-    font-family: var(--disp);
-    font-size: 18px;
-  }
-  nav {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  nav button {
-    background: transparent;
-    border: 0;
-    color: inherit;
-    text-align: left;
-    padding: 8px 10px;
-    border-radius: 8px;
-    cursor: pointer;
-    font: inherit;
-  }
-  nav button[aria-current="page"],
-  nav button:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
-  }
-  .copy {
-    margin-top: auto;
-    font-size: 12px;
-    opacity: 0.75;
+    min-height: 0;
   }
   main {
-    padding: 28px 32px;
+    padding: 24px 28px;
     overflow: auto;
+    min-width: 0;
+    min-height: 0;
   }
-  h1 {
-    margin: 0 0 6px;
-    font-family: var(--disp);
-    font-size: 28px;
-  }
-  .lead {
-    margin: 0 0 24px;
-    color: var(--ink2);
-  }
-  section {
-    margin-bottom: 22px;
-  }
-  h2 {
-    margin: 0 0 8px;
-    font-size: 15px;
-    color: var(--ink2);
-    font-weight: 600;
-  }
-  ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 8px;
-  }
-  li {
-    background: var(--panel);
-    border: 1px solid var(--rule);
-    border-radius: 10px;
-    padding: 12px 14px;
+  main.flush {
+    padding: 14px 16px 16px;
     display: flex;
-    justify-content: space-between;
-    gap: 12px;
+    flex-direction: column;
   }
-  .soon {
-    color: var(--ink3);
-    margin: 0;
+  .menu {
+    display: none;
+  }
+  .missing h1 {
+    margin: 0 0 8px;
+    font-family: var(--disp);
+  }
+  .missing p {
+    color: var(--ink2);
+  }
+
+  @media (max-width: 860px) {
+    .shell {
+      grid-template-columns: 1fr;
+    }
+    .menu {
+      display: grid;
+      gap: 5px;
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 30;
+      width: 44px;
+      height: 44px;
+      place-content: center;
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      background: var(--panel);
+      padding: 10px;
+    }
+    .menu span {
+      display: block;
+      height: 2px;
+      background: var(--ink);
+      border-radius: 1px;
+    }
+    main {
+      padding: 64px 16px 20px;
+    }
+    main.flush {
+      padding-top: 64px;
+    }
   }
 </style>

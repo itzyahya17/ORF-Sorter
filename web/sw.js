@@ -5,6 +5,9 @@ self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (u.origin !== location.origin || !u.pathname.startsWith("/api/")) return;
+  // Package files under /api/*.py are loaded by Pyodide during boot. Relaying
+  // those through the page deadlocks the worker, so let the network serve them.
+  if (/\.[a-z0-9]+$/i.test(u.pathname)) return;
   e.respondWith(relay(e, u));
 });
 

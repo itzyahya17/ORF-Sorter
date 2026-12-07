@@ -4,20 +4,26 @@
 const P = new URL(location.href).searchParams;
 const role = P.get("role") || "main";
 const V = P.get("v") || "1";
-importScripts("https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js");
+const ORIGIN = self.location.origin;
+const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+importScripts(PYODIDE_URL + "pyodide.js");
 
 let py, W;
 const sync = (pop) => new Promise((r) => py.FS.syncfs(pop, () => r()));
 
+function abs(path) {
+  return new URL(path, ORIGIN).href;
+}
+
 async function fetchInto(path, dest) {
-  const r = await fetch(path + "?v=" + V);
+  const r = await fetch(abs(path) + (path.includes("?") ? "&" : "?") + "v=" + encodeURIComponent(V));
   if (!r.ok) throw new Error("Missing " + path + " (" + r.status + ")");
   py.FS.mkdirTree(dest.slice(0, dest.lastIndexOf("/")) || "/");
   py.FS.writeFile(dest, new Uint8Array(await r.arrayBuffer()));
 }
 
 async function fetchTree(manifestUrl) {
-  const r = await fetch(manifestUrl + "?v=" + V);
+  const r = await fetch(abs(manifestUrl) + "?v=" + encodeURIComponent(V));
   if (!r.ok) throw new Error("Missing package manifest");
   const files = await r.json();
   for (const f of files) {
@@ -26,7 +32,9 @@ async function fetchTree(manifestUrl) {
 }
 
 const boot = (async () => {
-  py = await loadPyodide();
+  // Pin the CDN base. Under Vite the worker URL is same-origin, so a bare
+  // loadPyodide() would look for wasm next to /py-worker.js and hang.
+  py = await loadPyodide({ indexURL: PYODIDE_URL });
   // saved in the browser (IndexedDB) so history and downloaded structures are still there next time
   const keep = role === "main" ? "/app" : "/app/structure_cache";
   py.FS.mkdirTree(keep);
