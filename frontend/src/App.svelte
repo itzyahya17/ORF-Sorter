@@ -19,8 +19,12 @@
   let desktop = $state(false);
   let tour = $state(walkthroughFor("home"));
 
+  const routeKey = (r: Route) => (r.name === "tool" ? `tool:${r.tool.id}` : r.name);
+
   function syncRoute() {
-    route = parsePath();
+    // Keep the same route object for the same page, so an open tool is not rebuilt (and typed input kept).
+    const parsed = parsePath();
+    if (routeKey(parsed) !== routeKey(route)) route = parsed;
     document.title = routeTitle(route);
     menuOpen = false;
     const next = walkthroughFor(

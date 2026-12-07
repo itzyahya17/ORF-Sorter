@@ -196,9 +196,144 @@ export const searchWalkthrough: WalkStep[] = [
   },
 ];
 
+/** Sequences tools share the input box, so their tours share the first tip. */
+function seqTour(
+  title: string,
+  body: string,
+  bullets: { title: string; text: string }[],
+  tips: { title: string; text: string }[],
+  note: string,
+): WalkStep[] {
+  return [
+    { id: "welcome", kind: "info", title, body, bullets },
+    {
+      id: "tips",
+      kind: "tips",
+      title: `How to use ${title}`,
+      body: "A normal session:",
+      steps: [
+        { title: "Add a sequence", text: "Paste it, load a file, pick one from the project, or try the example." },
+        ...tips,
+      ],
+      note,
+    },
+  ];
+}
+
+const SAVE_TIP = { title: "Keep the result", text: "Copy, download or Save to project. Some results open straight in another tool." };
+const LOCAL = "Everything runs on your device. Nothing is uploaded.";
+
+export const sequenceWalkthroughs: Record<string, WalkStep[]> = {
+  "reverse-complement": seqTour(
+    "Reverse complement",
+    "Turns a DNA sequence into the other strand, read 5' to 3'.",
+    [
+      { title: "Any input", text: "One sequence or a FASTA file with many." },
+      { title: "Three outputs", text: "Reverse complement, reverse only, or complement only." },
+    ],
+    [{ title: "Pick the output", text: "Reverse complement is the usual one. Tick RNA to write U instead of T." }, SAVE_TIP],
+    LOCAL,
+  ),
+  translate: seqTour(
+    "Translate",
+    "Turns DNA into protein in all six reading frames, with any NCBI genetic code.",
+    [
+      { title: "Six frames", text: "+1 to +3 on the sequence, -1 to -3 on its reverse complement." },
+      { title: "Coding sequence", text: "Or read one gene from its start codon to its stop." },
+    ],
+    [
+      { title: "Pick the genetic code", text: "Standard for most nuclear genes, 11 for bacteria, 2 for vertebrate mitochondria." },
+      { title: "Read the frames", text: "Stops are marked. A long stretch without stops is a likely gene." },
+      SAVE_TIP,
+    ],
+    LOCAL,
+  ),
+  "find-orfs": seqTour(
+    "Find ORFs",
+    "Lists open reading frames on both strands, like NCBI ORFfinder.",
+    [
+      { title: "Whole genomes", text: "Works on a full bacterial genome. Big jobs run in the background with a progress bar." },
+      { title: "Map and table", text: "See where ORFs sit, then tap one for its protein." },
+    ],
+    [
+      { title: "Set the rules", text: "Genetic code, which start codons count, and the shortest ORF to keep." },
+      { title: "Explore", text: "Sort by position or length. Tap a row to see and copy the protein." },
+      { title: "Export", text: "Proteins, ORF DNA or the table, to a file or the project." },
+    ],
+    LOCAL,
+  ),
+  "gc-content": seqTour(
+    "GC content",
+    "Overall GC percent and how it changes along the sequence.",
+    [
+      { title: "Sliding window", text: "GC percent in windows along the sequence, as a chart." },
+      { title: "GC skew", text: "Shows the replication origin and terminus in many bacteria." },
+    ],
+    [
+      { title: "Window size", text: "Picked for you from the length. Type your own window and step if you like." },
+      { title: "Read the chart", text: "Point at it, or tap on a phone, to read one window." },
+      SAVE_TIP,
+    ],
+    LOCAL,
+  ),
+  "codon-usage": seqTour(
+    "Codon usage",
+    "Counts codons in coding sequences, as a classic codon table.",
+    [
+      { title: "Many genes", text: "Paste one gene or a whole FASTA of genes." },
+      { title: "Four views", text: "Per thousand, count, fraction and RSCU." },
+    ],
+    [
+      { title: "Check the warnings", text: "Genes not a multiple of 3, or with stops inside, are flagged." },
+      { title: "Compare codons", text: "Darker cells are the codons used most for each amino acid." },
+      SAVE_TIP,
+    ],
+    LOCAL,
+  ),
+  "restriction-sites": seqTour(
+    "Restriction sites",
+    "Finds where 61 common enzymes cut, on both strands.",
+    [
+      { title: "Map", text: "Single cutters are drawn on a map of the sequence." },
+      { title: "Fragments", text: "Each enzyme lists its cut positions and fragment sizes." },
+    ],
+    [
+      { title: "Circular or linear", text: "Tick Circular for a plasmid so sites across the end are found." },
+      { title: "Choose enzymes", text: "Filter by how often they cut, search by name, tick enzymes to put them on the map." },
+      SAVE_TIP,
+    ],
+    LOCAL,
+  ),
+  "primer-design": seqTour(
+    "Primer design",
+    "Designs PCR primer pairs around a region, or checks primers you already have.",
+    [
+      { title: "Design", text: "Pick the region to amplify. You get the five best pairs." },
+      { title: "Check", text: "Tm, GC, hairpins and dimers for any primers you paste." },
+    ],
+    [
+      { title: "Set the region", text: "Type where the region starts and ends. Primers sit outside it." },
+      { title: "Compare pairs", text: "Tap a pair to see both primers, their Tm and any warnings." },
+      { title: "Conditions", text: "Salt, Mg2+ and primer amounts change the Tm. Open Reaction conditions to set them." },
+    ],
+    "Tm matches Primer3 with the same conditions. Everything runs on your device.",
+  ),
+  "sequence-stats": seqTour(
+    "Sequence stats",
+    "Length, composition, GC and mass for DNA, RNA or protein.",
+    [
+      { title: "One or many", text: "For many sequences you also get N50, L50 and the length range." },
+      { title: "Composition", text: "Each letter as a count and a percent." },
+    ],
+    [{ title: "Read the tiles", text: "The main numbers sit at the top. The table lists every sequence." }, SAVE_TIP],
+    LOCAL,
+  ),
+};
+
 const toolWalkthroughs: Record<string, WalkStep[]> = {
   "orf-sorter": orfSorterWalkthrough,
   search: searchWalkthrough,
+  ...sequenceWalkthroughs,
 };
 
 export type TourChoice = {

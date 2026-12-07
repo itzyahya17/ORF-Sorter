@@ -4,9 +4,23 @@ Read this first before changing anything.
 
 ## Progress
 
-- Current chat step: Chat 4 done. Next: Chat 5 (Sequence tools). The signed Play bundle `android/BioLoom.aab` is built (1.1 MB, version 1.0.0, code 1). The user accepted the Android SDK licence on 2026-12-07.
-- Done: Chat 0, Chat 1, Chat 1b, Chat 2 (shell), Chat 3 (Windows desktop app and installer), Chat 3b (mobile + Play prep), Chat 4 (Search).
-- Chat order ahead: **5 Sequences** → 6…12.
+- Current chat step: Chat 5 done. Next: Chat 6 (Alignment, BLAST and trees). The signed Play bundle `android/BioLoom.aab` is built (1.1 MB, version 1.0.0, code 1). The user accepted the Android SDK licence on 2026-12-07.
+- Done: Chat 0, Chat 1, Chat 1b, Chat 2 (shell), Chat 3 (Windows desktop app and installer), Chat 3b (mobile + Play prep), Chat 4 (Search), Chat 5 (Sequences).
+- Chat order ahead: **6 Alignment** → 7…12.
+- Chat 5 delivered (Sequences section, `frontend/src/tools/sequences/`, manifest `tools/sequences/plugin.json`):
+  - Eight tools, all marked ready: Reverse complement, Translate (6 frames or coding sequence, all NCBI genetic codes), Find ORFs (like NCBI ORFfinder: start codon mode, minimum length, strands, map, paged table, protein view), GC content (sliding window chart, GC skew, cumulative skew), Codon usage (classic 4x16 table: per 1000, count, fraction, RSCU), Restriction sites (61 common enzymes incl. BsaI, BsmBI, SapI; linear or circular; map; fragments), Primer design (design a pair around a region, or check pasted primers: Tm, GC, hairpin, dimers, reaction conditions), Sequence stats (DNA, RNA or protein; N50/L50; composition; mass).
+  - Science is pure TypeScript: `dna.ts`, `enzymes.ts`, `primers.ts`. Every job runs in a web worker (`seq.worker.ts`, `runner.ts`, `job.svelte.ts`) with a progress bar and Cancel, so the page never freezes. A 4.4 Mb genome: parse 33 ms, all ORFs under 1 s.
+  - Shared UI: `SeqTool.svelte` (layout and shared styles), `SequenceInput.svelte` (paste, Load file, From project, Example, record picker; inputs over 200 KB show as a file card instead of a text box), `ResultActions.svelte` (Copy, Download, Save to project, Open in another tool). Examples come from the sample M. tuberculosis genome (`examples.ts`).
+  - Each tool has its own walkthrough (`sequenceWalkthroughs` in `lib/walkthrough.ts`).
+  - Shell fix: the open tool is no longer rebuilt when the app finishes its start-up check (`routeKey` in `App.svelte`), which used to wipe text typed in the first moment.
+- Checks Chat 5 (what was compared, all passed): `tools/sequences/crosscheck.py` runs the app's code on the sample M. tuberculosis genome (4,431,121 bp) and compares with Biopython 1.88 and Primer3 2.4:
+  - Reverse complement (with IUPAC codes), translation in 6 frames for 13 genetic codes, GC (65.6275%) and GC skew windows, DNA, RNA and protein mass, codon counts: identical to Biopython.
+  - Restriction sites: 61 enzymes, 350,097 cuts on the linear genome and all enzymes on a circular 5 kb piece: identical to Bio.Restriction.
+  - ORFs: 68,691 ORFs (bacterial code, 75 nt or more) identical to an independent finder; all 3,895 annotated genes in the sample GFF3 share their stop codon with a found ORF; ORF proteins identical to Biopython's CDS translation. The longest ORF (4,151 aa) matches the known size of pks12.
+  - Primer Tm: 300 random oligos, identical to Primer3 calc_tm (largest difference 0.000 °C). Hairpin and self dimer warnings agree with Primer3 for 95% and 94% of oligos (BioLoom's values are simpler estimates, said so in the UI).
+  - Hemoglobin alpha (P69905): 142 aa, 15,257.36 Da (UniProt lists 15,258).
+  - To rerun: make a venv with `biopython primer3-py`, then run `tools/sequences/crosscheck.py` with that venv's Python.
+- Other checks Chat 5: pytest 15 passed, frontend unit tests 23 passed (new `frontend/tests/sequences.test.ts`), svelte-check 0 errors, Playwright 15 passed (new `e2e/bioloom-sequences.spec.ts`, includes a 360 wide phone check of all eight tools). Tried in the browser at 1366x768 and 375 wide, light and dark, the full genome in Find ORFs and GC content, the production build (CSP allows the worker), and the desktop server (save asks for a projects folder when none is set).
 - Chat 4 delivered (Search hub, `frontend/src/tools/search/`, manifest `tools/search/plugin.json`):
   - One search box queries NCBI Gene, Protein, Nucleotide and Genome (assembly), UniProt, RCSB PDB, AlphaFold DB and Ensembl at the same time. Each source loads on its own with a spinner, count chip, "Show more" paging and a "Try again" button when it fails.
   - `sources.ts`: query parsing (species words like human, mouse, E. coli; UniProt, PDB, Ensembl and NCBI IDs), request URLs and reply parsers, all pure and unit tested (`frontend/tests/search-sources.test.ts`, fixtures in `frontend/tests/fixtures/`, run `npm --prefix frontend test`).
@@ -81,9 +95,10 @@ core/                 Python science only (no UI). pytest in tests/
 api/                  Shared HTTP Handler (desktop + Pyodide)
 desktop/              CLI, Chromium window, shortcuts
 frontend/             BioLoom shell (Svelte). Chat 2 filled this out; Chat 3 desktop mode
-  src/tools/<tool>/   One folder per tool UI (orf-sorter, search). Register in lib/tools.ts and lib/tool-pages.ts
+  src/tools/<tool>/   One folder per tool UI (orf-sorter, search, sequences). Register in lib/tools.ts and lib/tool-pages.ts
+                      Browser-only science lives in the tool folder as pure TS with unit tests (sequences/dna.ts)
   tests/              Frontend unit tests (node --test) and saved API replies
-tools/<tool>/         Plugin manifest per tool (orf_sorter, search)
+tools/<tool>/         Plugin manifest per tool (orf_sorter, search, sequences); sequences/crosscheck.py checks against Biopython
 brand/                Logos and tool icons
 app/                  Legacy UI assets + thin orf_sorter.py entry
   orf_sorter.py       Compatibility barrel (desktop, CLI, Pyodide import this)

@@ -1,0 +1,10 @@
+{
+  "id": "sequences",
+  "name": "Sequences",
+  "section": "Sequences",
+  "tools": ["reverse-complement", "translate", "find-orfs", "gc-content", "codon-usage", "restriction-sites", "primer-design", "sequence-stats"],
+  "status": "ready",
+  "ui": "frontend/src/tools/sequences/",
+  "runs": "In the browser, in a web worker. No network.",
+  "checks": "tools/sequences/crosscheck.py compares results with Biopython and Primer3."
+}

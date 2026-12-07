@@ -3,7 +3,7 @@
   import { SECTION_ORDER, tools, toolsBySection, type ToolDef } from "../lib/tools";
 
   const sections = toolsBySection();
-  const ready = tools.filter((t) => t.status === "ready").map((t) => t.name);
+  const ready = tools.filter((t) => t.status === "ready");
 
   function openTool(tool: ToolDef) {
     if (tool.status === "ready") navigate(tool.route);
@@ -13,7 +13,7 @@
 <div class="home">
   <header>
     <h1>BioLoom</h1>
-    <p class="lead">Bioinformatics workbench. Files stay on your device. Ready now: {ready.join(", ")}.</p>
+    <p class="lead">Bioinformatics workbench. Files stay on your device. {ready.length} tools are ready now, and more are on the way.</p>
   </header>
 
   {#each SECTION_ORDER as section}
