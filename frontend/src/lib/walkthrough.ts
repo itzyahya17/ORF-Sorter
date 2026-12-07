@@ -391,11 +391,82 @@ export const alignmentWalkthroughs: Record<string, WalkStep[]> = {
   ),
 };
 
+export const proteinWalkthroughs: Record<string, WalkStep[]> = {
+  structure: [
+    {
+      id: "welcome",
+      kind: "info",
+      title: "Structure",
+      body: "Shows a protein in 3D, the same viewer as in ORF Sorter.",
+      bullets: [
+        { title: "By ID", text: "A PDB ID such as 4HHB gives the lab structure. A UniProt accession gives the AlphaFold model." },
+        { title: "From a sequence", text: "ESMFold predicts the structure in a few seconds, up to 400 amino acids." },
+      ],
+    },
+    {
+      id: "tips",
+      kind: "tips",
+      title: "How to use Structure",
+      body: "A normal session:",
+      steps: [
+        { title: "Get a structure", text: "Type an ID, paste a sequence, or open a PDB or mmCIF file." },
+        { title: "Turn it", text: "Drag to move, right-drag to rotate, scroll to zoom. On a phone: drag to rotate, pinch to zoom." },
+        { title: "Read the colours", text: "Predictions are coloured by confidence, lab structures by chain. N to C shows the chain from start to end." },
+        { title: "Keep it", text: "Save the structure file, or a PNG picture of the view." },
+      ],
+      note: "Files you open stay on your device. IDs and sequences are sent to RCSB PDB, AlphaFold DB or ESMFold.",
+    },
+  ],
+  "protein-props": seqTour(
+    "Protein properties",
+    "Mass, isoelectric point, composition and a hydropathy plot, like ExPASy ProtParam.",
+    [
+      { title: "One or many", text: "A single protein in full, and a table when the file has more." },
+      { title: "Hydropathy", text: "Window 9 shows surface regions. Window 19 finds stretches that could cross a membrane." },
+    ],
+    [
+      { title: "Read the tiles", text: "Mass, pI and GRAVY sit at the top. Everything else is in the Properties table." },
+      { title: "Point at the chart", text: "Read the hydropathy of any residue." },
+      SAVE_TIP,
+    ],
+    LOCAL,
+  ),
+  domains: seqTour(
+    "Domains",
+    "Finds domains and families in a protein and draws them along it.",
+    [
+      { title: "UniProt accession", text: "Instant: InterPro already has the matches." },
+      { title: "Any sequence", text: "InterProScan at EBI scans it in a few minutes." },
+    ],
+    [
+      { title: "Read the map", text: "Families, domains, sites and superfamilies each have their own colour. Tap a bar for details." },
+      { title: "More detail", text: "Tick member database matches to see Pfam, CDD, PROSITE and the rest." },
+      { title: "Keep it", text: "Save the matches as TSV or GFF3, or the map as SVG or PNG." },
+    ],
+    "Accessions are looked up at InterPro. Scanned sequences are sent to EBI.",
+  ),
+  "signal-peptide": seqTour(
+    "Signal peptide",
+    "Finds signal peptides and membrane helices with Phobius.",
+    [
+      { title: "Both at once", text: "Phobius tells a signal peptide apart from a membrane helix, which simpler methods mix up." },
+      { title: "Many proteins", text: "Up to 100 proteins in one run." },
+    ],
+    [
+      { title: "Press Predict", text: "The job runs at EBI and usually takes under a minute." },
+      { title: "Read the picture", text: "The chain runs above the membrane outside the cell and below it inside. Helices cross it." },
+      SAVE_TIP,
+    ],
+    "Your sequences are sent to EBI to be predicted.",
+  ),
+};
+
 const toolWalkthroughs: Record<string, WalkStep[]> = {
   "orf-sorter": orfSorterWalkthrough,
   search: searchWalkthrough,
   ...sequenceWalkthroughs,
   ...alignmentWalkthroughs,
+  ...proteinWalkthroughs,
 };
 
 export type TourChoice = {

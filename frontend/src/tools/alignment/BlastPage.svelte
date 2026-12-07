@@ -261,7 +261,7 @@
         <div>
           <h2>{statusText()}</h2>
           <p class="note">
-            {#if remote.jobId}{service === "ncbi" ? "Request ID" : "Job"} {remote.jobId}. {/if}Time so far {clock(remote.elapsed)}.
+            {#if remote.jobId}{service === "ncbi" ? "Request ID" : "Job"} {remote.jobId}.{" "}{/if}Time so far {clock(remote.elapsed)}.
             {#if remote.phase === "waiting" && remote.nextIn}Next check in {remote.nextIn} s{service === "ncbi" ? " (NCBI asks for one check a minute)" : ""}.{/if}
           </p>
           <p class="note muted">You can leave this page. The search keeps running, and you can open it again here.</p>

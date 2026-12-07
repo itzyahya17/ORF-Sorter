@@ -16,4 +16,8 @@ export const toolPages: Record<string, () => Promise<{ default: Component }>> = 
   "multiple-align": () => import("../tools/alignment/MultiplePage.svelte"),
   blast: () => import("../tools/alignment/BlastPage.svelte"),
   tree: () => import("../tools/alignment/TreePage.svelte"),
+  structure: () => import("../tools/proteins/StructurePage.svelte"),
+  domains: () => import("../tools/proteins/DomainsPage.svelte"),
+  "signal-peptide": () => import("../tools/proteins/SignalPage.svelte"),
+  "protein-props": () => import("../tools/proteins/PropertiesPage.svelte"),
 };

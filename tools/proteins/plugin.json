@@ -1,0 +1,10 @@
+{
+  "id": "proteins",
+  "name": "Proteins",
+  "section": "Proteins",
+  "tools": ["structure", "protein-props", "domains", "signal-peptide"],
+  "status": "ready",
+  "ui": "frontend/src/tools/proteins/",
+  "runs": "Protein properties run in the browser in a web worker. Structures come from RCSB PDB, AlphaFold DB or ESMFold, or a local file, and are drawn with 3Dmol.js. Domains come from the InterPro API, or InterProScan at EBI for a new sequence. Signal peptides and membrane helices come from Phobius at EBI.",
+  "checks": "tools/proteins/crosscheck.py compares protein properties with Biopython."
+}

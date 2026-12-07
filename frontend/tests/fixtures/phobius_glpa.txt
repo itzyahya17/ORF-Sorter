@@ -1,0 +1,9 @@
+ID   GLPA_HUMAN
+FT   SIGNAL        1     19       
+FT   DOMAIN        1      4       N-REGION.
+FT   DOMAIN        5     15       H-REGION.
+FT   DOMAIN       16     19       C-REGION.
+FT   DOMAIN       20     91       NON CYTOPLASMIC.
+FT   TRANSMEM     92    114       
+FT   DOMAIN      115    150       CYTOPLASMIC.
+//

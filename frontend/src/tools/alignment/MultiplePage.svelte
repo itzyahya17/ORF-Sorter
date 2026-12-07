@@ -134,7 +134,7 @@
       <div class="panel status" role="status">
         <h2>{remote.phase === "submitting" ? "Sending to EBI…" : remote.phase === "fetching" ? "Getting the alignment…" : `Aligning at EBI: ${remote.status === "QUEUED" ? "waiting in the queue" : "running"}`}</h2>
         <p class="note">
-          {#if remote.jobId}Job {remote.jobId}. {/if}Time so far {clock(remote.elapsed)}.
+          {#if remote.jobId}Job {remote.jobId}.{" "}{/if}Time so far {clock(remote.elapsed)}.
           {#if remote.phase === "waiting" && remote.nextIn}Next check in {remote.nextIn} s.{/if}
         </p>
         <button type="button" class="btn small start" onclick={() => remote.cancel()}>Cancel</button>

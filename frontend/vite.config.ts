@@ -8,6 +8,9 @@ import { defineConfig } from "vite";
 import { orfLegacyPlugin } from "./vite-plugin-orf-legacy.ts";
 import { SEARCH_ORIGINS } from "./src/tools/search/sources.ts";
 
+/** Outside sites used by tools other than Search: ESMFold predicts structures for the Structure tool. */
+const TOOL_ORIGINS = ["https://api.esmatlas.com"];
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..");
 
@@ -56,7 +59,7 @@ function cspPlugin(): Plugin {
           "style-src 'self' 'unsafe-inline'",
           "img-src 'self' data: blob:",
           "font-src 'self'",
-          `connect-src 'self' ${SEARCH_ORIGINS.join(" ")}`,
+          `connect-src 'self' ${[...SEARCH_ORIGINS, ...TOOL_ORIGINS].join(" ")}`,
           "worker-src 'self' blob:",
           "frame-src 'self'",
           "object-src 'none'",

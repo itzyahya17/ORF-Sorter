@@ -46,7 +46,7 @@ export function ebiErrorText(body: string): string {
 
 // ---------- EBI ----------
 
-export type EbiTool = "clustalo" | "muscle" | "ncbiblast";
+export type EbiTool = "clustalo" | "muscle" | "ncbiblast" | "iprscan5" | "phobius";
 
 export async function ebiSubmit(tool: EbiTool, params: Record<string, string>, signal: AbortSignal): Promise<string> {
   const body = new URLSearchParams({ email: ebiEmail(), ...params });

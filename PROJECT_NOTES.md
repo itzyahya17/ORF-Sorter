@@ -4,9 +4,17 @@ Read this first before changing anything.
 
 ## Progress
 
-- Current chat step: Chat 6 done. Next: Chat 7 (Proteins). The signed Play bundle `android/BioLoom.aab` is built (1.1 MB, version 1.0.0, code 1). The user accepted the Android SDK licence on 2026-12-07.
-- Done: Chat 0, Chat 1, Chat 1b, Chat 2 (shell), Chat 3 (Windows desktop app and installer), Chat 3b (mobile + Play prep), Chat 4 (Search), Chat 5 (Sequences), Chat 6 (Alignment).
-- Chat order ahead: **7 Proteins** → 8…12.
+- Current chat step: Chat 7 done. Next: Chat 8. The signed Play bundle `android/BioLoom.aab` is built (1.1 MB, version 1.0.0, code 1). The user accepted the Android SDK licence on 2026-12-07.
+- Done: Chat 0, Chat 1, Chat 1b, Chat 2 (shell), Chat 3 (Windows desktop app and installer), Chat 3b (mobile + Play prep), Chat 4 (Search), Chat 5 (Sequences), Chat 6 (Alignment), Chat 7 (Proteins).
+- Chat order ahead: **8** → 9…12.
+- Chat 7 delivered (Proteins section, `frontend/src/tools/proteins/`, manifest `tools/proteins/plugin.json`):
+  - Structure: the ORF Sorter 3D viewer ported to Svelte (`StructureView.svelte`, 3Dmol.js from `app/3Dmol-min.js`, loaded by `mol3d.ts`), same controls (wheel zoom at the pointer, left drag moves, right drag turns, touch), styles, surfaces, legend (pLDDT, chains or N to C) and source card. Gets a structure by PDB ID (RCSB mmCIF), UniProt accession (AlphaFold DB model), from a sequence (ESMFold, up to 400 aa), or from a file (.pdb, .ent, .cif, .mmcif). Asks before big entries (over 120,000 atoms, or 20,000 on mobile data). Exports the file and a PNG picture with a white background, caption and colour key.
+  - Protein properties: mass (average and monoisotopic), pI, charge at pH 7, extinction coefficients, instability, aliphatic index, GRAVY, aromaticity, composition bars, Kyte-Doolittle hydropathy plot (window 5, 9, 13 or 19; stretches that could cross a membrane are shaded at 19). Many proteins at once give a paged table. Exports CSV, SVG, PNG. Same methods as ExPASy ProtParam (`protparam-data.ts` generated from Biopython by `tools/proteins/make_tables.py`).
+  - Domains: a UniProt accession is looked up in the InterPro API (instant); any other sequence is scanned with InterProScan at EBI (2 to 5 minutes). Domain map with one lane per kind, member database matches optional, click a bar for details. Exports TSV, GFF3, SVG, PNG.
+  - Signal peptide: Phobius at EBI, up to 100 proteins. Why Phobius: it is free, public, well cited, and predicts signal peptides and membrane helices together so the two are not mixed up. SignalP 6 and DeepTMHMM have no free public API (licence or sign-in needed), and no reliable method runs in the browser. Shows a sentence, a topology picture (outside, membrane, inside), the n, h and c regions. Exports TSV, GFF3, SVG, PNG.
+  - Each tool has its own walkthrough. `connect-src` now also allows `https://api.esmatlas.com` (`TOOL_ORIGINS` in `vite.config.ts`). EBI jobs share `alignment/jobs.ts` (now also `iprscan5` and `phobius`) and the new `EbiStatus.svelte` card.
+  - Fixed: a missing space in the EBI status line ("Job ID" ran into the ID) on Multiple align and BLAST; on phones, links inside sentences got the 44 px button height and spread the lines apart.
+- Checks Chat 7: `tools/proteins/crosscheck.py` against Biopython 1.88 on 3,994 sample genome proteins plus 300 random ones: mass, monoisotopic mass, pI, charge at pH 7, instability, GRAVY, aromaticity, extinction coefficients and the hydropathy profile all equal (largest difference 1.2e-8 Da). Frontend unit tests 46 passed (new `proteins.test.ts` with saved live replies: InterPro for p53, InterProScan for haemoglobin alpha, Phobius for glycophorin A), Playwright `e2e/bioloom-proteins.spec.ts` 6 passed (services mocked, 360 wide check), svelte-check no errors in app code (2 errors inside `node_modules/esrap` types, already there), production build OK. Live in the browser: 4HHB from RCSB, P69905 from AlphaFold, ESMFold for glycophorin A (average pLDDT 59.2), InterPro for p53 (9 entries, 13 member matches), Phobius for glycophorin A (signal 1-19, helix 92-114, the same as UniProt). Checked at 1366 wide and 360 wide, light and dark. Exported domain map and topology pictures measured at 360 and 1000 wide: no clipped or overlapping labels.
 - EBI contact email (decided by the user on 2026-12-07): jobs send `bioloom.app@gmail.com`, set once as `EBI_DEFAULT_EMAIL` in `frontend/src/lib/config.ts`. Settings > Online jobs has an optional "Contact email for EBI jobs" field (saved in localStorage `bioloom-ebi-email`); a valid saved address is used instead. Live tests on 2026-12-08: Clustal Omega and MUSCLE aligned the 12 globins in the app, EBI BLAST of HBA_HUMAN against Swiss-Prot returned 50 hits (P69905 at 100%, E 2.1e-100). The earlier EBI block had lifted.
 - Chat 6 delivered (Alignment section, `frontend/src/tools/alignment/`, manifest `tools/alignment/plugin.json`):
   - Pairwise align: global (Needleman-Wunsch) or local (Smith-Waterman) with affine gaps (Gotoh), in the worker. Matrices BLOSUM45/62/80, PAM30/70/250, NUC.4.4, or match/mismatch (`matrices.ts` is generated from Biopython). Defaults as EMBOSS needle and water (gap 10/0.5, free end gaps for global). Up to 60 million cells. Exports an EMBOSS-style report and aligned FASTA.
@@ -109,10 +117,10 @@ core/                 Python science only (no UI). pytest in tests/
 api/                  Shared HTTP Handler (desktop + Pyodide)
 desktop/              CLI, Chromium window, shortcuts
 frontend/             BioLoom shell (Svelte). Chat 2 filled this out; Chat 3 desktop mode
-  src/tools/<tool>/   One folder per tool UI (orf-sorter, search, sequences, alignment). Register in lib/tools.ts and lib/tool-pages.ts
+  src/tools/<tool>/   One folder per tool UI (orf-sorter, search, sequences, alignment, proteins). Register in lib/tools.ts and lib/tool-pages.ts
                       Browser-only science lives in the tool folder as pure TS with unit tests (sequences/dna.ts)
   tests/              Frontend unit tests (node --test) and saved API replies
-tools/<tool>/         Plugin manifest per tool (orf_sorter, search, sequences, alignment); crosscheck.py files check against Biopython (alignment/testdata/ holds the test sets)
+tools/<tool>/         Plugin manifest per tool (orf_sorter, search, sequences, alignment, proteins); crosscheck.py files check against Biopython (alignment/testdata/ holds the test sets)
 brand/                Logos and tool icons
 app/                  Legacy UI assets + thin orf_sorter.py entry
   orf_sorter.py       Compatibility barrel (desktop, CLI, Pyodide import this)
