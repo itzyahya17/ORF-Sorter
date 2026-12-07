@@ -15,7 +15,11 @@ export type ToolDef = {
   status: "ready" | "soon";
   route: string;
   blurb: string;
+  /** Data this tool can open from another tool (see lib/handoff.ts). */
+  accepts?: DataKind[];
 };
+
+export type DataKind = "dna" | "protein" | "structure";
 
 /** Tools register here. Adding a tool should not require editing the shell layout. */
 export const tools: ToolDef[] = [
@@ -24,7 +28,7 @@ export const tools: ToolDef[] = [
     name: "Search",
     section: "Search",
     icon: "/brand/icons/search.svg",
-    status: "soon",
+    status: "ready",
     route: "/tools/search",
     blurb: "NCBI, UniProt, PDB, AlphaFold and Ensembl in one place.",
   },
@@ -35,6 +39,7 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/reverse-complement.svg",
     status: "soon",
     route: "/tools/reverse-complement",
+    accepts: ["dna"],
     blurb: "Flip and complement a DNA sequence.",
   },
   {
@@ -44,6 +49,7 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/translate.svg",
     status: "soon",
     route: "/tools/translate",
+    accepts: ["dna"],
     blurb: "All six frames with a genetic code picker.",
   },
   {
@@ -53,6 +59,7 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/find-orfs.svg",
     status: "soon",
     route: "/tools/find-orfs",
+    accepts: ["dna"],
     blurb: "Open reading frames in a sequence you paste or open.",
   },
   {
@@ -62,6 +69,7 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/gc-content.svg",
     status: "soon",
     route: "/tools/gc-content",
+    accepts: ["dna"],
     blurb: "Overall GC and a sliding window chart.",
   },
   {
@@ -71,6 +79,7 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/codon-usage.svg",
     status: "soon",
     route: "/tools/codon-usage",
+    accepts: ["dna"],
     blurb: "Codon table for a coding sequence.",
   },
   {
@@ -80,6 +89,7 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/restriction-sites.svg",
     status: "soon",
     route: "/tools/restriction-sites",
+    accepts: ["dna"],
     blurb: "Common cutters on a sequence map.",
   },
   {
@@ -89,6 +99,7 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/primer-design.svg",
     status: "soon",
     route: "/tools/primer-design",
+    accepts: ["dna"],
     blurb: "Primers for a region, with Tm and dimer checks.",
   },
   {
@@ -98,6 +109,7 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/sequence-stats.svg",
     status: "soon",
     route: "/tools/sequence-stats",
+    accepts: ["dna", "protein"],
     blurb: "Length, composition and simple summaries.",
   },
   {
@@ -107,6 +119,7 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/pairwise-align.svg",
     status: "soon",
     route: "/tools/pairwise-align",
+    accepts: ["dna", "protein"],
     blurb: "Align two sequences.",
   },
   {
@@ -116,6 +129,7 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/multiple-align.svg",
     status: "soon",
     route: "/tools/multiple-align",
+    accepts: ["dna", "protein"],
     blurb: "Align a set of sequences.",
   },
   {
@@ -125,6 +139,7 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/blast.svg",
     status: "soon",
     route: "/tools/blast",
+    accepts: ["dna", "protein"],
     blurb: "Search public databases with your sequence.",
   },
   {
@@ -143,6 +158,7 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/structure.svg",
     status: "soon",
     route: "/tools/structure",
+    accepts: ["structure"],
     blurb: "Look up or open a 3D protein structure.",
   },
   {
@@ -152,6 +168,7 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/protein-props.svg",
     status: "soon",
     route: "/tools/protein-props",
+    accepts: ["protein"],
     blurb: "Mass, pI and other protein stats.",
   },
   {
@@ -161,6 +178,7 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/domains.svg",
     status: "soon",
     route: "/tools/domains",
+    accepts: ["protein"],
     blurb: "Domain hits for a protein sequence.",
   },
   {
@@ -170,6 +188,7 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/signal-peptide.svg",
     status: "soon",
     route: "/tools/signal-peptide",
+    accepts: ["protein"],
     blurb: "Signal peptide prediction.",
   },
   {
@@ -188,6 +207,7 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/gene-predict.svg",
     status: "soon",
     route: "/tools/gene-predict",
+    accepts: ["dna"],
     blurb: "Predict genes in a prokaryotic genome.",
   },
   {
@@ -309,4 +329,8 @@ export function toolFromPath(pathname: string): ToolDef | undefined {
   const m = pathname.match(/^\/tools\/([^/]+)/);
   if (!m) return undefined;
   return getTool(m[1]);
+}
+
+export function toolsAccepting(kind: DataKind): ToolDef[] {
+  return tools.filter((t) => t.accepts?.includes(kind));
 }

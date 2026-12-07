@@ -4,9 +4,20 @@ Read this first before changing anything.
 
 ## Progress
 
-- Current chat step: Chat 3b done except the final `.aab` build (waits for the user to accept the Android SDK licence). Next: Chat 4 (Search hub).
-- Done: Chat 0, Chat 1, Chat 1b, Chat 2 (shell), Chat 3 (Windows desktop app and installer), Chat 3b (mobile + Play prep).
-- Chat order ahead: **4 Search** → 5…12.
+- Current chat step: Chat 4 done. Next: Chat 5 (Sequence tools). Chat 3b's `.aab` build still waits for the user (see the Google Play steps below).
+- Done: Chat 0, Chat 1, Chat 1b, Chat 2 (shell), Chat 3 (Windows desktop app and installer), Chat 3b (mobile + Play prep), Chat 4 (Search).
+- Chat order ahead: **5 Sequences** → 6…12.
+- Chat 4 delivered (Search hub, `frontend/src/tools/search/`, manifest `tools/search/plugin.json`):
+  - One search box queries NCBI Gene, Protein, Nucleotide and Genome (assembly), UniProt, RCSB PDB, AlphaFold DB and Ensembl at the same time. Each source loads on its own with a spinner, count chip, "Show more" paging and a "Try again" button when it fails.
+  - `sources.ts`: query parsing (species words like human, mouse, E. coli; UniProt, PDB, Ensembl and NCBI IDs), request URLs and reply parsers, all pure and unit tested (`frontend/tests/search-sources.test.ts`, fixtures in `frontend/tests/fixtures/`, run `npm --prefix frontend test`).
+  - `client.ts`: fetch with timeouts and cancel, NCBI spaced to under 3 calls a second with retry (NCBI's rate limit reply has no CORS header), Ensembl spaced too.
+  - UniProt fallback: when rest.uniprot.org does not answer in 8 s (it timed out from this PC during Chat 4), results come from EBI Search (ranking) plus the EBI Proteins API (entries), and the app skips rest.uniprot.org for 5 minutes.
+  - AlphaFold DB has no text search, so its results are the models for the top UniProt hits. Ensembl knows gene symbols only, so name searches use the symbols NCBI Gene found. Ensembl here has no bacteria, and the page says so.
+  - Detail panel (full screen on phones): fields, function text (UniProt), Save to project (FASTA, mmCIF or PDB) with a size warning for big downloads or mobile data, "Open in" for tools that accept that data (`lib/handoff.ts`, `accepts` in `lib/tools.ts`), link to the source site.
+  - Genome downloads list sequences with NCBI Datasets (NCBI ELink for assemblies was failing) and fetch them from E-utilities (up to 200 pieces).
+  - Shell: tool pages load through `lib/tool-pages.ts`, tool walkthroughs come from a table in `lib/walkthrough.ts` and show the tool's own icon. Home lists the ready tools.
+  - Security: the production build adds a CSP meta tag (`cspPlugin` in `frontend/vite.config.ts`) with the inline script hash and only the search domains in `connect-src` (list in `SEARCH_ORIGINS`).
+- Checks Chat 4: pytest 15 passed, frontend unit tests 11 passed, svelte-check 0 errors, Playwright 11 passed (new `e2e/bioloom-search.spec.ts` replays saved replies, one source failing on purpose). Live tests in the browser: "dnaA" (E. coli dnaA gene saved: 1,404 bp, GTG start, minus strand), "insulin human" (INS first in NCBI Gene, P01308 first in UniProt), "P69905" (UniProt FASTA 142 aa, AlphaFold PDB saved), "1A3N" (X-ray 1.80 Å, mmCIF 561 KB saved), GCF_000005845.2 genome saved (5 MB). Checked at 1366x768 and 375 wide, light and dark, in the production build and through the desktop server.
 - Chat 3b delivered:
   - Phone and tablet layout: sidebar becomes a drawer ("Open menu"), pages fit 360, 412 and 768 wide. Tests in `e2e/bioloom-mobile.spec.ts`.
   - PWA: `frontend/public/manifest.webmanifest`, maskable icons, offline shell worker `bioloom-sw.js`, install prompt (`InstallPrompt.svelte`).
@@ -70,7 +81,9 @@ core/                 Python science only (no UI). pytest in tests/
 api/                  Shared HTTP Handler (desktop + Pyodide)
 desktop/              CLI, Chromium window, shortcuts
 frontend/             BioLoom shell (Svelte). Chat 2 filled this out; Chat 3 desktop mode
-tools/orf_sorter/     Plugin manifest for ORF Sorter
+  src/tools/<tool>/   One folder per tool UI (orf-sorter, search). Register in lib/tools.ts and lib/tool-pages.ts
+  tests/              Frontend unit tests (node --test) and saved API replies
+tools/<tool>/         Plugin manifest per tool (orf_sorter, search)
 brand/                Logos and tool icons
 app/                  Legacy UI assets + thin orf_sorter.py entry
   orf_sorter.py       Compatibility barrel (desktop, CLI, Pyodide import this)

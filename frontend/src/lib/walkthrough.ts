@@ -64,7 +64,7 @@ export const appWalkthrough: WalkStep[] = [
     id: "welcome",
     kind: "info",
     title: "Welcome to BioLoom",
-    body: "A bioinformatics workbench. Files stay on your device. ORF Sorter is ready under Genomes; more tools are on the way.",
+    body: "A bioinformatics workbench. Files stay on your device. Tools marked Open are ready, and more are on the way.",
     bullets: [
       { title: "Home", text: "Open any tool from the cards. Coming soon tools are marked clearly." },
       { title: "Projects", text: "Save files and results into a project that every tool can use." },
@@ -84,7 +84,7 @@ export const appWalkthrough: WalkStep[] = [
     body: "A normal session:",
     steps: [
       { title: "Pick a project", text: "Create one on the Projects page, or use the default." },
-      { title: "Open a tool", text: "Start with ORF Sorter under Genomes, or browse Home." },
+      { title: "Open a tool", text: "Find data with Search, or sort genes with ORF Sorter under Genomes." },
       { title: "Save results", text: "Use Save to project on the tool page so files stay with your work." },
     ],
     note: "Theme and other choices live on the Settings page, not in this walkthrough.",
@@ -96,7 +96,7 @@ export const desktopAppWalkthrough: WalkStep[] = [
     id: "welcome",
     kind: "info",
     title: "Welcome to BioLoom",
-    body: "A bioinformatics workbench on this computer. Files stay in folders you choose. ORF Sorter is ready under Genomes.",
+    body: "A bioinformatics workbench on this computer. Files stay in folders you choose. Tools marked Open are ready, and more are on the way.",
     bullets: [
       { title: "Home", text: "Open any tool from the cards. Coming soon tools are marked clearly." },
       { title: "Projects", text: "A folder on disk holds every project so tools can share files." },
@@ -128,7 +128,7 @@ export const desktopAppWalkthrough: WalkStep[] = [
     body: "A normal session:",
     steps: [
       { title: "Open Projects", text: "Add files with the button, or open the folder in File Explorer." },
-      { title: "Open a tool", text: "Start with ORF Sorter under Genomes, or browse Home." },
+      { title: "Open a tool", text: "Find data with Search, or sort genes with ORF Sorter under Genomes." },
       { title: "Save results", text: "Use Save to project on the tool page so files stay with your work." },
     ],
     note: "Theme, folders and 3D mode can be changed any time in Settings.",
@@ -170,6 +170,37 @@ export const orfSorterWalkthrough: WalkStep[] = [
   },
 ];
 
+export const searchWalkthrough: WalkStep[] = [
+  {
+    id: "welcome",
+    kind: "info",
+    title: "Search",
+    body: "One search box for NCBI, UniProt, RCSB PDB, AlphaFold DB and Ensembl. Results come back grouped by source.",
+    bullets: [
+      { title: "Search", text: "Type a gene, protein, organism or ID, for example dnaA, insulin human, P69905 or 1A3N." },
+      { title: "Read", text: "Each result shows the name, organism, length and IDs. Tap one for details." },
+      { title: "Save", text: "Save a sequence or structure into the current project, then open it in other tools." },
+    ],
+  },
+  {
+    id: "tips",
+    kind: "tips",
+    title: "Search tips",
+    body: "Getting good results:",
+    steps: [
+      { title: "Add a species", text: "Words like human, mouse, yeast or E. coli narrow every source to that organism." },
+      { title: "Use IDs", text: "A UniProt accession, PDB ID or Ensembl ID jumps straight to that entry." },
+      { title: "Slow sources", text: "Each source loads on its own. If one fails, the others still show, and you can retry it." },
+    ],
+    note: "Searches go straight from your device to the public databases. BioLoom does not see them.",
+  },
+];
+
+const toolWalkthroughs: Record<string, WalkStep[]> = {
+  "orf-sorter": orfSorterWalkthrough,
+  search: searchWalkthrough,
+};
+
 export type TourChoice = {
   theme: ThemePref;
 };
@@ -179,8 +210,8 @@ export function walkthroughFor(
   toolId?: string,
   desktop = false,
 ): { key: string; steps: WalkStep[] } {
-  if (routeName === "tool" && toolId === "orf-sorter") {
-    return { key: toolTourKey("orf-sorter"), steps: orfSorterWalkthrough };
+  if (routeName === "tool" && toolId && toolWalkthroughs[toolId]) {
+    return { key: toolTourKey(toolId), steps: toolWalkthroughs[toolId] };
   }
   return { key: APP_TOUR_KEY, steps: desktop ? desktopAppWalkthrough : appWalkthrough };
 }

@@ -1,0 +1,9 @@
+{
+  "id": "search",
+  "name": "Search",
+  "section": "Search",
+  "icon": "brand/icons/search.svg",
+  "status": "ready",
+  "ui": "frontend/src/tools/search/",
+  "sources": ["NCBI E-utilities", "NCBI Datasets", "UniProt REST", "EBI Search", "EBI Proteins", "RCSB PDB", "AlphaFold DB", "Ensembl REST"]
+}

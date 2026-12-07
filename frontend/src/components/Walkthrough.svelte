@@ -10,12 +10,14 @@
     steps,
     storageKey,
     desktop = false,
+    icon = "",
     onClose,
   }: {
     open?: boolean;
     steps: WalkStep[];
     storageKey: string;
     desktop?: boolean;
+    icon?: string;
     onClose: () => void;
   } = $props();
 
@@ -112,7 +114,11 @@
       <div class="tour-body">
         {#if current.kind === "info"}
           <div class="hero">
-            <img src="/brand/logos/bioloom-app.svg" width="64" height="64" alt="" />
+            {#if icon}
+              <span class="tool-icon"><img src={icon} width="40" height="40" alt="" /></span>
+            {:else}
+              <img src="/brand/logos/bioloom-app.svg" width="64" height="64" alt="" />
+            {/if}
             <h2>{current.title}</h2>
             <p>{current.body}</p>
           </div>
@@ -284,6 +290,14 @@
   .hero {
     text-align: center;
     margin-bottom: 12px;
+  }
+  .tool-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--std) 12%, var(--panel));
   }
   .feat,
   .tips {

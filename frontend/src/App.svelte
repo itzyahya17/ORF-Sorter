@@ -10,6 +10,7 @@
   import Walkthrough from "./components/Walkthrough.svelte";
   import { getEnv, startDesktopHeartbeat } from "./lib/desktop";
   import { parsePath, routeTitle, type Route } from "./lib/router";
+  import { toolPages } from "./lib/tool-pages";
   import { APP_TOUR_KEY, hasSeen, walkthroughFor } from "./lib/walkthrough";
   let route = $state<Route>(parsePath());
   let menuOpen = $state(false);
@@ -76,12 +77,16 @@
       <Projects />
     {:else if route.name === "privacy"}
       <Privacy />
-    {:else if route.name === "tool" && route.tool.id === "orf-sorter"}
-      {#await import("./tools/orf-sorter/OrfSorterPage.svelte")}
-        <p class="boot">Opening ORF Sorter…</p>
-      {:then mod}
-        <mod.default />
-      {/await}
+    {:else if route.name === "tool" && route.tool.status === "ready" && toolPages[route.tool.id]}
+      {#key route.tool.id}
+        {#await toolPages[route.tool.id]()}
+          <p class="boot">Opening {route.tool.name}…</p>
+        {:then mod}
+          <mod.default />
+        {:catch}
+          <p class="boot">{route.tool.name} could not open. Check your connection and reload.</p>
+        {/await}
+      {/key}
     {:else if route.name === "tool"}
       <ComingSoon tool={route.tool} />
     {:else}
@@ -98,6 +103,7 @@
   steps={tour.steps}
   storageKey={tour.key}
   desktop={desktop}
+  icon={tour.key !== APP_TOUR_KEY && route.name === "tool" ? route.tool.icon : ""}
   onClose={() => (tourOpen = false)}
 />
 
