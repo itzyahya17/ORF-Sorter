@@ -42,7 +42,7 @@
 
 <aside class:open aria-hidden={narrow && !open ? true : undefined}>
   <div class="brand">
-    <img src="/brand/logos/bioloom-app.svg" width="28" height="28" alt="" />
+    <img src="/brand/logos/bioloom-app-small.svg" width="28" height="28" alt="" />
     <span>BioLoom</span>
     <button type="button" class="close-nav" onclick={() => onClose?.()}>Close</button>
   </div>

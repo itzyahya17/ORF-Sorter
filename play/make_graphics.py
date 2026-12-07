@@ -1,4 +1,4 @@
-"""Feature graphic and maskable icons for the Play listing and the PWA."""
+"""Feature graphic for the Play listing. The maskable icons come from brand/make_logo.py."""
 from __future__ import annotations
 
 import os
@@ -8,10 +8,6 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 LOGO = ROOT / "brand" / "logos" / "bioloom-app-512.png"
-OUT_DIRS = [
-    ROOT / "brand" / "logos",
-    ROOT / "frontend" / "public" / "brand" / "logos",
-]
 PLAY = ROOT / "play" / "graphics"
 TEAL = (15, 59, 57, 255)
 AMBER = (201, 130, 10, 255)
@@ -25,17 +21,6 @@ def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.Im
     if path.is_file():
         return ImageFont.truetype(str(path), size)
     return ImageFont.load_default()
-
-
-def maskable(size: int) -> Image.Image:
-    canvas = Image.new("RGBA", (size, size), TEAL)
-    logo = Image.open(LOGO).convert("RGBA")
-    inner = int(size * 0.62)
-    logo.thumbnail((inner, inner), Image.Resampling.LANCZOS)
-    x = (size - logo.width) // 2
-    y = (size - logo.height) // 2
-    canvas.alpha_composite(logo, (x, y))
-    return canvas
 
 
 def feature() -> Image.Image:
@@ -53,13 +38,8 @@ def feature() -> Image.Image:
 
 def main() -> None:
     PLAY.mkdir(parents=True, exist_ok=True)
-    icons = {192: maskable(192), 512: maskable(512)}
-    for folder in OUT_DIRS:
-        folder.mkdir(parents=True, exist_ok=True)
-        icons[192].save(folder / "bioloom-maskable-192.png")
-        icons[512].save(folder / "bioloom-maskable-512.png")
     feature().save(PLAY / "feature-1024x500.png")
-    print("Wrote maskable icons and", PLAY / "feature-1024x500.png")
+    print("Wrote", PLAY / "feature-1024x500.png")
 
 
 if __name__ == "__main__":
