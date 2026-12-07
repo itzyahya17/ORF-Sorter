@@ -58,7 +58,9 @@ def main() -> None:
         work.mkdir()
         out.mkdir()
         fetch(work)
-        shutil.copy(Path(__file__).with_name("build_wasm.sh"), work / "build.sh")
+        # Written with LF endings, since Git on Windows may check the script out with CRLF.
+        script = Path(__file__).with_name("build_wasm.sh").read_bytes().replace(b"\r\n", b"\n")
+        (work / "build.sh").write_bytes(script)
         subprocess.run(
             ["docker", "run", "--rm", "-v", f"{work}:/src", "-v", f"{out}:/out", IMAGE, "sh", "/src/build.sh"],
             check=True,
