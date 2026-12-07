@@ -4,7 +4,7 @@ Read this first before changing anything.
 
 ## Progress
 
-- Current chat step: Chat 4 done. Next: Chat 5 (Sequence tools). Chat 3b's `.aab` build still waits for the user (see the Google Play steps below).
+- Current chat step: Chat 4 done. Next: Chat 5 (Sequence tools). The signed Play bundle `android/BioLoom.aab` is built (1.1 MB, version 1.0.0, code 1). The user accepted the Android SDK licence on 2026-12-07.
 - Done: Chat 0, Chat 1, Chat 1b, Chat 2 (shell), Chat 3 (Windows desktop app and installer), Chat 3b (mobile + Play prep), Chat 4 (Search).
 - Chat order ahead: **5 Sequences** → 6…12.
 - Chat 4 delivered (Search hub, `frontend/src/tools/search/`, manifest `tools/search/plugin.json`):
@@ -29,8 +29,8 @@ Read this first before changing anything.
 - Checks Chat 3b: `pytest` 15 passed, svelte-check 0 errors, Playwright 9 passed (shell, mobile, tablet, legacy embed), checked in the browser at 375 wide in light and dark.
 - Steps you must do yourself (Google Play):
   1. Back up `%USERPROFILE%\.bioloom\android\bioloom-upload.keystore` and `keystore-password.txt` somewhere safe (USB stick and a password manager). Losing them means you cannot update the app.
-  2. Bubblewrap needs Google's Android SDK licence accepted. Read and accept it yourself, then run `python android/build_aab.py`. Output: `android/BioLoom.aab`.
-  3. Deploy the site (it must serve `/.well-known/assetlinks.json` and `/privacy`). Ask the agent to deploy.
+  2. Done: `android/BioLoom.aab` is built and signed with the upload key. To rebuild later (raise `appVersionCode` in `android/twa-manifest.json` first), run `python android/build_aab.py`. The script clears the `NoDefaultCurrentDirectoryInExePath` setting and puts Bubblewrap's JDK on PATH for the build, because Gradle and jarsigner failed without that.
+  3. Deploy the BioLoom site to orf-sorter.pages.dev (it must serve `/.well-known/assetlinks.json` and `/privacy`). Until then the app opens the old ORF Sorter site with a browser bar. Ask the agent to deploy.
   4. Create a Google Play Console developer account (one-time 25 USD fee, identity check).
   5. Create the app "BioLoom", fill the listing from `play/STORE_LISTING.md`, upload graphics from `play/graphics/`.
   6. Testing > Closed testing: create a track, add testers by email, upload `android/BioLoom.aab`. New personal accounts need 12 testers for 14 days before production.

@@ -130,6 +130,16 @@ def bubblewrap_build(password: str) -> None:
     env = os.environ.copy()
     env["BUBBLEWRAP_KEYSTORE_PASSWORD"] = password
     env["BUBBLEWRAP_KEY_PASSWORD"] = password
+    # Bubblewrap runs "gradlew.bat" from the project folder, which this Windows setting blocks.
+    for key in [k for k in env if k.upper() == "NODEFAULTCURRENTDIRECTORYINEXEPATH"]:
+        del env[key]
+    # Bubblewrap signs the bundle with jarsigner, so its JDK must be on PATH.
+    config = Path.home() / ".bubblewrap" / "config.json"
+    if config.is_file():
+        jdk = json.loads(config.read_text(encoding="utf-8")).get("jdkPath")
+        if jdk:
+            path_key = next((k for k in env if k.upper() == "PATH"), "PATH")
+            env[path_key] = str(Path(jdk) / "bin") + os.pathsep + env.get(path_key, "")
     npx = "npx.cmd" if os.name == "nt" else "npx"
     if shutil.which(npx) is None:
         raise SystemExit("npx is not on PATH, so the Android bundle was not built.")
