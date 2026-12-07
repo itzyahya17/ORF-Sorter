@@ -1,4 +1,4 @@
-/** Runs Sequences jobs in a worker. Starting a job on a channel drops the older result on that channel. */
+/** Runs jobs in a worker. Starting a job on a channel drops the older result on that channel. */
 
 type Pending = { resolve: (v: any) => void; reject: (e: Error) => void; onProgress?: (f: number) => void };
 
@@ -15,7 +15,10 @@ export type Runner = {
   destroy(): void;
 };
 
-export function createRunner(): Runner {
+const seqWorker = () => new Worker(new URL("./seq.worker.ts", import.meta.url), { type: "module" });
+
+/** `makeWorker` picks the worker file, so other sections can reuse this runner. */
+export function createRunner(makeWorker: () => Worker = seqWorker): Runner {
   let worker: Worker | null = null;
   let next = 1;
   const pending = new Map<number, Pending>();
@@ -23,7 +26,7 @@ export function createRunner(): Runner {
 
   function boot(): Worker {
     if (worker) return worker;
-    worker = new Worker(new URL("./seq.worker.ts", import.meta.url), { type: "module" });
+    worker = makeWorker();
     worker.onmessage = (e: MessageEvent) => {
       const { id, type } = e.data;
       const p = pending.get(id);

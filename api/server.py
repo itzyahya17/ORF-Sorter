@@ -116,7 +116,7 @@ def run_app(port=0, open_browser=True):
                             ("Downloads", os.path.join(home, "Downloads")), ("App folder", None if installed else project)):
             if base and os.path.isdir(base):
                 places.append({"label": label, "path": base})
-        out = {"desktop": d, "places": places, "input": [], "output": []}
+        out = {"desktop": d, "places": places, "input": [], "output": [], "projects": []}
         for kind, names in (
             ("input", ("Input", "ORF Sorter Input", "Input Sequences")),
             ("output", ("Output", "ORF Sorter Output", "Results")),
@@ -134,8 +134,6 @@ def run_app(port=0, open_browser=True):
                 p = os.path.join(d, names[0])
                 if p not in seen:
                     out[kind].append({"label": "New \"%s\" folder on Desktop" % names[0], "path": p, "exists": False})
-        if "projects" not in out:
-            out["projects"] = []
         suggest = projects_fs.suggest_projects_folder(d, os.path.join(home, "Documents"))
         if not any(x["path"] == suggest for x in out["projects"]):
             out["projects"].insert(0, {

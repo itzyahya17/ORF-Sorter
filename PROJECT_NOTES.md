@@ -4,9 +4,24 @@ Read this first before changing anything.
 
 ## Progress
 
-- Current chat step: Chat 5 done. Next: Chat 6 (Alignment, BLAST and trees). The signed Play bundle `android/BioLoom.aab` is built (1.1 MB, version 1.0.0, code 1). The user accepted the Android SDK licence on 2026-12-07.
-- Done: Chat 0, Chat 1, Chat 1b, Chat 2 (shell), Chat 3 (Windows desktop app and installer), Chat 3b (mobile + Play prep), Chat 4 (Search), Chat 5 (Sequences).
-- Chat order ahead: **6 Alignment** → 7…12.
+- Current chat step: Chat 6 done (one open item: EBI contact email, see below). Next: Chat 7 (Proteins). The signed Play bundle `android/BioLoom.aab` is built (1.1 MB, version 1.0.0, code 1). The user accepted the Android SDK licence on 2026-12-07.
+- Done: Chat 0, Chat 1, Chat 1b, Chat 2 (shell), Chat 3 (Windows desktop app and installer), Chat 3b (mobile + Play prep), Chat 4 (Search), Chat 5 (Sequences), Chat 6 (Alignment).
+- Chat order ahead: **7 Proteins** → 8…12.
+- Open item from Chat 6 (needs the user): EBI's Job Dispatcher wants a real contact email on every job. `EBI_EMAIL` in `frontend/src/tools/alignment/jobs.ts` is a placeholder and EBI rejects it ("Please enter a valid email address"). Until it is set, Clustal Omega, MUSCLE and EBI BLAST fail with that message. This PC was also "temporarily blocked from submitting" at EBI on 2026-12-07 after a test job with an example.org address; EBI's docs do not say how long that lasts.
+- Chat 6 delivered (Alignment section, `frontend/src/tools/alignment/`, manifest `tools/alignment/plugin.json`):
+  - Pairwise align: global (Needleman-Wunsch) or local (Smith-Waterman) with affine gaps (Gotoh), in the worker. Matrices BLOSUM45/62/80, PAM30/70/250, NUC.4.4, or match/mismatch (`matrices.ts` is generated from Biopython). Defaults as EMBOSS needle and water (gap 10/0.5, free end gaps for global). Up to 60 million cells. Exports an EMBOSS-style report and aligned FASTA.
+  - Multiple align: Clustal Omega or MUSCLE at EBI (default), or a quick progressive aligner in the browser that works offline (k-mer UPGMA guide tree, second pass with corrected distances, profile alignment with cheaper gaps in gappy columns; up to 500 sequences of 10,000 letters). Why not WebAssembly: no browser build of Clustal Omega or MUSCLE exists; Kalign has one (biowasm), but shipping a third-party binary needs the user's OK first. Viewer: wrapped blocks drawn only when visible, Clustal colours, Clustal marks, conservation bar, identity table. Exports aligned FASTA, Clustal, PHYLIP (unique 10-letter names), guide tree; opens in Tree.
+  - BLAST: NCBI BLAST URL API (nr, core_nt, RefSeq, Swiss-Prot, PDB; organism filter) or EBI's NCBI BLAST+ (UniProt, UniRef, PDBe, AlphaFold DB, ENA). NCBI sends no CORS header, so NCBI only works in the desktop app: `/api/proxy` now allows `https://blast.ncbi.nlm.nih.gov/Blast.cgi` and nothing else on that host (https only). NCBI is checked once a minute, as NCBI asks. Status, request ID, timer, Cancel; the last search is kept for a day and can be reopened. Results: hit map, paged hit table, alignments; exports CSV, text alignments, FASTA of hit regions (opens in Multiple align).
+  - Tree: neighbour joining or UPGMA from aligned FASTA, Clustal or PHYLIP (unaligned input is aligned in the browser first), or draws a pasted Newick tree. Distances p, Jukes-Cantor, Kimura 2-parameter, Poisson, Kimura protein (gaps skipped pair by pair). Bootstrap 100 to 1,000 with a fixed seed. Midpoint or outgroup root. Exports Newick, SVG, PNG, distance matrix (CSV, PHYLIP).
+  - Tree pictures: labels are measured so nothing runs past the edges (the user saw a clipped "100" in an export); the support of a two-way root is shown once; numbers on very short branches move right of the node. `frontend/tests/alignment.test.ts` fails if any label leaves the picture.
+  - Shared: `createRunner(makeWorker)` takes the worker file; each `SequenceInput` has its own job channel (two boxes on one page used to cancel each other's summary); `ResultActions` takes Blob outputs (PNG). New handoff kind `alignment`.
+  - Fixed: the desktop server's `/api/locations` crashed (KeyError "projects") whenever a Desktop folder existed, so the projects folder suggestions never loaded.
+- Checks Chat 6: `tools/alignment/crosscheck.py` (needs a venv with `biopython pyfamsa`):
+  - Pairwise scores identical to Biopython PairwiseAligner on 954 alignments (86 protein pairs x 3 matrices x 3 modes, 30 DNA pairs x 2 schemes x 3 modes); every returned alignment re-scores to its score.
+  - Multiple align (in-browser) against FAMSA: globins 98.5%, RecA 93.9%, DnaA 84.4%, FtsZ 87.2% (held out) of FAMSA's aligned pairs. Simulated DNA with a known true alignment: 82.8% of true pairs (FAMSA 85.1%); held-out simulation 76.9% (FAMSA 83.4%). So the quick aligner trails on hard, indel-rich DNA; the page says so and Clustal Omega is the default. A MUSCLE-style refinement pass was tried and made results worse, so it was removed.
+  - Distances identical to the formulas written again in Python; neighbour joining gives the same groups and branch lengths as Biopython (8, 15 and 30 leaves, differences under 1e-6 from Newick rounding).
+  - BLAST parsing: unit tests on NCBI JSON2_S and EBI JSON shapes. A live NCBI reply could not be saved: NCBI left three test searches on WAITING for over an hour on 2026-12-07. The cross-check compares a saved `frontend/tests/fixtures/blast_ncbi_*.json` with NCBI's tabular output (`.tsv`) when those files exist.
+  - Other checks: pytest 18 passed (new `tests/test_proxy.py`), frontend unit tests 35 passed (new `alignment.test.ts`), svelte-check 0 errors, Playwright `e2e/bioloom-alignment.spec.ts` 5 passed (EBI replies mocked). Tried in the browser at 1366x768 and 375 wide, light and dark; tree PNG export opened and checked by eye; NCBI submission through the desktop server works (request accepted, status shown).
 - Chat 5 delivered (Sequences section, `frontend/src/tools/sequences/`, manifest `tools/sequences/plugin.json`):
   - Eight tools, all marked ready: Reverse complement, Translate (6 frames or coding sequence, all NCBI genetic codes), Find ORFs (like NCBI ORFfinder: start codon mode, minimum length, strands, map, paged table, protein view), GC content (sliding window chart, GC skew, cumulative skew), Codon usage (classic 4x16 table: per 1000, count, fraction, RSCU), Restriction sites (61 common enzymes incl. BsaI, BsmBI, SapI; linear or circular; map; fragments), Primer design (design a pair around a region, or check pasted primers: Tm, GC, hairpin, dimers, reaction conditions), Sequence stats (DNA, RNA or protein; N50/L50; composition; mass).
   - Science is pure TypeScript: `dna.ts`, `enzymes.ts`, `primers.ts`. Every job runs in a web worker (`seq.worker.ts`, `runner.ts`, `job.svelte.ts`) with a progress bar and Cancel, so the page never freezes. A 4.4 Mb genome: parse 33 ms, all ORFs under 1 s.
@@ -95,10 +110,10 @@ core/                 Python science only (no UI). pytest in tests/
 api/                  Shared HTTP Handler (desktop + Pyodide)
 desktop/              CLI, Chromium window, shortcuts
 frontend/             BioLoom shell (Svelte). Chat 2 filled this out; Chat 3 desktop mode
-  src/tools/<tool>/   One folder per tool UI (orf-sorter, search, sequences). Register in lib/tools.ts and lib/tool-pages.ts
+  src/tools/<tool>/   One folder per tool UI (orf-sorter, search, sequences, alignment). Register in lib/tools.ts and lib/tool-pages.ts
                       Browser-only science lives in the tool folder as pure TS with unit tests (sequences/dna.ts)
   tests/              Frontend unit tests (node --test) and saved API replies
-tools/<tool>/         Plugin manifest per tool (orf_sorter, search, sequences); sequences/crosscheck.py checks against Biopython
+tools/<tool>/         Plugin manifest per tool (orf_sorter, search, sequences, alignment); crosscheck.py files check against Biopython (alignment/testdata/ holds the test sets)
 brand/                Logos and tool icons
 app/                  Legacy UI assets + thin orf_sorter.py entry
   orf_sorter.py       Compatibility barrel (desktop, CLI, Pyodide import this)
@@ -156,7 +171,7 @@ The installed app skips the "App folder" option for file places (it checks `inst
 
 Grow ORF Sorter into BioLoom, a general bioinformatics workbench (any organism, but no heavy read assembly or RNA-seq). ORF Sorter becomes one Genomes tool.
 
-Chat order: 2 shell (done) → 3 Windows desktop (done) → **3b mobile app and Google Play** (PWA, TWA/Bubblewrap `.aab`, Play listing, privacy page, signing key outside the repo) → 4 Search → 5 Sequences → 6 Alignment → 7 Proteins → 8 gene prediction → 9 compare genomes → 9b coverage → 10 polish → 11 release → 12 accuracy checks for a paper.
+Chat order: 2 shell (done) → 3 Windows desktop (done) → 3b mobile app and Google Play (PWA, TWA/Bubblewrap `.aab`, Play listing, privacy page, signing key outside the repo) → 4 Search → 5 Sequences → 6 Alignment → 7 Proteins → 8 gene prediction → 9 compare genomes → 9b coverage → 10 polish → 11 release → 12 accuracy checks for a paper.
 
 Each step should be tested and released on its own.
 

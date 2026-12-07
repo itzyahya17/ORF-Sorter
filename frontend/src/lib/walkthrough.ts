@@ -330,10 +330,72 @@ export const sequenceWalkthroughs: Record<string, WalkStep[]> = {
   ),
 };
 
+const ONLINE_EBI = "Clustal Omega and MUSCLE run at EBI, so your sequences are sent there. The in-browser aligner keeps them on your device.";
+
+export const alignmentWalkthroughs: Record<string, WalkStep[]> = {
+  "pairwise-align": seqTour(
+    "Pairwise align",
+    "Lines up two DNA or protein sequences to show where they match.",
+    [
+      { title: "Global", text: "Aligns the whole length of both, like EMBOSS needle." },
+      { title: "Local", text: "Finds the best matching region only, like EMBOSS water." },
+    ],
+    [
+      { title: "Add the second sequence", text: "Sequence A and B each take a paste, a file or a project file." },
+      { title: "Read the result", text: "| means the same letter, : a similar one. Score, identity and gaps sit at the top." },
+      SAVE_TIP,
+    ],
+    LOCAL,
+  ),
+  "multiple-align": seqTour(
+    "Multiple align",
+    "Aligns a set of related sequences column by column.",
+    [
+      { title: "Clustal Omega or MUSCLE", text: "Standard aligners, run for you at EBI." },
+      { title: "In this browser", text: "A quick aligner that also works offline." },
+    ],
+    [
+      { title: "Press Align", text: "EBI jobs show their status while they run. You can cancel any time." },
+      { title: "Read the columns", text: "Colours group similar letters. The bar under each block shows how conserved a column is." },
+      { title: "Make a tree", text: "Open the result in Tree to see how the sequences are related." },
+    ],
+    ONLINE_EBI,
+  ),
+  blast: seqTour(
+    "BLAST",
+    "Searches public databases for sequences like yours.",
+    [
+      { title: "NCBI or EBI", text: "NCBI for nr and core_nt (desktop app), EBI for UniProt, PDB and ENA." },
+      { title: "Right program", text: "The program follows your query: blastn or blastx for DNA, blastp or tblastn for protein." },
+    ],
+    [
+      { title: "Wait for the search", text: "It runs at NCBI or EBI. The page shows the status and keeps your last search." },
+      { title: "Read the hits", text: "Lower E-values are better. Tap a hit to see its alignment." },
+      { title: "Keep the hits", text: "Save the table, or send the matching parts to Multiple align." },
+    ],
+    "Your sequence is sent to NCBI or EBI to be searched.",
+  ),
+  tree: seqTour(
+    "Tree",
+    "Draws how aligned sequences are related, with neighbour joining or UPGMA.",
+    [
+      { title: "Any alignment", text: "Aligned FASTA, Clustal or PHYLIP, or a Newick tree to draw." },
+      { title: "Bootstrap", text: "Shows how well each group is supported." },
+    ],
+    [
+      { title: "Pick a distance", text: "p-distance works for anything. Kimura is a good choice for close relatives." },
+      { title: "Root it", text: "Midpoint rooting is the default. Pick an outgroup if you know one." },
+      { title: "Export", text: "Download the tree as Newick, SVG or PNG." },
+    ],
+    LOCAL,
+  ),
+};
+
 const toolWalkthroughs: Record<string, WalkStep[]> = {
   "orf-sorter": orfSorterWalkthrough,
   search: searchWalkthrough,
   ...sequenceWalkthroughs,
+  ...alignmentWalkthroughs,
 };
 
 export type TourChoice = {

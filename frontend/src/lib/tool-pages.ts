@@ -12,4 +12,8 @@ export const toolPages: Record<string, () => Promise<{ default: Component }>> = 
   "restriction-sites": () => import("../tools/sequences/RestrictionPage.svelte"),
   "primer-design": () => import("../tools/sequences/PrimerPage.svelte"),
   "sequence-stats": () => import("../tools/sequences/StatsPage.svelte"),
+  "pairwise-align": () => import("../tools/alignment/PairwisePage.svelte"),
+  "multiple-align": () => import("../tools/alignment/MultiplePage.svelte"),
+  blast: () => import("../tools/alignment/BlastPage.svelte"),
+  tree: () => import("../tools/alignment/TreePage.svelte"),
 };

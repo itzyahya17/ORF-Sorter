@@ -1,5 +1,11 @@
 <script lang="ts" module>
-  export type OutputFile = { label: string; filename: string; mime?: string; text: () => string | Promise<string> };
+  export type OutputFile = {
+    label: string;
+    filename: string;
+    mime?: string;
+    /** Text, or a Blob for binary files such as PNG pictures. */
+    text: () => string | Blob | Promise<string | Blob>;
+  };
 </script>
 
 <script lang="ts">
@@ -36,7 +42,11 @@
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(await current.text());
+      const v = await current.text();
+      if (v instanceof Blob) {
+        if (!v.type.startsWith("image/") || typeof ClipboardItem === "undefined") return say("This file cannot be copied. Use Download instead.", true);
+        await navigator.clipboard.write([new ClipboardItem({ [v.type]: v })]);
+      } else await navigator.clipboard.writeText(v);
       say("Copied.");
     } catch {
       say("Could not copy. Use Download instead.", true);
@@ -44,7 +54,8 @@
   }
 
   async function download() {
-    const blob = new Blob([await current.text()], { type: current.mime || "text/plain" });
+    const v = await current.text();
+    const blob = v instanceof Blob ? v : new Blob([v], { type: current.mime || "text/plain" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -61,7 +72,8 @@
     try {
       let id = getActiveProjectId();
       if (!id) id = (await ensureDefaultProject()).id;
-      const blob = new Blob([await current.text()], { type: current.mime || "text/plain" });
+      const v = await current.text();
+      const blob = v instanceof Blob ? v : new Blob([v], { type: current.mime || "text/plain" });
       await addFile(id, blob, current.filename, toolId);
       say(`Saved ${current.filename} (${formatBytes(blob.size)}) to the current project.`);
     } catch (e) {

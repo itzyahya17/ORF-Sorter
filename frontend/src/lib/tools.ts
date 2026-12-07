@@ -19,7 +19,7 @@ export type ToolDef = {
   accepts?: DataKind[];
 };
 
-export type DataKind = "dna" | "protein" | "structure";
+export type DataKind = "dna" | "protein" | "structure" | "alignment";
 
 /** Tools register here. Adding a tool should not require editing the shell layout. */
 export const tools: ToolDef[] = [
@@ -117,39 +117,40 @@ export const tools: ToolDef[] = [
     name: "Pairwise align",
     section: "Alignment",
     icon: "/brand/icons/pairwise-align.svg",
-    status: "soon",
+    status: "ready",
     route: "/tools/pairwise-align",
     accepts: ["dna", "protein"],
-    blurb: "Align two sequences.",
+    blurb: "Global or local alignment of two sequences.",
   },
   {
     id: "multiple-align",
     name: "Multiple align",
     section: "Alignment",
     icon: "/brand/icons/multiple-align.svg",
-    status: "soon",
+    status: "ready",
     route: "/tools/multiple-align",
-    accepts: ["dna", "protein"],
-    blurb: "Align a set of sequences.",
+    accepts: ["dna", "protein", "alignment"],
+    blurb: "Clustal Omega, MUSCLE or a quick aligner in the browser.",
   },
   {
     id: "blast",
     name: "BLAST",
     section: "Alignment",
     icon: "/brand/icons/blast.svg",
-    status: "soon",
+    status: "ready",
     route: "/tools/blast",
     accepts: ["dna", "protein"],
-    blurb: "Search public databases with your sequence.",
+    blurb: "Search NCBI or EBI databases with your sequence.",
   },
   {
     id: "tree",
     name: "Tree",
     section: "Alignment",
     icon: "/brand/icons/tree.svg",
-    status: "soon",
+    status: "ready",
     route: "/tools/tree",
-    blurb: "Build a simple tree from an alignment.",
+    accepts: ["alignment", "dna", "protein"],
+    blurb: "Neighbour joining tree from an alignment, with bootstrap.",
   },
   {
     id: "structure",

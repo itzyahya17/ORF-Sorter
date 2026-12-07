@@ -7,18 +7,25 @@ import time
 
 from core.sequence import translate
 
-PROXY_HOSTS = ("rest.uniprot.org", "alphafold.ebi.ac.uk", "files.rcsb.org", "api.esmatlas.com")
+PROXY_HOSTS = ("rest.uniprot.org", "alphafold.ebi.ac.uk", "files.rcsb.org", "api.esmatlas.com", "blast.ncbi.nlm.nih.gov")
+# NCBI BLAST does not answer web pages from other sites (no CORS), so the desktop app passes it on.
+# Only the BLAST URL API on that host is allowed.
+PROXY_PATHS = {"blast.ncbi.nlm.nih.gov": ("/Blast.cgi",)}
 
 
 def proxy_fetch(url, body=None):
     from urllib.request import Request, urlopen
     from urllib.error import HTTPError
     from urllib.parse import urlparse as _up
-    if _up(url).hostname not in PROXY_HOSTS:
+    parts = _up(url)
+    if parts.scheme != "https" or parts.hostname not in PROXY_HOSTS:
         return 403, b"host not allowed", "text/plain"
-    hd = {"User-Agent": "ORF-Sorter/1.0 (student project)"}
+    if parts.hostname in PROXY_PATHS and parts.path not in PROXY_PATHS[parts.hostname]:
+        return 403, b"path not allowed", "text/plain"
+    hd = {"User-Agent": "BioLoom/1.0 (Yahya Automation)"}
     if body:
-        hd["Content-Type"] = "text/plain"
+        # BLAST takes a normal form post; the structure sites take plain text.
+        hd["Content-Type"] = "application/x-www-form-urlencoded" if parts.hostname == "blast.ncbi.nlm.nih.gov" else "text/plain"
     req = Request(url, data=body or None, headers=hd)
     try:
         with urlopen(req, timeout=90) as r:

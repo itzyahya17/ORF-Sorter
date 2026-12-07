@@ -6,6 +6,9 @@
     removed: number;
     format: string;
   };
+
+  /** Each input box has its own job channel, so two boxes on one page do not cancel each other. */
+  let boxes = 0;
 </script>
 
 <script lang="ts">
@@ -49,6 +52,7 @@
   let filesLoading = $state(false);
   let fileInput: HTMLInputElement | undefined = $state();
   let timer: ReturnType<typeof setTimeout> | undefined;
+  const channel = `summary-${++boxes}`;
 
   const big = $derived(text.length > BIG);
   const wantsDna = $derived(!accept.includes("protein"));
@@ -92,7 +96,7 @@
     }
     timer = setTimeout(() => {
       runner
-        .run<InputSummary>("summary", "summary", { text: t })
+        .run<InputSummary>(channel, "summary", { text: t })
         .then((s) => {
           summary = s;
           if (record >= s.records.length) record = 0;
