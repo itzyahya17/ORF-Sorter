@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="tRNA">
+  <title>tRNA</title>
+  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 4 V9"/>
+    <path d="M8 9 H16"/>
+    <path d="M8 9 C6 12, 6 15, 9 17"/>
+    <path d="M16 9 C18 12, 18 15, 15 17"/>
+    <path d="M9 17 H15"/>
+    <path d="M12 17 V20" stroke="#C9820A"/>
+  </g>
+</svg>

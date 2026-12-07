@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="ORF Sorter">
+  <title>ORF Sorter</title>
+  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 7 H18"/>
+    <path d="M6 12 H18"/>
+    <path d="M6 17 H18"/>
+    <path d="M14 7 L18 7 L18 9" stroke="#C9820A"/>
+    <path d="M10 12 L6 12 L6 14" stroke="#C9820A"/>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Pairwise alignment">
+  <title>Pairwise alignment</title>
+  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 8 H20"/>
+    <path d="M4 16 H20"/>
+    <path d="M8 8 V16 M12 8 V16 M16 8 V16" stroke="#C9820A"/>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Structure viewer">
+  <title>Structure viewer</title>
+  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 16 C8 8, 16 8, 18 16"/>
+    <path d="M7 14 C10 18, 14 18, 17 14" stroke="#C9820A"/>
+    <circle cx="12" cy="11" r="1.5" fill="#0E7C74" stroke="none"/>
+  </g>
+</svg>

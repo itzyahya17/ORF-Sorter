@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="RNA structure">
+  <title>RNA structure</title>
+  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 18 C6 10, 10 8, 12 12 C14 16, 18 14, 18 6"/>
+    <circle cx="8" cy="10" r="1.2" fill="#C9820A" stroke="#C9820A"/>
+    <circle cx="16" cy="14" r="1.2" fill="#C9820A" stroke="#C9820A"/>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Codon usage">
+  <title>Codon usage</title>
+  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+<path d="M5 18 V7 H8 V18"/>
+    <path d="M10 18 V11 H13 V18"/>
+    <path d="M15 18 V5 H18 V18" stroke="#C9820A"/>
+  </g>
+</svg>

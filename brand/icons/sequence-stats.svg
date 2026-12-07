@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Sequence stats">
+  <title>Sequence stats</title>
+  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+<rect x="4" y="5" width="16" height="14" rx="2"/>
+    <path d="M7 14 L10 10 L13 12 L17 8" stroke="#C9820A"/>
+  </g>
+</svg>

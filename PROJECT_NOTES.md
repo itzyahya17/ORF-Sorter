@@ -4,12 +4,14 @@ Read this first before changing anything.
 
 ## Progress
 
-- Current chat step: Chat 0 done. Next: Chat 1 (name check, logos, tool icons).
-- Done: `AGENTS.md` created. Desktop app (`python app/orf_sorter.py --no-browser`) returned HTTP 200 on port 47310. `python build/build.py` succeeded. Local web serve of `web/` returned HTTP 200. No feature changes in Chat 0.
+- Current chat step: Chat 1 done. Next: Chat 1b (project structure plan, then migrate ORF Sorter into it).
+- Done: Chat 0 checkup. Chat 1 name, logos, tool icons.
+- Name: **BioLoom** (kept by user). Also used by a biomedical image-text model (2025) and older BioByte Bio-Loom. Domains: `bioloom.com` and `bioloom.app` look taken; `bioloom.dev` looks free.
+- Logo: chose option A (helix weave). Options A/B/C and exports live under `brand/logos/`. Tool icons and style note under `brand/icons/`. Rebuild with `python brand/make_brand.py`.
 - Autopilot decisions from the user (do not re-ask):
-  - Name: BioLoom. Logo: loom/weave that also reads as a DNA helix, geometric, sharp at 16px. No cartoon, no plain B, no lab glassware, no blurry gradients.
+  - Logo: loom/weave that also reads as a DNA helix, geometric, sharp at 16px. No cartoon, no plain B, no lab glassware, no blurry gradients.
   - Colours: keep ORF Sorter teal and amber, dark green sidebar, same dark mode.
-  - Agent may pick the final logo (keep all options in the repo) and approve its own structure plan (write it into this file).
+  - Agent may pick the final logo (all options kept) and approve its own structure plan (write it into this file).
   - UI framework: agent picks Svelte or React and records why here.
   - Prefer browser/WASM when it is fast and accurate; use EBI/NCBI APIs when the browser path is slow, inaccurate, or too large.
   - Keep tool name "ORF Sorter" under Genomes.
@@ -18,8 +20,18 @@ Read this first before changing anything.
   - User will test Windows app and installer when asked with a clear checklist.
   - Do not skip roadmap tools; if browser limits apply, ship the best version and note it.
   - Learn: practical tips in tools plus step by step teaching in Learn.
-  - Stay on `*.pages.dev` for now; note which of bioloom.com / .app / .dev look free.
+  - Stay on `*.pages.dev` for now.
   - Fixed: AGENTS.md text rules, same fonts and calm look as ORF Sorter, full screen walkthrough (choices then tips), Walkthrough in sidebar, Settings only for settings, no needless scrolling, fast and sharp.
+
+## Brand (BioLoom)
+
+- Publisher: Yahya Automation. Copyright: `© Yahya Automation`.
+- Colours: teal `#0E7C74`, amber `#C9820A`, sidebar `#0F3B39` (same family as ORF Sorter).
+- Chosen logo: `brand/logos/bioloom.svg` (helix weave). App tile: `brand/logos/bioloom-app.svg`.
+- Also kept: `option-a-helix-weave.svg`, `option-b-loom-grid.svg`, `option-c-twisted-ribbon.svg`.
+- Exports: PNG 16/32/64/192/256/512, `favicon.ico`, `bioloom.ico`, `favicon.png`.
+- Icon style: 24x24 viewBox, 1.75 stroke, round caps, teal main / amber accent. See `brand/icons/ICON_STYLE.md`.
+- Tool icons: search, home, settings, projects, walkthrough, reverse-complement, translate, find-orfs, gc-content, codon-usage, restriction-sites, primer-design, sequence-stats, pairwise-align, multiple-align, blast, tree, structure, protein-props, domains, signal-peptide, orf-sorter, gene-predict, trna, crispr, resistance, compare-genomes, rna-structure, ncrna, scoring-matrix, align-algorithms, dot-plot, pubmed, coming-soon.
 
 ## What it is
 
