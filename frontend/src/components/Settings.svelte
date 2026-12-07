@@ -235,9 +235,9 @@
   <section>
     <h2>About</h2>
     {#if desktop}
-      <p>BioLoom by Yahya Automation. Science runs on this computer. Nothing is uploaded.</p>
+      <p>BioLoom by Yahya Automation. Science runs on this computer. Files leave it only for online jobs such as Search, EBI alignment and BLAST.</p>
     {:else}
-      <p>BioLoom by Yahya Automation. Science for ORF Sorter still runs in your browser with Pyodide. Nothing is uploaded.</p>
+      <p>BioLoom by Yahya Automation. Most tools run in your browser. Files leave it only for online jobs such as Search, EBI alignment and BLAST.</p>
     {/if}
     <p><a href="/privacy" onclick={(e) => { e.preventDefault(); navigate("/privacy"); }}>Privacy policy</a></p>
     <p class="copy">© Yahya Automation</p>

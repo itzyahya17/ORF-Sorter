@@ -3,7 +3,7 @@
  * EBI answers web pages directly. NCBI BLAST does not (no CORS header), so it goes through the
  * desktop app's local server (/api/proxy), which only lets Blast.cgi through.
  */
-import { ebiEmail } from "../../lib/config";
+import { ebiEmail } from "../../lib/config.ts";
 
 export const EBI_REST = "https://www.ebi.ac.uk/Tools/services/rest";
 export const NCBI_BLAST = "https://blast.ncbi.nlm.nih.gov/Blast.cgi";

@@ -1,0 +1,6 @@
+Hit	DB	Accession	Description	Organism	Length	Score(Bits)	Identities(%)	Positives(%)	E()
+1	SP	P69907	Hemoglobin subunit alpha OS=Pan troglodytes OX=9598 GN=HBA1 PE=1 SV=2	Pan troglodytes	142	733	100.0	100.0	2.1e-100
+2	SP	P69906	Hemoglobin subunit alpha OS=Pan paniscus OX=9597 GN=HBA1 PE=1 SV=2	Pan paniscus	142	733	100.0	100.0	2.1e-100
+3	SP	P69905	Hemoglobin subunit alpha OS=Homo sapiens OX=9606 GN=HBA1 PE=1 SV=2	Homo sapiens	142	733	100.0	100.0	2.1e-100
+4	SP	P01923	Hemoglobin subunit alpha OS=Gorilla gorilla gorilla OX=9595 GN=HBA PE=1 SV=1	Gorilla gorilla gorilla	141	725	99.3	100.0	3.3e-99
+5	SP	Q9TS35	Hemoglobin subunit alpha-1 OS=Hylobates lar OX=9580 GN=HBA1 PE=2 SV=2	Hylobates lar	142	723	98.6	99.3	6.9e-99

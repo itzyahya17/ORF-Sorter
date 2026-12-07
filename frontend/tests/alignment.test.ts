@@ -208,3 +208,25 @@ test("HSP rows step by 3 for translated searches", () => {
   const [minus] = hspRows({ ...s, qFrom: 12, qTo: 1 }, 60, "blastx");
   assert.deepEqual([minus.qStart, minus.qEnd], [12, 1]);
 });
+
+test("EBI jobs use the address saved in Settings, or the app's default", async () => {
+  const { ebiEmail, EBI_DEFAULT_EMAIL, setEbiEmail, isEmail } = await import("../src/lib/config.ts");
+  const store = new Map<string, string>();
+  (globalThis as { localStorage?: unknown }).localStorage = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+    removeItem: (k: string) => void store.delete(k),
+  };
+  try {
+    assert.equal(ebiEmail(), EBI_DEFAULT_EMAIL);
+    setEbiEmail("  lab@example.org ");
+    assert.equal(ebiEmail(), "lab@example.org");
+    store.set("bioloom-ebi-email", "not an email");
+    assert.equal(ebiEmail(), EBI_DEFAULT_EMAIL);
+    setEbiEmail("");
+    assert.equal(store.has("bioloom-ebi-email"), false);
+    assert.equal(isEmail("a@b"), false);
+  } finally {
+    delete (globalThis as { localStorage?: unknown }).localStorage;
+  }
+});

@@ -190,7 +190,9 @@ def additive(n: int) -> tuple[list[str], list[float]]:
 tree_jobs = [{"names": nm, "d": d, "method": "nj"} for nm, d in (additive(8), additive(15), additive(30))]
 
 blast_fixtures = sorted(FIXTURES.glob("blast_ncbi_*.json"))
+ebi_fixtures = sorted(FIXTURES.glob("blast_ebi_*.json"))
 blast_jobs = [{"service": "ncbi", "text": p.read_text(encoding="utf-8")} for p in blast_fixtures]
+blast_jobs += [{"service": "ebi", "text": p.read_text(encoding="utf-8")} for p in ebi_fixtures]
 
 jobs = {
     "pairs": pairs,
@@ -384,7 +386,7 @@ for job, ours in zip(tree_jobs, out["trees"]):
 
 if not blast_fixtures:
     print("SKIP BLAST parsing: no saved NCBI replies in frontend/tests/fixtures/")
-for path, hits in zip(blast_fixtures, out["blast"]):
+for path, hits in zip(blast_fixtures, out["blast"][: len(blast_fixtures)]):
     tsv = path.with_suffix(".tsv")
     if not tsv.exists():
         print(f"SKIP {path.name}: no tabular file next to it")
@@ -414,5 +416,21 @@ for path, hits in zip(blast_fixtures, out["blast"]):
         )
         ok += same
     report(ok == len(hits) and len(hits) > 0, f"BLAST {path.name}: {ok} of {len(hits)} hits match NCBI's tabular output (identity, length, coordinates, E-value, bits)")
+
+# EBI's table: Hit, DB, Accession, Description, Organism, Length, Score, Identities(%), Positives(%), E().
+for path, hits in zip(ebi_fixtures, out["blast"][len(blast_fixtures):]):
+    tsv = path.with_suffix(".tsv")
+    if not tsv.exists():
+        print(f"SKIP {path.name}: no table next to it")
+        continue
+    rows = [l.split("	") for l in tsv.read_text(encoding="utf-8").splitlines()[1:] if l.strip()]
+    ok = 0
+    for h, f in zip(hits, rows):
+        ok += (
+            f[2] == h["acc"]
+            and abs(float(f[7]) - 100 * h["identity"] / h["alignLen"]) < 0.06
+            and abs(math.log10(float(f[9])) - math.log10(h["evalue"])) < 0.05
+        )
+    report(ok == len(rows) == len(hits) and ok > 0, f"BLAST {path.name}: {ok} of {len(rows)} hits match EBI's table (order, accession, identity, E-value)")
 
 sys.exit(1 if failed else 0)
