@@ -1,23 +1,101 @@
 <script lang="ts">
+  import { onMount } from "svelte";
+  import {
+    getEnv,
+    loadSettings,
+    openFolder,
+    setStructuresMode,
+    setupFolder,
+    type AppSettings,
+  } from "../lib/desktop";
   import { applyThemePref, themePref, type ThemePref } from "../lib/theme";
+  import FolderPicker from "./FolderPicker.svelte";
 
   let pref = $state<ThemePref>(themePref());
-
-  function setPref(next: ThemePref) {
-    pref = next;
-    applyThemePref(next);
-  }
+  let desktop = $state(false);
+  let settings = $state<AppSettings | null>(null);
+  let structures = $state<"online" | "offline">("online");
+  let error = $state("");
+  let pickerOpen = $state(false);
+  let pickerKind = $state<"projects" | "input" | "output">("projects");
+  let cacheInfo = $state("");
 
   const options: { v: ThemePref; t: string; d: string }[] = [
     { v: "light", t: "Light", d: "Bright background, best in daylight." },
     { v: "dark", t: "Dark", d: "Dark background, easier on the eyes at night." },
     { v: "system", t: "Match my computer", d: "Follows the light or dark setting of your system." },
   ];
+
+  function setPref(next: ThemePref) {
+    pref = next;
+    applyThemePref(next);
+  }
+
+  async function refresh() {
+    const env = await getEnv(true);
+    desktop = env.desktop;
+    if (!env.desktop) {
+      settings = null;
+      return;
+    }
+    settings = await loadSettings();
+    structures = settings.structures;
+    try {
+      const r = await fetch("/api/cache_info");
+      const d = await r.json();
+      const mb = Math.max(1, Math.round((d.bytes || 0) / (1024 * 1024)));
+      cacheInfo = d.count ? `${d.count} saved (${mb} MB)` : "None saved yet";
+    } catch {
+      cacheInfo = "";
+    }
+  }
+
+  onMount(() => {
+    void refresh().catch((e) => {
+      error = e instanceof Error ? e.message : String(e);
+    });
+  });
+
+  async function onStructures(mode: "online" | "offline") {
+    error = "";
+    try {
+      await setStructuresMode(mode);
+      structures = mode;
+    } catch (e) {
+      error = e instanceof Error ? e.message : String(e);
+    }
+  }
+
+  function changeFolder(kind: "projects" | "input" | "output") {
+    pickerKind = kind;
+    pickerOpen = true;
+  }
+
+  async function onPick(path: string, create: boolean) {
+    error = "";
+    try {
+      await setupFolder(pickerKind, path, create);
+      pickerOpen = false;
+      await refresh();
+    } catch (e) {
+      error = e instanceof Error ? e.message : String(e);
+    }
+  }
+
+  async function clearCache() {
+    if (!confirm("Delete all saved 3D structures? They download again when they are needed.")) return;
+    await fetch("/api/cache_clear", { method: "POST", body: "{}" });
+    await refresh();
+  }
 </script>
 
 <div class="page">
   <h1>Settings</h1>
   <p class="lead">Choices for the whole workbench. Tool walkthroughs never change these.</p>
+
+  {#if error}
+    <p class="err" role="alert">{error}</p>
+  {/if}
 
   <section>
     <h2>Theme</h2>
@@ -31,12 +109,111 @@
     </div>
   </section>
 
+  {#if desktop && settings}
+    <section>
+      <h2>3D structures</h2>
+      <div class="pcards" role="radiogroup" aria-label="3D structures">
+        <button
+          type="button"
+          role="radio"
+          aria-checked={structures === "online"}
+          onclick={() => onStructures("online")}
+        >
+          <b>Online</b>
+          <span>Each structure is fetched when you open its gene. Needs internet, uses almost no disk space.</span>
+        </button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={structures === "offline"}
+          onclick={() => onStructures("offline")}
+        >
+          <b>Offline</b>
+          <span>Download every structure in the background so genes open without internet later.</span>
+        </button>
+      </div>
+      {#if structures === "offline"}
+        <div class="warn" role="status">
+          <b>Heads up: slow first download</b>
+          Offline mode downloads the structure of every gene in the background. The first time takes a long time,
+          often 30 to 60 minutes for one genome, and needs a few hundred MB of disk space for each genome.
+        </div>
+      {/if}
+      <div class="row">
+        <div>
+          <b>Saved structures</b>
+          <span>{cacheInfo || "Checking…"}</span>
+        </div>
+        <button type="button" class="ghost" onclick={clearCache}>Clear</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Folders</h2>
+      <p class="hint">The projects folder starts empty. Add files yourself from the Projects page.</p>
+      <div class="folder">
+        <div>
+          <b>Projects folder</b>
+          <span>{settings.projects_ok ? settings.projects_folder : "Not set up yet"}</span>
+        </div>
+        <div class="actions">
+          <button type="button" class="ghost" disabled={!settings.projects_ok} onclick={() => openFolder("projects")}>
+            Open
+          </button>
+          <button type="button" class="ghost" onclick={() => changeFolder("projects")}>Change</button>
+        </div>
+      </div>
+      <div class="folder">
+        <div>
+          <b>ORF Sorter input</b>
+          <span>{settings.input_ok ? settings.input_folder : "Not set up yet"}</span>
+        </div>
+        <div class="actions">
+          <button type="button" class="ghost" disabled={!settings.input_ok} onclick={() => openFolder("input")}>
+            Open
+          </button>
+          <button type="button" class="ghost" onclick={() => changeFolder("input")}>Change</button>
+        </div>
+      </div>
+      <div class="folder">
+        <div>
+          <b>ORF Sorter output</b>
+          <span>{settings.output_ok ? settings.output_folder : "Not set up yet"}</span>
+        </div>
+        <div class="actions">
+          <button type="button" class="ghost" disabled={!settings.output_ok} onclick={() => openFolder("output")}>
+            Open
+          </button>
+          <button type="button" class="ghost" onclick={() => changeFolder("output")}>Change</button>
+        </div>
+      </div>
+    </section>
+  {/if}
+
   <section>
     <h2>About</h2>
-    <p>BioLoom by Yahya Automation. Science for ORF Sorter still runs in your browser with Pyodide. Nothing is uploaded.</p>
+    {#if desktop}
+      <p>BioLoom by Yahya Automation. Science runs on this computer. Nothing is uploaded.</p>
+    {:else}
+      <p>BioLoom by Yahya Automation. Science for ORF Sorter still runs in your browser with Pyodide. Nothing is uploaded.</p>
+    {/if}
     <p class="copy">© Yahya Automation</p>
   </section>
 </div>
+
+{#if desktop}
+  <FolderPicker
+    open={pickerOpen}
+    kind={pickerKind}
+    title={pickerKind === "projects"
+      ? "Choose a projects folder"
+      : pickerKind === "input"
+        ? "Choose an input folder"
+        : "Choose an output folder"}
+    onClose={() => (pickerOpen = false)}
+    onPick={onPick}
+  />
+{/if}
 
 <style>
   .page {
@@ -48,7 +225,8 @@
     font-size: 28px;
   }
   .lead,
-  p {
+  p,
+  .hint {
     color: var(--ink2);
   }
   .lead {
@@ -82,6 +260,65 @@
   .pcards button[aria-checked="true"] {
     border-color: var(--std);
     box-shadow: inset 0 0 0 1px var(--std);
+  }
+  .warn {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, #c0392b 45%, var(--rule));
+    background: color-mix(in srgb, #c0392b 12%, var(--panel));
+    color: #9b1c1c;
+    font-size: 13px;
+    display: grid;
+    gap: 4px;
+  }
+  :global(html[data-theme="dark"]) .warn {
+    color: #ffb4a8;
+  }
+  .row,
+  .folder {
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .row span,
+  .folder span {
+    display: block;
+    color: var(--ink3);
+    font-size: 13px;
+    word-break: break-all;
+  }
+  .actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .ghost {
+    background: transparent;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 6px 10px;
+    color: inherit;
+  }
+  .ghost:disabled {
+    opacity: 0.45;
+  }
+  .hint {
+    margin: 0 0 10px;
+    font-size: 13px;
+  }
+  .err {
+    background: color-mix(in srgb, var(--danger) 12%, var(--panel));
+    border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--rule));
+    color: var(--danger);
+    padding: 10px 12px;
+    border-radius: 8px;
   }
   .copy {
     margin-top: 12px;

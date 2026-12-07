@@ -4,17 +4,22 @@ Read this first before changing anything.
 
 ## Progress
 
-- Current chat step: Chat 2 done. Next: Chat 3 (Windows desktop app and installer for BioLoom).
-- Done: Chat 0, Chat 1, Chat 1b, Chat 2 (BioLoom workbench shell website).
-- Chat order ahead: 3 (Windows desktop) → **3b (mobile + Google Play)** → 4…12.
-- Chat 2 delivered:
-  - Svelte shell in `frontend/`: Home tool cards by section, sidebar, Settings (theme), Projects (IndexedDB), app + ORF Sorter walkthroughs.
-  - ORF Sorter under Genomes embeds legacy `web/` at `/orf-embed/` (same origin; Pyodide loads only then). Save to project + Open full page.
-  - Vite plugin `frontend/vite-plugin-orf-legacy.ts` serves `web/` assets and repo `sample_data/`.
-  - Fixes found while wiring the embed: SW no longer relays `/api/*.py` package files; Pyodide `indexURL` pinned; missing Chat 1b symbols restored (`SD_MOTIFS`, `organism_name`/`gene_key` wiring, `translate` in structures).
-- Checks this step: `pytest` 9 passed, E. coli payload 4318 genes OK, `npm --prefix frontend run check` OK, Playwright `e2e/bioloom-shell.spec.ts` 4 passed, browser sample genome in `/orf-embed/` OK (Overview with 3876 ATG / 424 alternative).
+- Current chat step: Chat 3 done. Next: Chat 3b (mobile app and Google Play for BioLoom).
+- Done: Chat 0, Chat 1, Chat 1b, Chat 2 (shell), Chat 3 (Windows desktop app and installer).
+- Chat order ahead: **3b (mobile + Google Play)** → 4…12.
+- Chat 3 delivered:
+  - Desktop launcher serves the built BioLoom shell from `frontend/dist` (Edge app window, ping/bye watchdog, Host/Origin check kept).
+  - ORF Sorter embed on desktop uses native `app/orf_sorter_ui.html` at `/orf-embed/` (same Python API, no Pyodide).
+  - Projects on desktop live in a user-picked folder (`.bioloom.json` per project); browser still uses IndexedDB.
+  - Projects UI: Add files, Open in File Explorer, refresh. Folder starts empty (no auto-copy).
+  - Settings (desktop): theme, 3D online/offline with red download warning, projects/input/output folders.
+  - First-time desktop walkthrough: theme → projects folder → structures → tips.
+  - NSIS `build/installer.nsi` renamed to BioLoom; art in `build/art/`; stage with `python build/stage_installer.py`.
+  - Helpers: `Run BioLoom.bat`, `api/projects_fs.py`, `api/ui_files.py`, `tests/test_projects_fs.py`.
+- Checks this step: `pytest` 12 passed, `npm --prefix frontend run check` OK, frontend production build OK, desktop server on :47311 served shell + `/api/env` + disk projects + Origin 403 + Settings/Projects in browser.
 - Autopilot decisions (do not re-ask): keep teal/amber and ORF Sorter look; agent picks logo and structure; browser/WASM first; tool name "ORF Sorter" under Genomes; ask before Cloudflare login / deploy / push / delete; public APIs + optional NCBI key later; user tests Windows; do not skip tools; Learn = tips + teaching; stay on `*.pages.dev`; phone-friendly from now on.
-- Run shell locally: `npm --prefix frontend run dev` then http://127.0.0.1:5173
+- Run shell (web): `npm --prefix frontend run dev` then http://127.0.0.1:5173
+- Run desktop: build once with `npm --prefix frontend run build`, then `Run BioLoom.bat` or `python app/orf_sorter.py`
 
 ## Brand (BioLoom)
 
@@ -47,7 +52,7 @@ Simple words: science in `core`, HTTP in `api`, window/CLI in `desktop`, UI in `
 core/                 Python science only (no UI). pytest in tests/
 api/                  Shared HTTP Handler (desktop + Pyodide)
 desktop/              CLI, Chromium window, shortcuts
-frontend/             BioLoom shell (Svelte). Chat 2 filled this out
+frontend/             BioLoom shell (Svelte). Chat 2 filled this out; Chat 3 desktop mode
 tools/orf_sorter/     Plugin manifest for ORF Sorter
 brand/                Logos and tool icons
 app/                  Legacy UI assets + thin orf_sorter.py entry
@@ -63,21 +68,21 @@ web/                  Built legacy site (do not edit index.html by hand)
 tests/                Unit tests for core
 e2e/                  Playwright smoke tests (desktop + bioloom-shell)
 .github/workflows/ci.yml
-build/                build.py, installer.nsi, webhead/webtail
+build/                build.py, installer.nsi, stage_installer.py, art/, webhead/webtail
 sample_data/
 ```
 
-Chat 3 wires desktop/installer to BioLoom. Chat 3b makes phone/tablet/PWA/Play Store packaging.
+Chat 3b makes phone/tablet/PWA/Play Store packaging.
 
 ## How the two versions work
 
-Desktop app: `python app/orf_sorter.py` starts a server on 127.0.0.1 (port 47310 or a free one) and opens the UI in an Edge app window (`--app=` mode, maximised). Settings, history and the structure cache live next to the app. POST requests are refused unless they come from the app's own page (Host and Origin check).
+Desktop app: `python app/orf_sorter.py` (after `npm --prefix frontend run build`) starts a server on 127.0.0.1 (port 47310 or a free one) and opens the BioLoom shell in an Edge app window (`--app=` mode, maximised). Settings live in `app/bioloom_settings.json`. Projects live in the folder the user picks. ORF Sorter inside the shell uses the native UI at `/orf-embed/`. POST requests are refused unless they come from the app's own page (Host and Origin check).
 
-Website: the same `orf_sorter.py` runs inside the browser with Pyodide. `index.html` registers `sw.js`, which sends every `/api/...` request to the page, which passes it to `py-worker.js`, which calls `web_glue.handle()`. Nothing is uploaded: files stay in the browser. The UI checks `window.ORF_WEB` to hide desktop-only parts (folders, Settings > Folders).
+Website: the same science code runs inside the browser with Pyodide for ORF Sorter. The BioLoom shell is the Svelte SPA; Projects stay in IndexedDB until Chat 3b/later. The UI checks `/api/env` (desktop false on the site) so folder and offline-structure settings stay desktop-only.
 
 Structure lookups: UniProt -> RCSB PDB first, then AlphaFold DB, then ESMFold prediction from the protein sequence.
 
-BioLoom shell: Svelte SPA at `/`. ORF Sorter tool page iframes `/orf-embed/` (legacy web app on the same origin). Projects are stored in IndexedDB in the browser for now (Chat 3 moves them to a folder on desktop).
+BioLoom shell: Svelte SPA at `/`. ORF Sorter tool page iframes `/orf-embed/`.
 
 ## Building the website
 
@@ -89,9 +94,11 @@ Deploying: Cloudflare Pages project `orf-sorter`, direct upload (Workers & Pages
 
 ## Windows installer
 
-NSIS script `build/installer.nsi` (makensis). It expects a `stage/` folder next to it and `art/` bitmaps; rebuild those before running. It bundles a trimmed python-build-standalone 3.12 for Windows, `app/`, `sample_data/` and an `installed.txt` marker. Installs per user to `%LOCALAPPDATA%\Programs\ORF Sorter`, no admin needed. Shortcuts run `python\pythonw.exe app\orf_sorter.py`. Not code signed (needs a paid certificate; Microsoft Trusted Signing is not open to individuals in Pakistan yet), so Windows shows a SmartScreen warning.
+NSIS script `build/installer.nsi` (makensis). Run `python build/make_installer_art.py` then `python build/stage_installer.py`. Put a trimmed python-build-standalone 3.12 for Windows in `build/stage/python/`, then from `build/` run `makensis installer.nsi`. Output: `BioLoom-Setup.exe`.
 
-The installed app skips the "App folder" option and the old desktop shortcut logic (it checks `installed.txt`).
+Stage includes `app/`, `core/`, `api/`, `desktop/`, `tools/`, `brand/`, `frontend/dist/`, `web/`, `sample_data/`, `installed.txt`, `LICENSE.txt`, and `app/icons/bioloom.ico`. Installs per user to `%LOCALAPPDATA%\Programs\BioLoom`, no admin needed. Shortcuts run `python\pythonw.exe app\orf_sorter.py`. Finish page: optional desktop shortcut and "Open BioLoom now". Not code signed (needs a paid certificate; Microsoft Trusted Signing is not open to individuals in Pakistan yet), so Windows shows a SmartScreen warning.
+
+The installed app skips the "App folder" option for file places (it checks `installed.txt`).
 
 ## Rules for text in the UI and docs
 
@@ -104,7 +111,7 @@ The installed app skips the "App folder" option and the old desktop shortcut log
 
 Grow ORF Sorter into BioLoom, a general bioinformatics workbench (any organism, but no heavy read assembly or RNA-seq). ORF Sorter becomes one Genomes tool.
 
-Chat order: 2 shell (done) → 3 Windows desktop → **3b mobile app and Google Play** (PWA, TWA/Bubblewrap `.aab`, Play listing, privacy page, signing key outside the repo) → 4 Search → 5 Sequences → 6 Alignment → 7 Proteins → 8 gene prediction → 9 compare genomes → 9b coverage → 10 polish → 11 release → 12 accuracy checks for a paper.
+Chat order: 2 shell (done) → 3 Windows desktop (done) → **3b mobile app and Google Play** (PWA, TWA/Bubblewrap `.aab`, Play listing, privacy page, signing key outside the repo) → 4 Search → 5 Sequences → 6 Alignment → 7 Proteins → 8 gene prediction → 9 compare genomes → 9b coverage → 10 polish → 11 release → 12 accuracy checks for a paper.
 
 Each step should be tested and released on its own.
 

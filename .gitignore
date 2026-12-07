@@ -3,6 +3,7 @@ app/structure_cache/
 app/history_files/
 app/orf_sorter_history.json
 app/orf_sorter_settings.json
+app/bioloom_settings.json
 app/__pycache__/
 app/*.monolith.bak
 __pycache__/
@@ -22,3 +23,7 @@ test-results/
 .android-keys/
 *.keystore
 *.jks
+
+# installer staging
+build/stage/
+

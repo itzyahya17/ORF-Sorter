@@ -1,41 +1,85 @@
 <script lang="ts">
+  import { markTourDone, setStructuresMode, setupFolder } from "../lib/desktop";
   import { applyThemePref, themePref, type ThemePref } from "../lib/theme";
   import type { WalkStep } from "../lib/walkthrough";
   import { markSeen } from "../lib/walkthrough";
+  import FolderPicker from "./FolderPicker.svelte";
 
   let {
     open = false,
     steps,
     storageKey,
+    desktop = false,
     onClose,
   }: {
     open?: boolean;
     steps: WalkStep[];
     storageKey: string;
+    desktop?: boolean;
     onClose: () => void;
   } = $props();
 
   let step = $state(0);
   let theme = $state<ThemePref>(themePref());
+  let structures = $state<"online" | "offline">("online");
+  let folderPath = $state("");
+  let folderError = $state("");
+  let pickerOpen = $state(false);
+  let busy = $state(false);
 
   $effect(() => {
     if (open) {
       step = 0;
       theme = themePref();
+      structures = "online";
+      folderPath = "";
+      folderError = "";
     }
   });
 
   const current = $derived(steps[step]);
   const last = $derived(step === steps.length - 1);
 
-  function finish() {
+  async function finish() {
     markSeen(storageKey);
+    if (desktop) {
+      try {
+        await markTourDone();
+      } catch {
+        /* ignore */
+      }
+    }
     onClose();
   }
 
-  function next() {
+  async function next() {
     if (current?.kind === "theme") applyThemePref(theme);
-    if (last) finish();
+    if (current?.kind === "folder") {
+      if (!folderPath) {
+        folderError = "Choose a projects folder to continue.";
+        return;
+      }
+      busy = true;
+      folderError = "";
+      try {
+        await setupFolder("projects", folderPath, true);
+      } catch (e) {
+        folderError = e instanceof Error ? e.message : String(e);
+        busy = false;
+        return;
+      }
+      busy = false;
+    }
+    if (current?.kind === "structures") {
+      busy = true;
+      try {
+        await setStructuresMode(structures);
+      } catch {
+        /* ignore */
+      }
+      busy = false;
+    }
+    if (last) await finish();
     else step += 1;
   }
 
@@ -46,6 +90,12 @@
   function pickTheme(v: ThemePref) {
     theme = v;
     applyThemePref(v);
+  }
+
+  function onFolderPick(path: string, _create: boolean) {
+    folderPath = path;
+    folderError = "";
+    pickerOpen = false;
   }
 </script>
 
@@ -90,6 +140,46 @@
               <b>Match my computer</b><span>Follows the light or dark setting of your system.</span>
             </button>
           </div>
+        {:else if current.kind === "folder"}
+          <h2>{current.title}</h2>
+          <p class="sub">{current.body}</p>
+          <div class="folder-box">
+            <code>{folderPath || "No folder chosen yet"}</code>
+            <button type="button" class="btn" onclick={() => (pickerOpen = true)}>Choose folder</button>
+          </div>
+          {#if folderError}
+            <p class="err">{folderError}</p>
+          {/if}
+        {:else if current.kind === "structures"}
+          <h2>{current.title}</h2>
+          <p class="sub">{current.body}</p>
+          <div class="pcards" role="radiogroup">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={structures === "online"}
+              onclick={() => (structures = "online")}
+            >
+              <b>Online</b>
+              <span>Each structure is fetched when you open its gene. Needs internet, uses almost no disk space.</span>
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={structures === "offline"}
+              onclick={() => (structures = "offline")}
+            >
+              <b>Offline</b>
+              <span>Download every structure in the background for use without internet later.</span>
+            </button>
+          </div>
+          {#if structures === "offline"}
+            <div class="warn">
+              <b>Heads up: slow first download</b>
+              The first download takes a long time, often 30 to 60 minutes for one genome, and needs a few hundred MB of
+              disk space for each genome.
+            </div>
+          {/if}
         {:else}
           <h2>{current.title}</h2>
           <p class="sub">{current.body}</p>
@@ -111,12 +201,22 @@
         <button type="button" class="link" onclick={finish}>{last ? "Close" : "Skip"}</button>
         <span class="grow"></span>
         <button type="button" class="btn" hidden={step === 0} onclick={back}>Back</button>
-        <button type="button" class="btn primary" onclick={next}>
+        <button type="button" class="btn primary" disabled={busy} onclick={next}>
           {last ? "Start using BioLoom" : step === 0 ? "Let's go" : "Continue"}
         </button>
       </div>
     </div>
   </div>
+{/if}
+
+{#if desktop}
+  <FolderPicker
+    open={pickerOpen}
+    kind="projects"
+    title="Choose a projects folder"
+    onClose={() => (pickerOpen = false)}
+    onPick={onFolderPick}
+  />
 {/if}
 
 <style>
@@ -240,6 +340,41 @@
     border-color: var(--std);
     box-shadow: inset 0 0 0 1px var(--std);
   }
+  .folder-box {
+    margin-top: 14px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .folder-box code {
+    flex: 1;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink2);
+    word-break: break-all;
+  }
+  .warn {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, #c0392b 45%, var(--rule));
+    background: color-mix(in srgb, #c0392b 12%, var(--panel));
+    color: #9b1c1c;
+    font-size: 13px;
+    display: grid;
+    gap: 4px;
+  }
+  :global(html[data-theme="dark"]) .warn {
+    color: #ffb4a8;
+  }
+  .err {
+    color: var(--danger);
+    margin-top: 8px;
+  }
   .tour-f {
     display: flex;
     gap: 8px;
@@ -267,5 +402,8 @@
     border-color: var(--std);
     color: #fff;
     font-weight: 650;
+  }
+  .btn:disabled {
+    opacity: 0.55;
   }
 </style>

@@ -10,6 +10,18 @@ export type WalkStep =
     }
   | {
       id: string;
+      kind: "folder";
+      title: string;
+      body: string;
+    }
+  | {
+      id: string;
+      kind: "structures";
+      title: string;
+      body: string;
+    }
+  | {
+      id: string;
       kind: "tips";
       title: string;
       body: string;
@@ -52,7 +64,7 @@ export const appWalkthrough: WalkStep[] = [
     id: "welcome",
     kind: "info",
     title: "Welcome to BioLoom",
-    body: "A bioinformatics workbench in your browser. Files stay on your device. ORF Sorter is ready under Genomes; more tools are on the way.",
+    body: "A bioinformatics workbench. Files stay on your device. ORF Sorter is ready under Genomes; more tools are on the way.",
     bullets: [
       { title: "Home", text: "Open any tool from the cards. Coming soon tools are marked clearly." },
       { title: "Projects", text: "Save files and results into a project that every tool can use." },
@@ -76,6 +88,50 @@ export const appWalkthrough: WalkStep[] = [
       { title: "Save results", text: "Use Save to project on the tool page so files stay with your work." },
     ],
     note: "Theme and other choices live on the Settings page, not in this walkthrough.",
+  },
+];
+
+export const desktopAppWalkthrough: WalkStep[] = [
+  {
+    id: "welcome",
+    kind: "info",
+    title: "Welcome to BioLoom",
+    body: "A bioinformatics workbench on this computer. Files stay in folders you choose. ORF Sorter is ready under Genomes.",
+    bullets: [
+      { title: "Home", text: "Open any tool from the cards. Coming soon tools are marked clearly." },
+      { title: "Projects", text: "A folder on disk holds every project so tools can share files." },
+      { title: "Walkthrough", text: "Replay tips any time from the button in the left sidebar." },
+    ],
+  },
+  {
+    id: "theme",
+    kind: "theme",
+    title: "Light or dark?",
+    body: "Pick how the app looks. You can change it later in Settings.",
+  },
+  {
+    id: "folder",
+    kind: "folder",
+    title: "Where should projects live?",
+    body: "Pick an empty folder (or create BioLoom Projects). You will add files yourself later.",
+  },
+  {
+    id: "structures",
+    kind: "structures",
+    title: "How should 3D structures load?",
+    body: "Every gene can show its real protein in 3D, from UniProt, RCSB PDB, AlphaFold or ESMFold.",
+  },
+  {
+    id: "tips",
+    kind: "tips",
+    title: "How BioLoom works",
+    body: "A normal session:",
+    steps: [
+      { title: "Open Projects", text: "Add files with the button, or open the folder in File Explorer." },
+      { title: "Open a tool", text: "Start with ORF Sorter under Genomes, or browse Home." },
+      { title: "Save results", text: "Use Save to project on the tool page so files stay with your work." },
+    ],
+    note: "Theme, folders and 3D mode can be changed any time in Settings.",
   },
 ];
 
@@ -118,9 +174,13 @@ export type TourChoice = {
   theme: ThemePref;
 };
 
-export function walkthroughFor(routeName: string, toolId?: string): { key: string; steps: WalkStep[] } {
+export function walkthroughFor(
+  routeName: string,
+  toolId?: string,
+  desktop = false,
+): { key: string; steps: WalkStep[] } {
   if (routeName === "tool" && toolId === "orf-sorter") {
     return { key: toolTourKey("orf-sorter"), steps: orfSorterWalkthrough };
   }
-  return { key: APP_TOUR_KEY, steps: appWalkthrough };
+  return { key: APP_TOUR_KEY, steps: desktop ? desktopAppWalkthrough : appWalkthrough };
 }

@@ -6,6 +6,7 @@
   import Settings from "./components/Settings.svelte";
   import Sidebar from "./components/Sidebar.svelte";
   import Walkthrough from "./components/Walkthrough.svelte";
+  import { getEnv, startDesktopHeartbeat } from "./lib/desktop";
   import { parsePath, routeTitle, type Route } from "./lib/router";
   import { APP_TOUR_KEY, hasSeen, walkthroughFor } from "./lib/walkthrough";
   import OrfSorterPage from "./tools/orf-sorter/OrfSorterPage.svelte";
@@ -13,6 +14,7 @@
   let route = $state<Route>(parsePath());
   let menuOpen = $state(false);
   let tourOpen = $state(false);
+  let desktop = $state(false);
   let tour = $state(walkthroughFor("home"));
 
   function syncRoute() {
@@ -22,6 +24,7 @@
     const next = walkthroughFor(
       route.name,
       route.name === "tool" ? route.tool.id : undefined,
+      desktop,
     );
     tour = next;
     if (route.name === "tool" && route.tool.status === "ready" && !hasSeen(next.key)) {
@@ -30,16 +33,27 @@
   }
 
   function openWalkthrough() {
-    tour = walkthroughFor(route.name, route.name === "tool" ? route.tool.id : undefined);
+    tour = walkthroughFor(route.name, route.name === "tool" ? route.tool.id : undefined, desktop);
     tourOpen = true;
   }
 
   onMount(() => {
-    syncRoute();
-    if (!hasSeen(APP_TOUR_KEY)) tourOpen = true;
+    let stopHeartbeat = () => {};
+    (async () => {
+      const env = await getEnv();
+      desktop = env.desktop;
+      if (env.desktop) stopHeartbeat = startDesktopHeartbeat();
+      syncRoute();
+      const appTour = walkthroughFor("home", undefined, desktop);
+      tour = appTour;
+      if (!hasSeen(APP_TOUR_KEY) || (env.desktop && !env.tour_done)) tourOpen = true;
+    })();
     const onPop = () => syncRoute();
     window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      stopHeartbeat();
+    };
   });
 </script>
 
@@ -70,7 +84,13 @@
   </main>
 </div>
 
-<Walkthrough open={tourOpen} steps={tour.steps} storageKey={tour.key} onClose={() => (tourOpen = false)} />
+<Walkthrough
+  open={tourOpen}
+  steps={tour.steps}
+  storageKey={tour.key}
+  desktop={desktop}
+  onClose={() => (tourOpen = false)}
+/>
 
 <style>
   .shell {

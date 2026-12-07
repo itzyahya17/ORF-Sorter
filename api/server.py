@@ -13,12 +13,14 @@ from urllib.parse import parse_qs, urlparse
 
 from core.analysis import analyse, add_upstream, has_sd, payload, fasta_text
 from core.export import organism_name, save_results, result_files, run_folder_name
-from core.io import load_files
+from core.io import detect_type, load_files
 from core.sequence import translate
 from core.structures import StructureStore, gene_key, proxy_fetch, Offline, PROXY_HOSTS
 from core.gene import Gene
 from desktop.cli import find_project_files
 from desktop.window import ensure_shortcut, open_window
+from api import projects_fs
+from api.ui_files import content_type, read_bytes, resolve_spa, safe_join
 
 def run_app(port=0, open_browser=True):
     import json
@@ -38,22 +40,33 @@ def run_app(port=0, open_browser=True):
         here = _pkg_root
         project = _pkg_root
     ui_file = os.path.join(here, "orf_sorter_ui.html")
+    ui_root = os.path.join(project, "frontend", "dist")
+    use_bioloom = os.path.isfile(os.path.join(ui_root, "index.html"))
+    web_root = os.path.join(project, "web")
     S = {"genes": [], "genome": [], "kinds": {}, "glen": 0, "st": None}
     cache_dir = os.path.join(here, "structure_cache")
-    settings_file = os.path.join(here, "orf_sorter_settings.json")
+    settings_file = os.path.join(here, "bioloom_settings.json")
+    legacy_settings = os.path.join(here, "orf_sorter_settings.json")
     store = StructureStore(cache_dir, os.path.join(here, "structure_map.json"))
     # installed with the Windows setup: the app lives in AppData, so it is not offered as a place for files
     installed = os.path.isfile(os.path.join(project, "installed.txt"))
 
     def load_settings():
-        try:
-            with open(settings_file, encoding="utf-8") as f:
-                d = json.load(f)
-        except Exception:
-            return {}
-        # if the whole app folder was moved, find Input / Output next to it again
+        d = {}
+        for path in (settings_file, legacy_settings):
+            try:
+                with open(path, encoding="utf-8") as f:
+                    d = json.load(f)
+                break
+            except Exception:
+                continue
+        # if the whole app folder was moved, find Input / Output / Projects next to it again
         changed = False
-        for k, name in (("input_folder", "Input"), ("output_folder", "Output")):
+        for k, name in (
+            ("input_folder", "Input"),
+            ("output_folder", "Output"),
+            ("projects_folder", "BioLoom Projects"),
+        ):
             old = d.get(k)
             if old and not os.path.isdir(old):
                 for base in (os.path.dirname(project), project):
@@ -75,6 +88,21 @@ def run_app(port=0, open_browser=True):
         with open(settings_file, "w", encoding="utf-8") as f:
             json.dump(d, f, indent=2)
 
+    def projects_root():
+        return load_settings().get("projects_folder") or ""
+
+    def open_path(folder):
+        if not folder or not os.path.isdir(folder):
+            return False
+        import subprocess
+        if sys.platform.startswith("win"):
+            os.startfile(folder)
+        elif sys.platform == "darwin":
+            subprocess.Popen(["open", folder])
+        else:
+            subprocess.Popen(["xdg-open", folder])
+        return True
+
     def common_places():
         home = os.path.expanduser("~")
         desk = [os.path.join(home, "Desktop")]
@@ -89,7 +117,11 @@ def run_app(port=0, open_browser=True):
             if base and os.path.isdir(base):
                 places.append({"label": label, "path": base})
         out = {"desktop": d, "places": places, "input": [], "output": []}
-        for kind, names in (("input", ("Input", "ORF Sorter Input", "Input Sequences")), ("output", ("Output", "ORF Sorter Output", "Results"))):
+        for kind, names in (
+            ("input", ("Input", "ORF Sorter Input", "Input Sequences")),
+            ("output", ("Output", "ORF Sorter Output", "Results")),
+            ("projects", ("BioLoom Projects", "Projects")),
+        ):
             seen = set()
             for pl in places:
                 for n in names:
@@ -101,7 +133,16 @@ def run_app(port=0, open_browser=True):
             if d:
                 p = os.path.join(d, names[0])
                 if p not in seen:
-                    out[kind].append({"label": "New \u201c%s\u201d folder on Desktop" % names[0], "path": p, "exists": False})
+                    out[kind].append({"label": "New \"%s\" folder on Desktop" % names[0], "path": p, "exists": False})
+        if "projects" not in out:
+            out["projects"] = []
+        suggest = projects_fs.suggest_projects_folder(d, os.path.join(home, "Documents"))
+        if not any(x["path"] == suggest for x in out["projects"]):
+            out["projects"].insert(0, {
+                "label": "New \"BioLoom Projects\" folder on Desktop" if d and suggest.startswith(d) else "Suggested projects folder",
+                "path": suggest,
+                "exists": os.path.isdir(suggest),
+            })
         return out
 
     def folder_files(folder):
@@ -234,6 +275,60 @@ def run_app(port=0, open_browser=True):
         def do_GET(self):
             u = urlparse(self.path)
             q = parse_qs(u.query)
+            if u.path == "/api/env":
+                st = load_settings()
+                is_desktop = not os.environ.get("ORF_WEB")
+                return self.reply(200, {
+                    "desktop": is_desktop,
+                    "installed": installed if is_desktop else False,
+                    "bioloom_ui": use_bioloom if is_desktop else True,
+                    "name": "BioLoom",
+                    "projects_folder": (st.get("projects_folder") or "") if is_desktop else "",
+                    "projects_ok": (os.path.isdir(st.get("projects_folder") or "") if is_desktop else False),
+                    "tour_done": bool(st.get("tour_done")) if is_desktop else False,
+                    "structures": (("offline" if st.get("structures") == "offline" else "online") if is_desktop else "online"),
+                })
+            if u.path == "/api/bioloom/projects":
+                root = projects_root()
+                if not root or not os.path.isdir(root):
+                    return self.reply(200, {"needs_setup": True, "projects": []})
+                return self.reply(200, {"needs_setup": False, "projects": projects_fs.list_projects(root), "folder": root})
+            if u.path.startswith("/api/bioloom/projects/") and u.path.endswith("/files"):
+                pid = u.path[len("/api/bioloom/projects/"):-len("/files")]
+                root = projects_root()
+                try:
+                    return self.reply(200, {"files": projects_fs.list_files(root, pid)})
+                except ValueError as e:
+                    return self.reply(404, {"error": str(e)})
+            if u.path.startswith("/api/bioloom/files/"):
+                fid = u.path[len("/api/bioloom/files/"):]
+                resolved = projects_fs.resolve_file(projects_root(), fid)
+                if not resolved:
+                    return self.reply(404, {"error": "File not found"})
+                path, name = resolved
+                return self.reply(200, read_bytes(path), "application/octet-stream", fname=name)
+            if use_bioloom and (u.path == "/orf-embed" or u.path == "/orf-embed/"):
+                # Desktop embed uses the native ORF Sorter UI (same Python API, no Pyodide).
+                with open(ui_file, encoding="utf-8") as f:
+                    html = f.read()
+                # Soften nested chrome: keep tool usable inside BioLoom iframe.
+                return self.reply(200, html, "text/html; charset=utf-8")
+            if use_bioloom:
+                spa = resolve_spa(ui_root, u.path)
+                if spa:
+                    return self.reply(200, read_bytes(spa), content_type(spa))
+                for prefix, root in (
+                    ("/assets/", ui_root),
+                    ("/brand/", ui_root),
+                ):
+                    if u.path.startswith(prefix) or u.path in ("/favicon.svg", "/favicon.ico", "/icons.svg"):
+                        rel = u.path.lstrip("/")
+                        p = safe_join(ui_root, rel)
+                        if p and os.path.isfile(p):
+                            return self.reply(200, read_bytes(p), content_type(p))
+                brand = safe_join(os.path.join(project, "brand"), u.path[len("/brand/"):] if u.path.startswith("/brand/") else "")
+                if u.path.startswith("/brand/") and brand and os.path.isfile(brand):
+                    return self.reply(200, read_bytes(brand), content_type(brand))
             if u.path in ("/", "/index.html"):
                 with open(ui_file, encoding="utf-8") as f:
                     return self.reply(200, f.read(), "text/html; charset=utf-8")
@@ -247,11 +342,11 @@ def run_app(port=0, open_browser=True):
                 with open(p, "rb") as f:
                     return self.reply(200, f.read())
             if u.path == "/manifest.webmanifest":
-                return self.reply(200, json.dumps({"name": "ORF Sorter", "short_name": "ORF Sorter", "display": "standalone",
-                                                   "background_color": "#0B3D3A", "theme_color": "#0B3D3A", "start_url": "/",
-                                                   "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-                                                             {"src": "/icons/ring-256.png", "sizes": "256x256", "type": "image/png"},
-                                                             {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png"}]}).encode(),
+                return self.reply(200, json.dumps({"name": "BioLoom", "short_name": "BioLoom", "display": "standalone",
+                                                   "background_color": "#0F3B39", "theme_color": "#0F3B39", "start_url": "/",
+                                                   "icons": [{"src": "/brand/logos/bioloom-app-192.png", "sizes": "192x192", "type": "image/png"},
+                                                             {"src": "/brand/logos/bioloom-app-256.png", "sizes": "256x256", "type": "image/png"},
+                                                             {"src": "/brand/logos/bioloom-app-512.png", "sizes": "512x512", "type": "image/png"}]}).encode(),
                                   "application/manifest+json")
             if u.path.startswith("/icons/"):
                 fn = os.path.basename(u.path)
@@ -321,10 +416,14 @@ def run_app(port=0, open_browser=True):
             if u.path == "/api/settings":
                 st = load_settings()
                 return self.reply(200, {"input_folder": st.get("input_folder", ""), "output_folder": st.get("output_folder", ""),
+                                        "projects_folder": st.get("projects_folder", ""),
                                         "tour_done": bool(st.get("tour_done")), "installed": installed,
                                         "structures": "offline" if st.get("structures") == "offline" else "online",
                                         "input_ok": os.path.isdir(st.get("input_folder", "")),
-                                        "output_ok": os.path.isdir(st.get("output_folder", ""))})
+                                        "output_ok": os.path.isdir(st.get("output_folder", "")),
+                                        "projects_ok": os.path.isdir(st.get("projects_folder", "")),
+                                        "desktop": not os.environ.get("ORF_WEB"),
+                                        "bioloom_ui": use_bioloom})
             if u.path == "/api/folders":
                 p = q.get("path", [""])[0] or project
                 if p == "drives":
@@ -413,6 +512,16 @@ def run_app(port=0, open_browser=True):
                 with open(dst, "wb") as f:
                     f.write(raw)
                 return self.reply(200, {"name": os.path.basename(dst)})
+            if u.path.startswith("/api/bioloom/projects/") and u.path.endswith("/files"):
+                pid = u.path[len("/api/bioloom/projects/"):-len("/files")]
+                qn = parse_qs(u.query)
+                name = qn.get("name", [""])[0]
+                tool = qn.get("tool", [None])[0]
+                try:
+                    meta = projects_fs.add_file(projects_root(), pid, name, raw, tool)
+                    return self.reply(200, meta)
+                except ValueError as e:
+                    return self.reply(400, {"error": str(e)})
             if u.path == "/api/proxy":
                 code, body, ct = proxy_fetch(parse_qs(u.query).get("url", [""])[0], raw)
                 return self.reply(code, body, ct or "text/plain")
@@ -422,6 +531,28 @@ def run_app(port=0, open_browser=True):
                 return self.reply(200, {"ok": True})
             data = json.loads(raw or b"{}")
             try:
+                if u.path == "/api/bioloom/projects":
+                    try:
+                        return self.reply(200, projects_fs.create_project(projects_root(), data.get("name") or "My project"))
+                    except ValueError as e:
+                        return self.reply(400, {"error": str(e)})
+                if u.path == "/api/bioloom/project_rename":
+                    try:
+                        return self.reply(200, projects_fs.rename_project(projects_root(), data.get("id", ""), data.get("name") or ""))
+                    except ValueError as e:
+                        return self.reply(400, {"error": str(e)})
+                if u.path == "/api/bioloom/project_delete":
+                    try:
+                        projects_fs.delete_project(projects_root(), data.get("id", ""))
+                        return self.reply(200, {"ok": True})
+                    except ValueError as e:
+                        return self.reply(400, {"error": str(e)})
+                if u.path == "/api/bioloom/file_delete":
+                    try:
+                        projects_fs.delete_file(projects_root(), data.get("id", ""))
+                        return self.reply(200, {"ok": True})
+                    except ValueError as e:
+                        return self.reply(400, {"error": str(e)})
                 if u.path == "/api/history_open":
                     e = next((x for x in read_history() if x.get("id") == data.get("id")), None)
                     if not e:
@@ -471,7 +602,7 @@ def run_app(port=0, open_browser=True):
                     return self.reply(200, {"ok": True})
                 if u.path == "/api/setup":
                     import shutil
-                    kind = "output" if data.get("kind") == "output" else "input"
+                    kind = data.get("kind") if data.get("kind") in ("input", "output", "projects") else "input"
                     folder = os.path.abspath(data.get("path", ""))
                     if data.get("create"):
                         try:
@@ -481,6 +612,7 @@ def run_app(port=0, open_browser=True):
                     if not os.path.isdir(folder):
                         return self.reply(400, {"error": "That folder does not exist."})
                     copied = []
+                    # Input / projects folders start empty unless the user asks to copy files.
                     if kind == "input" and data.get("copy"):
                         for p, t in find_project_files(project):
                             if p.startswith(folder + os.sep):
@@ -515,18 +647,22 @@ def run_app(port=0, open_browser=True):
                         store.start(S["genes"], organism_name(S["genome"], S["kinds"]) or "")
                     return self.reply(200, {"ok": True})
                 if u.path == "/api/open_folder":
-                    folder = load_settings().get(("output" if data.get("kind") == "output" else "input") + "_folder", "")
-                    sub = os.path.abspath(data.get("path") or "")
-                    if folder and sub.startswith(os.path.abspath(folder)) and os.path.isdir(sub):
-                        folder = sub
-                    if os.path.isdir(folder):
-                        import subprocess
-                        if sys.platform.startswith("win"):
-                            os.startfile(folder)
-                        elif sys.platform == "darwin":
-                            subprocess.Popen(["open", folder])
-                        else:
-                            subprocess.Popen(["xdg-open", folder])
+                    st = load_settings()
+                    kind = data.get("kind") or "input"
+                    key = {"output": "output_folder", "projects": "projects_folder"}.get(kind, "input_folder")
+                    folder = st.get(key, "")
+                    sub = os.path.abspath(data.get("path") or "") if data.get("path") else ""
+                    if sub and os.path.isdir(sub):
+                        # Allow opening a project folder under the projects root, or the folder itself.
+                        if kind == "projects":
+                            root = st.get("projects_folder") or ""
+                            if root and projects_fs.is_under(root, sub):
+                                folder = sub
+                        elif folder and sub.startswith(os.path.abspath(folder)):
+                            folder = sub
+                        elif not folder:
+                            folder = sub
+                    open_path(folder)
                     return self.reply(200, {"ok": True})
                 if u.path == "/api/subset":
                     ids = [i for i in data.get("ids", []) if 0 <= i < len(S["genes"])]
@@ -557,8 +693,13 @@ def run_app(port=0, open_browser=True):
     if srv is None:
         srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = "http://127.0.0.1:%d/" % srv.server_address[1]
-    print("ORF Sorter is running at " + url)
-    print("Closing the ORF Sorter window stops the app.")
+    label = "BioLoom" if use_bioloom else "ORF Sorter"
+    print(label + " is running at " + url)
+    if use_bioloom:
+        print("Serving the BioLoom workbench from frontend/dist.")
+    else:
+        print("Build the shell with: npm --prefix frontend run build")
+    print("Closing the " + label + " window stops the app.")
 
     def watchdog():
         # app window sends a ping every few seconds, stop when it is closed
@@ -578,8 +719,17 @@ def run_app(port=0, open_browser=True):
     if open_browser:
         threading.Thread(target=watchdog, daemon=True).start()
         if not installed:
-            threading.Thread(target=lambda: ensure_shortcut(here, common_places().get("desktop")), daemon=True).start()
-        threading.Timer(0.4, lambda: open_window(url)).start()
+            brand_ico = os.path.join(project, "brand", "logos", "bioloom.ico")
+            threading.Thread(
+                target=lambda: ensure_shortcut(
+                    here,
+                    common_places().get("desktop"),
+                    name="BioLoom" if use_bioloom else "ORF Sorter",
+                    ico=brand_ico if use_bioloom and os.path.isfile(brand_ico) else None,
+                ),
+                daemon=True,
+            ).start()
+        threading.Timer(0.4, lambda: open_window(url, profile_name="bioloom" if use_bioloom else "orf_sorter")).start()
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

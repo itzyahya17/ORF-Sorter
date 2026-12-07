@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { getEnv, openFolder, setupFolder } from "../lib/desktop";
   import {
     addFile,
     createProject,
@@ -12,11 +13,13 @@
     listFiles,
     listProjects,
     onProjectsChange,
+    projectsNeedSetup,
     renameProject,
     setActiveProjectId,
     type ProjectFile,
     type ProjectMeta,
   } from "../lib/projects";
+  import FolderPicker from "./FolderPicker.svelte";
 
   let projects = $state<ProjectMeta[]>([]);
   let files = $state<ProjectFile[]>([]);
@@ -25,8 +28,22 @@
   let renameValue = $state("");
   let busy = $state(false);
   let error = $state("");
+  let desktop = $state(false);
+  let needsSetup = $state(false);
+  let projectsFolder = $state("");
+  let pickerOpen = $state(false);
 
   async function refresh() {
+    const env = await getEnv();
+    desktop = env.desktop;
+    projectsFolder = env.projects_folder || "";
+    needsSetup = desktop ? await projectsNeedSetup() : false;
+    if (needsSetup) {
+      projects = [];
+      files = [];
+      activeId = null;
+      return;
+    }
     projects = await listProjects();
     activeId = getActiveProjectId();
     if (!activeId && projects[0]) {
@@ -42,13 +59,18 @@
     let unsub = () => {};
     (async () => {
       try {
-        await ensureDefaultProject();
+        const env = await getEnv();
+        desktop = env.desktop;
+        if (!env.desktop || !(await projectsNeedSetup())) {
+          await ensureDefaultProject();
+        }
         await refresh();
         unsub = onProjectsChange(() => {
           void refresh();
         });
       } catch (e) {
         error = e instanceof Error ? e.message : String(e);
+        await refresh().catch(() => {});
       }
     })();
     return () => unsub();
@@ -131,87 +153,179 @@
     await deleteFile(file.id);
     await refresh();
   }
+
+  async function onSetupPick(path: string, create: boolean) {
+    error = "";
+    try {
+      await setupFolder("projects", path, create);
+      pickerOpen = false;
+      await getEnv(true);
+      await ensureDefaultProject();
+      await refresh();
+    } catch (e) {
+      error = e instanceof Error ? e.message : String(e);
+    }
+  }
 </script>
 
 <div class="page">
   <h1>Projects</h1>
-  <p class="lead">Keep sequences and results here. Every tool can open files from the current project and save into it. Stored in this browser only.</p>
+  <p class="lead">
+    {#if desktop}
+      Keep sequences and results in a folder on this computer. Every tool can open files from the current project and save into it.
+    {:else}
+      Keep sequences and results here. Every tool can open files from the current project and save into it. Stored in this browser only.
+    {/if}
+  </p>
 
   {#if error}
     <p class="err" role="alert">{error}</p>
   {/if}
 
-  <div class="layout">
-    <section class="list">
-      <div class="row">
-        <h2>Your projects</h2>
-      </div>
-      <ul>
-        {#each projects as p}
-          <li>
+  {#if needsSetup}
+    <section class="setup">
+      <h2>Choose a projects folder</h2>
+      <p>The folder starts empty. You add files later with the Add files button.</p>
+      <button type="button" class="primary" onclick={() => (pickerOpen = true)}>Set up projects folder</button>
+    </section>
+  {:else}
+    <div class="layout">
+      <section class="list">
+        <div class="row">
+          <h2>Your projects</h2>
+          {#if desktop}
             <button
               type="button"
-              class:on={p.id === activeId}
-              onclick={() => {
-                setActiveProjectId(p.id);
-                void refresh();
-              }}
+              class="icon"
+              title="Refresh"
+              aria-label="Refresh"
+              disabled={busy}
+              onclick={() => refresh()}
             >
-              <b>{p.name}</b>
-              <span>{new Date(p.updatedAt).toLocaleString()}</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M4 12a8 8 0 0 1 13.7-5.7M20 12a8 8 0 0 1-13.7 5.7M4 5v5h5M20 19v-5h-5"
+                />
+              </svg>
             </button>
-          </li>
-        {/each}
-      </ul>
-      <div class="create">
-        <input bind:value={newName} placeholder="New project name" aria-label="New project name" />
-        <button type="button" class="primary" disabled={busy} onclick={onCreate}>Create</button>
-      </div>
-    </section>
-
-    <section class="detail">
-      {#if activeId}
-        <div class="row">
-          <h2>Current project</h2>
-          <button type="button" class="link danger" disabled={busy} onclick={onDeleteProject}>Delete</button>
+          {/if}
         </div>
-        <div class="rename">
-          <input bind:value={renameValue} aria-label="Project name" />
-          <button type="button" disabled={busy} onclick={onRename}>Rename</button>
+        <ul>
+          {#each projects as p}
+            <li>
+              <button
+                type="button"
+                class:on={p.id === activeId}
+                onclick={() => {
+                  setActiveProjectId(p.id);
+                  void refresh();
+                }}
+              >
+                <b>{p.name}</b>
+                <span>{new Date(p.updatedAt).toLocaleString()}</span>
+              </button>
+            </li>
+          {/each}
+        </ul>
+        <div class="create">
+          <input bind:value={newName} placeholder="New project name" aria-label="New project name" />
+          <button type="button" class="primary" disabled={busy} onclick={onCreate}>Create</button>
         </div>
+      </section>
 
-        <div class="row files-head">
-          <h3>Files</h3>
-          <label class="primary filebtn">
-            Add files
-            <input type="file" multiple hidden onchange={onPickFiles} />
-          </label>
-        </div>
+      <section class="detail">
+        {#if activeId}
+          <div class="row">
+            <h2>Current project</h2>
+            <button type="button" class="link danger" disabled={busy} onclick={onDeleteProject}>Delete</button>
+          </div>
+          <div class="rename">
+            <input bind:value={renameValue} aria-label="Project name" />
+            <button type="button" disabled={busy} onclick={onRename}>Rename</button>
+          </div>
 
-        {#if files.length === 0}
-          <p class="empty">No files yet. Add some, or save from a tool.</p>
+          <div class="row files-head">
+            <h3>Files</h3>
+            <div class="file-actions">
+              {#if desktop}
+                <button
+                  type="button"
+                  class="ghost"
+                  title="Refresh"
+                  aria-label="Refresh files"
+                  disabled={busy}
+                  onclick={() => refresh()}
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                    <path
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M4 12a8 8 0 0 1 13.7-5.7M20 12a8 8 0 0 1-13.7 5.7M4 5v5h5M20 19v-5h-5"
+                    />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="ghost"
+                  disabled={busy}
+                  onclick={() => {
+                    const cur = projects.find((p) => p.id === activeId);
+                    void openFolder("projects", cur?.path || projectsFolder);
+                  }}
+                >
+                  Open in File Explorer
+                </button>
+              {/if}
+              <label class="primary filebtn">
+                Add files
+                <input type="file" multiple hidden onchange={onPickFiles} />
+              </label>
+            </div>
+          </div>
+
+          {#if files.length === 0}
+            <p class="empty">No files yet. Add some, or save from a tool.</p>
+          {:else}
+            <ul class="files">
+              {#each files as f}
+                <li>
+                  <div>
+                    <b>{f.name}</b>
+                    <span>{formatBytes(f.size)}{#if f.sourceTool} · {f.sourceTool}{/if}</span>
+                  </div>
+                  <div class="actions">
+                    <button type="button" onclick={() => onDownload(f)}>Download</button>
+                    <button type="button" class="danger" onclick={() => onRemoveFile(f)}>Remove</button>
+                  </div>
+                </li>
+              {/each}
+            </ul>
+          {/if}
         {:else}
-          <ul class="files">
-            {#each files as f}
-              <li>
-                <div>
-                  <b>{f.name}</b>
-                  <span>{formatBytes(f.size)}{#if f.sourceTool} · {f.sourceTool}{/if}</span>
-                </div>
-                <div class="actions">
-                  <button type="button" onclick={() => onDownload(f)}>Download</button>
-                  <button type="button" class="danger" onclick={() => onRemoveFile(f)}>Remove</button>
-                </div>
-              </li>
-            {/each}
-          </ul>
+          <p class="empty">Create a project to get started.</p>
         {/if}
-      {:else}
-        <p class="empty">Create a project to get started.</p>
-      {/if}
-    </section>
-  </div>
+      </section>
+    </div>
+  {/if}
 </div>
+
+{#if desktop}
+  <FolderPicker
+    open={pickerOpen}
+    kind="projects"
+    title="Choose a projects folder"
+    onClose={() => (pickerOpen = false)}
+    onPick={onSetupPick}
+  />
+{/if}
 
 <style>
   .page {
@@ -234,13 +348,24 @@
     padding: 10px 12px;
     border-radius: 8px;
   }
+  .setup {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 18px;
+    max-width: 520px;
+  }
+  .setup p {
+    color: var(--ink2);
+  }
   .layout {
     display: grid;
     grid-template-columns: minmax(220px, 280px) 1fr;
     gap: 16px;
     align-items: start;
   }
-  section {
+  section.list,
+  section.detail {
     background: var(--panel);
     border: 1px solid var(--rule);
     border-radius: var(--radius);
@@ -338,17 +463,28 @@
     color: var(--ink3);
     font-size: 12px;
   }
-  .actions {
+  .actions,
+  .file-actions {
     display: flex;
     gap: 8px;
     flex-shrink: 0;
+    align-items: center;
   }
-  .actions button {
+  .actions button,
+  .ghost,
+  .icon {
     background: transparent;
     border: 1px solid var(--rule);
     border-radius: 8px;
     padding: 6px 10px;
     color: inherit;
+  }
+  .icon {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    padding: 0;
   }
   .empty {
     color: var(--ink3);
@@ -361,6 +497,10 @@
   @media (max-width: 800px) {
     .layout {
       grid-template-columns: 1fr;
+    }
+    .file-actions {
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
   }
 </style>

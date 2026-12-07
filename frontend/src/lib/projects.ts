@@ -1,8 +1,11 @@
+import { getEnv } from "./desktop";
+
 export type ProjectMeta = {
   id: string;
   name: string;
   createdAt: number;
   updatedAt: number;
+  path?: string;
 };
 
 export type ProjectFile = {
@@ -13,6 +16,7 @@ export type ProjectFile = {
   size: number;
   createdAt: number;
   sourceTool?: string;
+  path?: string;
 };
 
 const DB_NAME = "bioloom-projects";
@@ -32,6 +36,11 @@ function notify(): void {
 export function onProjectsChange(fn: Listener): () => void {
   listeners.add(fn);
   return () => listeners.delete(fn);
+}
+
+async function useDisk(): Promise<boolean> {
+  const env = await getEnv();
+  return env.desktop;
 }
 
 function openDb(): Promise<IDBDatabase> {
@@ -93,7 +102,20 @@ export function setActiveProjectId(id: string | null): void {
   notify();
 }
 
+export async function projectsNeedSetup(): Promise<boolean> {
+  if (!(await useDisk())) return false;
+  const r = await fetch("/api/bioloom/projects");
+  const d = await r.json();
+  return !!d.needs_setup;
+}
+
 export async function listProjects(): Promise<ProjectMeta[]> {
+  if (await useDisk()) {
+    const r = await fetch("/api/bioloom/projects");
+    const d = await r.json();
+    if (d.needs_setup) return [];
+    return (d.projects as ProjectMeta[]) || [];
+  }
   const db = await openDb();
   const list = await reqOf(db.transaction(META).objectStore(META).getAll());
   db.close();
@@ -101,6 +123,18 @@ export async function listProjects(): Promise<ProjectMeta[]> {
 }
 
 export async function createProject(name: string): Promise<ProjectMeta> {
+  if (await useDisk()) {
+    const r = await fetch("/api/bioloom/projects", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: name.trim() || "Untitled project" }),
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    setActiveProjectId(d.id);
+    notify();
+    return d as ProjectMeta;
+  }
   const trimmed = name.trim() || "Untitled project";
   const now = Date.now();
   const project: ProjectMeta = {
@@ -120,6 +154,17 @@ export async function createProject(name: string): Promise<ProjectMeta> {
 }
 
 export async function renameProject(id: string, name: string): Promise<void> {
+  if (await useDisk()) {
+    const r = await fetch("/api/bioloom/project_rename", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, name }),
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    notify();
+    return;
+  }
   const db = await openDb();
   const tx = db.transaction(META, "readwrite");
   const store = tx.objectStore(META);
@@ -137,6 +182,18 @@ export async function renameProject(id: string, name: string): Promise<void> {
 }
 
 export async function deleteProject(id: string): Promise<void> {
+  if (await useDisk()) {
+    const r = await fetch("/api/bioloom/project_delete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    if (getActiveProjectId() === id) setActiveProjectId(null);
+    notify();
+    return;
+  }
   const db = await openDb();
   const files = (await reqOf(
     db.transaction(FILES).objectStore(FILES).index("byProject").getAll(id),
@@ -154,6 +211,12 @@ export async function deleteProject(id: string): Promise<void> {
 }
 
 export async function listFiles(projectId: string): Promise<ProjectFile[]> {
+  if (await useDisk()) {
+    const r = await fetch("/api/bioloom/projects/" + encodeURIComponent(projectId) + "/files");
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    return (d.files as ProjectFile[]) || [];
+  }
   const db = await openDb();
   const list = await reqOf(
     db.transaction(FILES).objectStore(FILES).index("byProject").getAll(projectId),
@@ -168,6 +231,23 @@ export async function addFile(
   name: string,
   sourceTool?: string,
 ): Promise<ProjectFile> {
+  if (await useDisk()) {
+    const q =
+      "/api/bioloom/projects/" +
+      encodeURIComponent(projectId) +
+      "/files?name=" +
+      encodeURIComponent(name) +
+      (sourceTool ? "&tool=" + encodeURIComponent(sourceTool) : "");
+    const r = await fetch(q, {
+      method: "POST",
+      headers: { "Content-Type": "application/octet-stream" },
+      body: file,
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    notify();
+    return d as ProjectFile;
+  }
   const meta: ProjectFile = {
     id: uid(),
     projectId,
@@ -193,6 +273,11 @@ export async function addFile(
 }
 
 export async function getFileBlob(fileId: string): Promise<Blob | null> {
+  if (await useDisk()) {
+    const r = await fetch("/api/bioloom/files/" + encodeURIComponent(fileId));
+    if (!r.ok) return null;
+    return r.blob();
+  }
   const db = await openDb();
   const row = (await reqOf(db.transaction(BLOBS).objectStore(BLOBS).get(fileId))) as
     | { id: string; blob: Blob }
@@ -202,6 +287,17 @@ export async function getFileBlob(fileId: string): Promise<Blob | null> {
 }
 
 export async function deleteFile(fileId: string): Promise<void> {
+  if (await useDisk()) {
+    const r = await fetch("/api/bioloom/file_delete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: fileId }),
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    notify();
+    return;
+  }
   const db = await openDb();
   const tx = db.transaction([FILES, BLOBS], "readwrite");
   tx.objectStore(FILES).delete(fileId);
@@ -212,6 +308,11 @@ export async function deleteFile(fileId: string): Promise<void> {
 }
 
 export async function ensureDefaultProject(): Promise<ProjectMeta> {
+  if (await useDisk()) {
+    if (await projectsNeedSetup()) {
+      throw new Error("Choose a projects folder in Settings first.");
+    }
+  }
   const existing = await listProjects();
   if (existing.length) {
     const active = getActiveProjectId();
