@@ -24,7 +24,7 @@
 <script>
 (function(){
   window.ORF_WEB = 1; document.documentElement.classList.add("web");
-  var V = "2612070705";
+  var V = "2612070743";
   var scr = document.createElement("div");
   scr.id = "bootScr";
   scr.innerHTML = '<div><img src="/icons/ring-256.png" alt=""><b>Starting ORF Sorter</b><small id="bootMsg">The first visit downloads about 12 MB, after that it opens in a few seconds.</small></div>';
@@ -634,7 +634,12 @@ html.web #setWarn+.set-r{border-top:0}
 .set-r b{display:block;font-weight:600}
 .set-r span{font-size:13px;color:var(--ink3);word-break:break-word}
 .set-r .dl{flex:none;margin:0}
-.warn{margin:6px 0 4px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--alt) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--alt) 40%,var(--rule));color:var(--ink);font-size:13px}
+.sv-busy{position:absolute;left:12px;top:12px;z-index:5;display:flex;gap:8px;align-items:center;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--rule);font-size:12.5px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.12)}.sv-busy .spin{width:14px;height:14px;border-width:2px}
+.warn{display:flex;gap:12px;align-items:flex-start;margin:12px 0 4px;padding:13px 16px;border-radius:12px;background:color-mix(in srgb,#d93a3a 9%,var(--panel));border:1px solid color-mix(in srgb,#d93a3a 38%,var(--rule));border-left:4px solid #d93a3a;color:var(--ink);font-size:13px;line-height:1.5}
+.warn[hidden]{display:none}
+.warn svg{flex:none;width:20px;height:20px;margin-top:1px;fill:none;stroke:#d93a3a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.warn b{display:block;color:#c42f2f;font-size:13.5px;margin-bottom:2px}
+html[data-theme=dark] .warn b{color:#ff8a8a}html[data-theme=dark] .warn svg{stroke:#ff8a8a}
 html.web .desk{display:none!important}
 html:not(.web) .webonly{display:none!important}
 .pcards .ic{width:26px;height:26px;flex:none;margin-top:2px;color:var(--std)}
@@ -834,7 +839,7 @@ html:not(.web) .webonly{display:none!important}
     <h2>3D structures</h2>
     <div class="set-r desk"><div><b>Mode</b><span id="setModeTxt"></span></div>
       <div class="seg" id="setMode"><button data-v="online">Online</button><button data-v="offline">Offline</button></div></div>
-    <p class="warn desk" id="setWarn" hidden>Offline mode downloads the structure of every gene in the background. The first time takes a long while (often 30 to 60 minutes for one genome) and needs a few hundred MB of disk space per genome.</p>
+    <div class="warn desk" id="setWarn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg><div><b>Heads Up: Slow First Download</b>Offline mode downloads the structure of every gene in the background. The first time takes a long time, often 30 to 60 minutes for one genome, and needs a few hundred MB of disk space for each genome.</div></div>
     <div class="set-r"><div><b>Saved structures</b><span id="setCache">Checking…</span></div><button class="btn small" id="setClear">Clear</button></div>
   </div>
   <div class="panel set desk" id="setFolders">
@@ -1092,12 +1097,12 @@ function tourHTML(){
       <li><b>See real proteins</b><span>Open any gene to see its 3D protein structure.</span></li></ul>
       <p class="muted" style="text-align:center;margin:16px 0 0">${WEB?"One quick question, then a short guide.":"A few quick questions, then a short guide. Takes about a minute."}</p>`;
   if(k==="input") return `<h2>Where are your input files?</h2><p class="t-sub">Put the GeneMark output and the genome FASTA in this folder. The app lists it every time it opens.</p>${placeCards("input")}
-      <label class="chk"><input type="checkbox" id="copyChk" checked> Copy the sample genome and GeneMark files that come with ORF Sorter into it (only adds files that aren't there yet)</label>`;
+      <label class="chk"><input type="checkbox" id="copyChk"> Also add the sample E. coli files, so I can try the app straight away</label>`;
   if(k==="output") return `<h2>Where should results be saved?</h2><p class="t-sub">The sorted ORF files, protein files, table and report go here when you press Save on the Export page.</p>${placeCards("output")}`;
   if(k==="mode") return `<h2>How should 3D structures load?</h2><p class="t-sub">Every gene can show its real protein in 3D, from UniProt, RCSB PDB, AlphaFold or ESMFold.</p>`
       +optCards("mode",[{v:"online",ic:"cloud",rec:1,t:"Online",d:"Each structure is fetched when you open its gene. Needs internet, uses almost no disk space."},
                         {v:"offline",ic:"disk",t:"Offline",d:"Downloads the structure of every gene in the background, so all of them work later without internet."}])
-      +`<p class="warn" ${TOUR.mode==="offline"?"":"hidden"}>Heads up: the first download takes a long while (often 30 to 60 minutes for one genome) and needs a few hundred MB of disk space per genome.</p>`;
+      +`<div class="warn" ${TOUR.mode==="offline"?"":"hidden"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg><div><b>Heads Up: Slow First Download</b>The first download takes a long time, often 30 to 60 minutes for one genome, and needs a few hundred MB of disk space for each genome.</div></div>`;
   if(k==="theme") return `<h2>Light or dark?</h2><p class="t-sub">Pick how the app looks. You can see it change behind this window.</p>`
       +optCards("theme",[{v:"light",ic:"sun",t:"Light",d:"Bright background, best in daylight."},{v:"dark",ic:"moon",t:"Dark",d:"Dark background, easier on the eyes at night."},
                          {v:"system",ic:"pc",t:"Match my computer",d:"Follows the light or dark setting of your system."}]);
@@ -1424,10 +1429,15 @@ function styleModel(v,m,style,scheme){
   const ours=m.source==="pdb"&&m.chains&&m.chains.length?{chain:m.chains}:{};
   let col= m.source!=="pdb"&&scheme!=="rainbow" ? {colorfunc:cf} : (m.source==="pdb"&&scheme!=="rainbow"? {colorscheme:"chain"} : {color:"spectrum"});
   v.setStyle({},{});
-  if(style==="surface"){ v.setStyle(ours,{cartoon:Object.assign({opacity:.35},col)}); v.addSurface($3Dmol.SurfaceType.VDW,Object.assign({opacity:.92},col.colorfunc?{colorfunc:cf}:col.colorscheme?{colorscheme:"chain"}:{color:"spectrum"}),ours) }
+  if(style==="surface"){ v.setStyle(ours,{cartoon:Object.assign({opacity:.35},col)}) }
   else if(style==="sticks"){ v.setStyle(Object.assign({hetflag:false},ours),{stick:Object.assign({radius:.18},col.colorfunc?{colorfunc:cf}:col.colorscheme?{colorscheme:"chain"}:{colorscheme:"Jmol"})}) }
   else v.setStyle(Object.assign({hetflag:false},ours),{cartoon:Object.assign({thickness:.4},col)});
   if(m.source==="pdb"){ v.setStyle({hetflag:true,not:{resn:["HOH","WAT","DOD"]}},{stick:{radius:.2,colorscheme:"greenCarbon"}}) }
+}
+function surfLook(m,scheme){
+  const bscale=m.scale||1;
+  if(scheme==="rainbow") return {color:"spectrum"};
+  return m.source==="pdb"?{colorscheme:"chain"}:{colorfunc:a=>plColor(a.b*bscale)};
 }
 function fitView(v,m,fill){
   // fit the protein's own outline to the box (not a sphere around it), so it fills the view
@@ -1485,7 +1495,11 @@ function snapshot(m){
   }));
 }
 function legendHTML(m){
-  if(m.source==="pdb") return `<span class="muted">Coloured by protein chain${m.chains&&m.chains.length?" ("+esc(m.chains.join(", "))+")":""}. Green sticks are bound ligands or cofactors.</span>`;
+  if(m.source==="pdb"){
+    const cc=$3Dmol.chains&&$3Dmol.chains.atom||{}, hex=c=>"#"+(c==null?0xC0D0FF:c).toString(16).padStart(6,"0");
+    const ch=(m.chains&&m.chains.length?m.chains:[]).map(c=>`<span><i class="sw" style="background:${hex(cc[c])}"></i>Chain ${esc(c)}</span>`).join("");
+    return `<b>Coloured by protein chain.</b>${ch}<span><i class="sw" style="background:#33cc33"></i>Bound ligands or cofactors</span>`;
+  }
   return `<span class="muted">Model confidence (pLDDT):</span>`+PL.map(p=>`<span><i class="sw" style="background:${p[1]}"></i>${p[2]}</span>`).join("");
 }
 const LIVE=new Map();
@@ -1526,7 +1540,23 @@ async function structurePanel(i,host,big){
   let v; try{ v=$3Dmol.createViewer(el,{backgroundColor:document.documentElement.dataset.theme==="dark"?"#18212A":"white",antialias:true}) }catch(e){ v=null }
   if(!v){ el.innerHTML=`<div class="sv-wait"><div><b>The 3D view could not start</b><br><span class="muted">Close the other structure windows and open this gene again.</span></div></div>`; return }
   v.addModel(m.pdb,"pdb"); const st={style:"cartoon",scheme:"conf",spin:false};
-  const draw=()=>{ v.removeAllSurfaces(); styleModel(v,m,st.style,st.scheme); v.render() };
+  // the surface takes a moment to build on big proteins, so show the cartoon first and keep
+  // each surface once it is made, switching back is then instant
+  const surf={}, sw=document.createElement("div"); sw.className="sv-busy"; sw.innerHTML='<div class="spin"></div>Building the surface';
+  const draw=()=>{
+    styleModel(v,m,st.style,st.scheme);
+    // the material style has to carry the colours too, or 3Dmol paints it by element
+    for(const k in surf){ const r=surf[k], op=st.style==="surface"&&k===st.scheme?.92:0; if(r.id!=null&&r.op!==op){ r.op=op; v.setSurfaceMaterialStyle(r.id,Object.assign({opacity:op},surfLook(m,k))) } }
+    v.render();
+    if(st.style!=="surface"||surf[st.scheme]) return;
+    const k=st.scheme, rec=surf[k]={id:null}; el.appendChild(sw);
+    setTimeout(()=>{
+      const sel=m.source==="pdb"&&m.chains&&m.chains.length?{chain:m.chains,hetflag:false}:{hetflag:false};
+      const pr=v.addSurface($3Dmol.SurfaceType.VDW,Object.assign({opacity:st.style==="surface"&&st.scheme===k?.92:0},surfLook(m,k)),sel);
+      rec.id=pr.surfid; rec.op=st.style==="surface"&&st.scheme===k?.92:0;
+      Promise.resolve(pr).then(()=>{ const op=st.style==="surface"&&st.scheme===k?.92:0; if(op!==rec.op){ rec.op=op; v.setSurfaceMaterialStyle(rec.id,Object.assign({opacity:op},surfLook(m,k))) } v.render() }).finally(()=>sw.remove());
+    },30);
+  };
   draw(); fitView(v,m); v.render(); const home=v.getView();
   // zoom towards the point under the mouse (scroll wheel or two-finger pinch)
   const zoomAt=(f,cx,cy)=>{ const r=el.getBoundingClientRect(); v.zoom(f); if(cx!=null){ const dx=cx-r.left-r.width/2, dy=cy-r.top-r.height/2; v.translate(dx*(1-f),-dy*(1-f)) } v.render() };
