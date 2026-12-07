@@ -1,0 +1,10 @@
+{
+  "id": "genomes",
+  "name": "Genomes",
+  "section": "Genomes",
+  "tools": ["gene-predict", "trna", "crispr", "orf-sorter"],
+  "status": "ready",
+  "ui": "frontend/src/tools/genomes/",
+  "runs": "Prodigal 2.6.3, ARAGORN 1.2.41 and PILER-CR 1.06 compiled to WebAssembly (tools/genomes/build_wasm.py, needs Docker) run in a web worker in the browser. Gene prediction hands its genes to ORF Sorter as GFF3.",
+  "checks": "tools/genomes/crosscheck.py compares the results with the NCBI RefSeq annotation of the four sample genomes."
+}

@@ -122,6 +122,10 @@ def read_gff(path):
         five_cut = ("start_range" in at and strand == "+") or ("end_range" in at and strand == "-")
         if not five_cut and at.get("partial") == "true" and "start_range" not in at and "end_range" not in at:
             five_cut = True
+        # Prodigal: partial=10 means cut at the left end, 01 at the right end
+        pt = at.get("partial", "")
+        if len(pt) == 2 and pt in ("10", "01", "11"):
+            five_cut = pt[0] == "1" if strand == "+" else pt[1] == "1"
         if five_cut:
             if strand == "+":
                 left = "<" + left

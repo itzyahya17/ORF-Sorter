@@ -613,7 +613,7 @@ html:not(.web) .webonly{display:none!important}
       <div class="cb-b"><button class="btn primary" id="curView">View results</button><button class="btn" id="curNew">Analyse new files</button></div>
     </div>
     <h1>Sort predicted genes by start codon</h1>
-    <p class="lead">Load the GeneMark gene predictions and the genome. Every gene is read from its first codon and sorted into standard (ATG) and alternative start codon files, with a full analysis of the result.</p>
+    <p class="lead">Load the gene predictions (from BioLoom's Gene prediction, GeneMark or NCBI) and the genome. Every gene is read from its first codon and sorted into standard (ATG) and alternative start codon files, with a full analysis of the result.</p>
     <div class="sources" id="srcBox">
       <div class="panel" id="seqPanel">
         <div id="seqSetup" hidden>
@@ -633,7 +633,7 @@ html:not(.web) .webonly{display:none!important}
       </div>
       <div class="panel">
         <h2>Add other files</h2>
-        <p class="muted" style="margin:0;font-size:13px">GeneMark output (gene sequences, LST, GFF) plus the genome FASTA</p>
+        <p class="muted" style="margin:0;font-size:13px">Gene predictions (GFF from Prodigal or NCBI, GeneMark LST or gene sequences) plus the genome FASTA</p>
         <div class="drop" id="drop">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
           <div>Drop files here or <button class="btn small" id="pickBtn" type="button">Choose files</button></div>
@@ -792,7 +792,7 @@ html:not(.web) .webonly{display:none!important}
           <rect class="tag t2" x="24" y="40" width="40" height="12" rx="3"/><text x="44" y="49.5">FASTA</text>
           <text class="seq" x="26" y="66">ATGGCC</text><text class="seq" x="26" y="76">GTGACC</text><text class="seq" x="26" y="86">TTGCAG</text></g>
       </svg>
-      <b>Load the files</b><span>GeneMark's gene list and the genome sequence</span>
+      <b>Load the files</b><span>The gene list (Prodigal, GeneMark or NCBI) and the genome sequence</span>
     </li>
     <li>
       <svg viewBox="0 0 160 110" aria-hidden="true">
@@ -834,7 +834,7 @@ html:not(.web) .webonly{display:none!important}
   </ol></div>
   <div class="panel">
     <ol class="steps">
-      <li><div><h3>Read the GeneMark output</h3><p>The file type is detected from its contents: GeneMark gene nucleotide FASTA, LST gene list, or GFF/GFF3 annotation. LST and GFF only hold positions, so the genome FASTA is loaded too and each gene is cut out of it using its left end, right end and strand. Genes on the minus strand are reverse complemented so every gene reads 5′ to 3′.</p></div></li>
+      <li><div><h3>Read the gene predictions</h3><p>The file type is detected from its contents: GeneMark gene nucleotide FASTA, LST gene list, or GFF/GFF3 annotation. LST and GFF only hold positions, so the genome FASTA is loaded too and each gene is cut out of it using its left end, right end and strand. Genes on the minus strand are reverse complemented so every gene reads 5′ to 3′.</p></div></li>
       <li><div><h3>Read each start codon</h3><p>The first three bases of every gene are its start codon. Genes that run off the end of the sequence (marked &lt; or &gt; by GeneMark) and pseudogenes have no reliable start, so they are kept apart as incomplete.</p></div></li>
       <li><div><h3>Separate the ORFs</h3><p><code>ATG</code> genes go to the standard file. <code>GTG</code>, <code>TTG</code>, <code>CTG</code>, <code>ATT</code>, <code>ATC</code> and <code>ATA</code> genes go to the alternative file. These are the starts allowed by the bacterial genetic code (NCBI translation table 11). Each group is also translated to protein, always starting with methionine, because bacteria read any start codon as fMet.</p></div></li>
       <li><div><h3>Analyse the groups</h3><p>Counts and percentages, length and GC of each group, stop codon usage, strand balance, gene density, overlaps, and the 20 bases upstream of each start, which shows whether a Shine–Dalgarno site is present. GC skew along the genome marks the replication origin and terminus on the map.</p></div></li>
@@ -951,7 +951,7 @@ async function loadFolder(){
   if(p.needs_setup){ if(p.missing) showErr("The saved input folder no longer exists ("+p.missing+"). Set up the folders again."); return }
   $("#projFolder").textContent=p.folder;
   const ul=$("#projList");
-  if(!p.files.length){ ul.innerHTML='<li class="muted" style="padding:10px 2px">This folder is empty. Press Add files to bring in the GeneMark output (GFF, LST or gene sequences) and the genome FASTA.</li>'; $("#projBtn").disabled=true; return }
+  if(!p.files.length){ ul.innerHTML='<li class="muted" style="padding:10px 2px">This folder is empty. Press Add files to bring in the gene predictions (GFF, LST or gene sequences) and the genome FASTA.</li>'; $("#projBtn").disabled=true; return }
   ul.innerHTML=p.files.map(f=>`<li><label><input type="checkbox" checked data-path="${esc(f.path)}"><span><span class="fn">${esc(f.name)}</span><br><span class="ft">${TYPE[f.type]||f.type}, ${(f.size/1e6).toFixed(1)} MB</span></span></label></li>`).join("");
   $("#projBtn").disabled=false;
 }
@@ -1036,12 +1036,12 @@ function optCards(name,opts){
 function tourHTML(){
   const k=TS()[TOUR.step];
   if(k==="welcome") return `<div class="t-hero"><img src="/icons/icon-192.png" alt="" width="72" height="72"><h2>Welcome to ORF Sorter</h2>
-      <p>It takes the genes GeneMark predicted in a bacterial genome and sorts them by their start codon: ATG (standard) or GTG, TTG and the other alternatives.</p></div>
+      <p>It takes the genes predicted in a bacterial genome (by Prodigal, GeneMark or NCBI) and sorts them by their start codon: ATG (standard) or GTG, TTG and the other alternatives.</p></div>
       <ul class="t-feat"><li><b>Sort</b><span>Standard and alternative start genes go to separate FASTA files.</span></li>
       <li><b>Explore</b><span>Genome Map, charts and a searchable table of every gene.</span></li>
       <li><b>See real proteins</b><span>Open any gene to see its 3D protein structure.</span></li></ul>
       <p class="muted" style="text-align:center;margin:16px 0 0">${WEB?"One quick question, then a short guide.":"A few quick questions, then a short guide. Takes about a minute."}</p>`;
-  if(k==="input") return `<h2>Where are your input files?</h2><p class="t-sub">Put the GeneMark output and the genome FASTA in this folder. The app lists it every time it opens.</p>${placeCards("input")}
+  if(k==="input") return `<h2>Where are your input files?</h2><p class="t-sub">Put the gene predictions and the genome FASTA in this folder. The app lists it every time it opens.</p>${placeCards("input")}
       <label class="chk"><input type="checkbox" id="copyChk"> Also add the sample E. coli files, so I can try the app straight away</label>`;
   if(k==="output") return `<h2>Where should results be saved?</h2><p class="t-sub">The sorted ORF files, protein files, table and report go here when you press Save on the Export page.</p>${placeCards("output")}`;
   if(k==="mode") return `<h2>How should 3D structures load?</h2><p class="t-sub">Every gene can show its real protein in 3D, from UniProt, RCSB PDB, AlphaFold or ESMFold.</p>`
@@ -1052,18 +1052,18 @@ function tourHTML(){
       +optCards("theme",[{v:"light",ic:"sun",t:"Light",d:"Bright background, best in daylight."},{v:"dark",ic:"moon",t:"Dark",d:"Dark background, easier on the eyes at night."},
                          {v:"system",ic:"pc",t:"Match my computer",d:"Follows the light or dark setting of your system."}]);
   if(k==="tips") return WEB?`<h2>How to use ORF Sorter</h2><p class="t-sub">A normal session:</p>
-      <ol class="t-steps"><li><b>Load the files</b><span>On the Files page, drop the GeneMark output (gene sequences, LST or GFF) with the genome FASTA. They never leave your browser.</span></li>
+      <ol class="t-steps"><li><b>Load the files</b><span>On the Files page, drop the gene predictions (gene sequences, LST or GFF) with the genome FASTA. They never leave your browser.</span></li>
       <li><b>Explore</b><span>Overview, Genome Map, Genes and Start Codons. Click any gene for its DNA, protein and 3D structure.</span></li>
       <li><b>Export</b><span>Download the sorted FASTA files, proteins, gene table and report, one by one or all as a ZIP.</span></li></ol>
       <p class="muted" style="margin:14px 0 0">Change the theme any time in Settings.</p>`
     :`<h2>How to use ORF Sorter</h2><p class="t-sub">Your choices are saved. A normal session:</p>
-      <ol class="t-steps"><li><b>Add files</b><span>Put new GeneMark output and genome files into <code>${esc(TOUR.pick.input?TOUR.pick.input.path:"your input folder")}</code>, or press Add files on the Files page.</span></li>
+      <ol class="t-steps"><li><b>Add files</b><span>Put new gene predictions and genome files into <code>${esc(TOUR.pick.input?TOUR.pick.input.path:"your input folder")}</code>, or press Add files on the Files page.</span></li>
       <li><b>Analyse</b><span>Tick the files and press Analyse selected files.</span></li>
       <li><b>Explore</b><span>Overview, Genome Map, Genes and Start Codons. Click any gene for its DNA, protein and 3D structure.</span></li>
       <li><b>Export</b><span>Save everything to <code>${esc(TOUR.pick.output?TOUR.pick.output.path:"your output folder")}</code>, or print the report.</span></li></ol>
       <p class="muted" style="margin:14px 0 0">Folders, 3D structures and the theme can be changed any time in Settings.</p>`;
-  return `<h2>Ready to start?</h2><p class="t-sub">Use your own GeneMark output, or look around with a sample genome first.</p>
-    <div class="t-pick"><button data-go="files"><b>Upload my files</b><span>GeneMark output and the genome FASTA from your computer.</span></button>
+  return `<h2>Ready to start?</h2><p class="t-sub">Use your own gene predictions, or look around with a sample genome first.</p>
+    <div class="t-pick"><button data-go="files"><b>Upload my files</b><span>gene predictions and the genome FASTA from your computer.</span></button>
     <button data-go="sample"><b>Try the sample</b><span><i>Escherichia coli</i> K-12 MG1655, the most studied bacterium. 4.6 Mb genome with its NCBI annotation.</span></button></div>`;
 }
 function renderTour(){
@@ -1155,6 +1155,8 @@ async function addFiles(list){ for(const f of list){ if(!upFiles.find(x=>x.name=
 function renderChips(){ $("#chips").innerHTML=upFiles.map((f,i)=>`<span class="chip">${esc(f.name)}<button aria-label="Remove ${esc(f.name)}" data-i="${i}">✕</button></span>`).join(""); $("#upBtn").disabled=!upFiles.length }
 $("#chips").onclick=e=>{const b=e.target.closest("button"); if(b){upFiles.splice(+b.dataset.i,1);renderChips()}};
 $("#upBtn").onclick=()=>analyse("/api/analyze",{files:upFiles});
+/* files sent by BioLoom's Gene prediction (same site only) */
+addEventListener("message",e=>{ const d=e.data; if(e.origin!==location.origin||!d||d.type!=="bioloom-analyse"||!Array.isArray(d.files)||!d.files.length) return; upFiles=d.files.map(f=>({name:String(f.name),text:String(f.text)})); renderChips(); if(e.source) e.source.postMessage({type:"bioloom-received"},location.origin); analyse("/api/analyze",{files:upFiles}) });
 
 async function analyse(url,body){
   showErr(""); busy(true,"Reading the files…","Finding every gene and its start codon");
@@ -1808,7 +1810,7 @@ function buildReport(){
 
   <h2>10. Method</h2>
   <ol class="r-ol">
-    <li>The genome and its GeneMark gene predictions were loaded. Each gene was cut out of the genome using its left end, right end and strand; minus-strand genes were reverse complemented so that every gene reads 5′ to 3′.</li>
+    <li>The genome and its gene predictions were loaded. Each gene was cut out of the genome using its left end, right end and strand; minus-strand genes were reverse complemented so that every gene reads 5′ to 3′.</li>
     <li>The first three bases of every gene were taken as its start codon.</li>
     <li>ATG genes were written to the standard file. GTG, TTG, CTG, ATT, ATC and ATA genes (the starts allowed by the bacterial genetic code, NCBI table 11) were written to the alternative file. Genes cut by the sequence edge and pseudogenes were kept apart as incomplete.</li>
     <li>Each group was translated to protein and analysed for length, GC, stop codons and the Shine–Dalgarno site in the 20 bases upstream of the start.</li>

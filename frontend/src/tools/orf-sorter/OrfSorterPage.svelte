@@ -12,7 +12,8 @@
   import { getEnv } from "../../lib/desktop";
   import { needsMobileDataWarning } from "../../lib/network";
   import { navigate } from "../../lib/router";
-  import { ORF_EMBED_PATH } from "../../lib/orf-legacy";
+  import { ORF_EMBED_PATH, ORF_OPEN_KEY } from "../../lib/orf-legacy";
+  import { getFileBlob } from "../../lib/projects";
 
   const LOAD_KEY = "bioloom-orf-load";
 
@@ -23,6 +24,29 @@
   let iframeReady = $state(false);
   let gateReady = $state(false);
   let allowHeavy = $state(false);
+  let frame: HTMLIFrameElement | undefined = $state();
+
+  /** Files sent by another tool (Gene prediction): analyse them as soon as ORF Sorter is up. */
+  async function sendPending() {
+    // The key stays until ORF Sorter confirms, so a page that is rebuilt before then still gets the files.
+    const raw = sessionStorage.getItem(ORF_OPEN_KEY);
+    if (!raw || !frame?.contentWindow) return;
+    try {
+      const ids = JSON.parse(raw) as string[];
+      const all = await listFiles(projectId || (await ensureDefaultProject()).id);
+      const files = [];
+      for (const id of ids) {
+        const blob = await getFileBlob(id);
+        const meta = all.find((f) => f.id === id);
+        if (blob && meta) files.push({ name: meta.name, text: await blob.text() });
+      }
+      if (!files.length) return;
+      status = `Analysing ${files.map((f) => f.name).join(" and ")}…`;
+      frame.contentWindow.postMessage({ type: "bioloom-analyse", files }, location.origin);
+    } catch (e) {
+      status = `Could not open the files: ${e instanceof Error ? e.message : e}`;
+    }
+  }
 
   async function refresh() {
     projectId = getActiveProjectId();
@@ -34,6 +58,13 @@
   }
 
   onMount(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== location.origin || e.data?.type !== "bioloom-received") return;
+      sessionStorage.removeItem(ORF_OPEN_KEY);
+      setTimeout(() => (status = ""), 6000);
+    };
+    window.addEventListener("message", onMessage);
+    const stop = () => window.removeEventListener("message", onMessage);
     void (async () => {
       const env = await getEnv();
       const agreed = sessionStorage.getItem(LOAD_KEY) === "1";
@@ -41,9 +72,13 @@
       gateReady = true;
       if (allowHeavy) await refresh();
     })();
-    return onProjectsChange(() => {
+    const off = onProjectsChange(() => {
       if (allowHeavy) void refresh();
     });
+    return () => {
+      off();
+      stop();
+    };
   });
 
   function loadHeavy() {
@@ -74,7 +109,7 @@
   <header>
     <div>
       <h1>ORF Sorter</h1>
-      <p>Sort bacterial genes by start codon. Science loads in the panel below when you need it.</p>
+      <p>Sort bacterial genes by start codon. No gene file? Find genes first with <a href="/tools/gene-predict" onclick={(e) => { e.preventDefault(); navigate("/tools/gene-predict"); }}>Gene prediction</a>.</p>
     </div>
     <div class="actions">
       <label class="primary">
@@ -120,9 +155,13 @@
         </div>
       {/if}
       <iframe
+        bind:this={frame}
         title="ORF Sorter"
         src={ORF_EMBED_PATH}
-        onload={() => (iframeReady = true)}
+        onload={() => {
+          iframeReady = true;
+          void sendPending();
+        }}
       ></iframe>
     </div>
     {/if}

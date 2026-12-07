@@ -20,4 +20,7 @@ export const toolPages: Record<string, () => Promise<{ default: Component }>> = 
   domains: () => import("../tools/proteins/DomainsPage.svelte"),
   "signal-peptide": () => import("../tools/proteins/SignalPage.svelte"),
   "protein-props": () => import("../tools/proteins/PropertiesPage.svelte"),
+  "gene-predict": () => import("../tools/genomes/GenePredictPage.svelte"),
+  trna: () => import("../tools/genomes/TrnaPage.svelte"),
+  crispr: () => import("../tools/genomes/CrisprPage.svelte"),
 };

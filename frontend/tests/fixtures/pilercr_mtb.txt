@@ -1,0 +1,102 @@
+pilercr v1.06
+By Robert C. Edgar
+
+/in.fa: 3 putative CRISPR arrays found.
+
+
+
+DETAIL REPORT
+
+
+
+Array 1
+>NZ_CP154657.1 Mycobacterium tuberculosis strain TDR188 chromosome, complete genome
+
+       Pos  Repeat     %id  Spacer  Left flank    Repeat                                  Spacer
+==========  ======  ======  ======  ==========    ====================================    ======
+   3130894      36   100.0      38  AGTCGTCGTA    ....................................    TCGGGCACGGCCGAAACACCGCGCGAAGGGCGGTTCAA
+   3130968      36    97.2      40  GGCGGTTCAA    .................T..................    TGGGAGGATGTCACTCGGACATAGCTGTCATCGGCGGTGT
+   3131044      36    97.2      40  TCGGCGGTGT    ................................G...    ATGGAGCAGTAGCGTGGCTGTGGTGTGGCGGGCGATATGC
+   3131120      36   100.0      37  GGCGATATGC    ....................................    TGCTGCACCTCCCGCACCCGGTGCGATTCTGCGTCCA
+   3131193      36    97.2      36  TCTGCGTCCA    .............................C......    CCCGATAGTCGCGCTCGTCCATGTCCCACCATGAGG
+   3131265      36   100.0      35  CACCATGAGG    ....................................    TACCTGATAGAAGCCGGAAAGCTCCGTGCCGTCAG
+   3131336      36   100.0      38  GTGCCGTCAG    ....................................    AGGGCACTGGACCTGTATGAGGCACAGATGGCGTACTA
+   3131410      36   100.0      40  TGGCGTACTA    ....................................    CCGGATCGGTTACCCACGCCGATTTACTGGCCATCGTCGG
+   3131486      36   100.0      35  CCATCGTCGG    ....................................    ACTTGCGCGCACAACGCATCCGCCATCCACGGGGC
+   3131557      36   100.0      37  TCCACGGGGC    ....................................    CTGAAAGGGGGACTGTGGACGAGTTCGCGCTCAAAAT
+   3131630      36   100.0      38  CGCTCAAAAT    ....................................    GCGAGAATAAGATTGTCAGGCTGGTGCTGCGTTTCCGT
+   3131704      36   100.0      38  GCGTTTCCGT    ....................................    ACTCTCAACCGCGCCACGCTCAAAAAAAGTGTTATTGA
+   3131778      36   100.0      36  GTGTTATTGA    ....................................    CCGCTGGGGGCAGGCCCAGGTGGGACGGTTCCTCGC
+   3131850      36   100.0      43  GGTTCCTCGC    ....................................    TTCGGGAGCATGCCGCAGCTGCGGATGTGGTGCTGGATTTCGA
+   3131929      36   100.0      41  TGGATTTCGA    ....................................    ACGTTGGAAGCGTTTCGAGCGTACGGACTTTCCGGATGCAG
+   3132006      36   100.0          CCGGATGCAG    ....................................    TTGACTCAGA
+==========  ======  ======  ======  ==========    ====================================
+        16      36              38                GTTTCCGTCCCCTCTCGGGGTTTTGGGTCTGACGAC
+
+
+Array 2
+>NZ_CP154657.1 Mycobacterium tuberculosis strain TDR188 chromosome, complete genome
+
+       Pos  Repeat     %id  Spacer  Left flank    Repeat                                  Spacer
+==========  ======  ======  ======  ==========    ====================================    ======
+   3133466      36   100.0      37  TGAGCTGAGG    ....................................    TTGTCTCAATCGTGCCGTCTGCGGTGACACGCTCCAA
+   3133539      36   100.0      40  CACGCTCCAA    ....................................    TCGACGATTGGGACATCGACATCGACGCGATCGTCGACGA
+   3133615      36    97.2      41  TCGTCGACGA    ..........T.........................    GTGATCTTCTCTCCTGGCGAGGTCAAGGAAATCGATGTGGA
+   3133692      36   100.0      36  TCGATGTGGA    ....................................    CACCAGGATCAGCGCCAAGCCAGTTAGCGCAATCCA
+   3133764      36   100.0      36  GCGCAATCCA    ....................................    CTCCCGGACCATCTGCAGCTCGCCCGGGTCCATGCG
+   3133836      36   100.0      37  GGTCCATGCG    ....................................    CGGAGTCATCCGCGCGGGCCGGCGCGATTGTTGCCGG
+   3133909      36   100.0      36  TTGTTGCCGG    ....................................    TGGCGATTTACGACGCTGACGGGAACTCGTGCGAAT
+   3133981      36    88.9      29  TCGTGCGAAT    ................................----    TCCGCGAAATTCACTGCGCGTTATTCAAG
+   3134046      36   100.0      41  GTTATTCAAG    ....................................    CCGAGCCGACCATCCGCATCACACCGAAAGGGTTGGCGCAA
+   3134123      36   100.0      36  GTTGGCGCAA    ....................................    ACGTGGGGAGAGGGAATGGCAATGATGGTCGACGAA
+   3134195      36   100.0      40  GGTCGACGAA    ....................................    CTCGGACAGCATCTCCCCGGGCGGGCAGCAGATATCCCAT
+   3134271      36   100.0          GATATCCCAT    ....................................    CGACCCGTGGC
+==========  ======  ======  ======  ==========    ====================================
+        12      36              37                GTTTCCGTCCCCTCTCGGGGTTTTGGGTCTGACGAC
+
+
+Array 3
+>NZ_CP154657.1 Mycobacterium tuberculosis strain TDR188 chromosome, complete genome
+
+       Pos  Repeat     %id  Spacer  Left flank    Repeat                                  Spacer
+==========  ======  ======  ======  ==========    ====================================    ======
+   3134494      36   100.0      35  ACGCTGCCCG    ....................................    ATGCGAATCCGCTGTCAGCACATGGGATTCCGAGT
+   3134565      36   100.0      37  GATTCCGAGT    ....................................    CTAGGCGGCCCCGGCGAGGCTGGGGGCGGTTTCACGC
+   3134638      36   100.0      37  GGTTTCACGC    ....................................    GAGGAGGACGCTGACTGATGGCACGACGCGTGGTGTA
+   3134711      36   100.0      39  GCGTGGTGTA    ....................................    TCGGCGTGTCCTCTCGCAGCGTCGCCGTCCCCGATATGG
+   3134786      36   100.0      39  CCCGATATGG    ....................................    TCGATGAATGATGCGCGCCAGCGGTAACGCGTGGGATGT
+   3134861      36   100.0      37  CGTGGGATGT    ....................................    CCCCTAGCCACGCCTGCCGTGCCATGCCGCGCCGCGA
+   3134934      36   100.0      37  CGCGCCGCGA    ....................................    CCCCTAGCCACGCCTGCCGTGCCATGCCGCGCCGCGA
+   3135007      36   100.0      34  CGCGCCGCGA    ....................................    TAGAAGGCGATCACTGGAAGCACGGCGCTTGCGA
+   3135077      36   100.0      36  GCGCTTGCGA    ....................................    TTGGTCAAAAGCTGTCGCCCAAGCATGAGGCAAAAA
+   3135149      36   100.0      41  GAGGCAAAAA    ....................................    ACGACTAGGGGAGCGTGATCCAGAGCCGGCGACCCTCTATG
+   3135226      36   100.0      38  ACCCTCTATG    ....................................    GTGCAAGAATTCCGGGTTGCAGTGCAACACGGTTTTAA
+   3135300      36   100.0          ACGGTTTTAA    ....................................    TCTATGGACA
+==========  ======  ======  ======  ==========    ====================================
+        12      36              37                GTTTCCGTCCCCTCTCGGGGTTTTGGGTCTGACGAC
+
+
+SUMMARY BY SIMILARITY
+
+
+
+Array          Sequence    Position      Length  # Copies  Repeat  Spacer  +  Consensus
+=====  ================  ==========  ==========  ========  ======  ======  =  =========
+    1  NZ_CP154657.1 My     3130894        1148        16      36      38  +  GTTTCCGTCCCCTCTCGGGGTTTTGGGTCTGACGAC
+    2  NZ_CP154657.1 My     3133466         837        12      36      37  +  GTTTCCGTCCCCTCTCGGGGTTTTGGGTCTGACGAC
+    3  NZ_CP154657.1 My     3134494         842        12      36      37  +  GTTTCCGTCCCCTCTCGGGGTTTTGGGTCTGACGAC
+                                                                              ************************************
+
+
+
+SUMMARY BY POSITION
+
+
+
+>NZ_CP154657.1 Mycobacterium tuberculosis strain TDR188 chromosome, complete genome
+
+Array          Sequence    Position      Length  # Copies  Repeat  Spacer    Distance  Consensus
+=====  ================  ==========  ==========  ========  ======  ======  ==========  =========
+    1  NZ_CP154657.1 My     3130894        1148        16      36      38              GTTTCCGTCCCCTCTCGGGGTTTTGGGTCTGACGAC
+    2  NZ_CP154657.1 My     3133466         837        12      36      37        1386  GTTTCCGTCCCCTCTCGGGGTTTTGGGTCTGACGAC
+    3  NZ_CP154657.1 My     3134494         842        12      36      37         154  GTTTCCGTCCCCTCTCGGGGTTTTGGGTCTGACGAC

@@ -1,6 +1,6 @@
 /** Runs jobs in a worker. Starting a job on a channel drops the older result on that channel. */
 
-type Pending = { resolve: (v: any) => void; reject: (e: Error) => void; onProgress?: (f: number) => void };
+type Pending = { resolve: (v: any) => void; reject: (e: Error) => void; onProgress?: (f: number, note?: string) => void };
 
 export class Cancelled extends Error {
   constructor() {
@@ -9,7 +9,7 @@ export class Cancelled extends Error {
 }
 
 export type Runner = {
-  run<T>(channel: string, op: string, payload: unknown, onProgress?: (f: number) => void): Promise<T>;
+  run<T>(channel: string, op: string, payload: unknown, onProgress?: (f: number, note?: string) => void): Promise<T>;
   /** Stop whatever is running (the worker restarts on the next job). */
   cancel(): void;
   destroy(): void;
@@ -31,7 +31,7 @@ export function createRunner(makeWorker: () => Worker = seqWorker): Runner {
       const { id, type } = e.data;
       const p = pending.get(id);
       if (!p) return;
-      if (type === "progress") return p.onProgress?.(e.data.value);
+      if (type === "progress") return p.onProgress?.(e.data.value, e.data.note);
       pending.delete(id);
       if (type === "done") p.resolve(e.data.result);
       else p.reject(new Error(e.data.message || "The job failed."));
@@ -53,7 +53,7 @@ export function createRunner(makeWorker: () => Worker = seqWorker): Runner {
   }
 
   return {
-    run<T>(channel: string, op: string, payload: unknown, onProgress?: (f: number) => void): Promise<T> {
+    run<T>(channel: string, op: string, payload: unknown, onProgress?: (f: number, note?: string) => void): Promise<T> {
       const id = next++;
       latest.set(channel, id);
       return new Promise<T>((resolve, reject) => {

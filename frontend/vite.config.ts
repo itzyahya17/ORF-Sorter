@@ -55,7 +55,7 @@ function cspPlugin(): Plugin {
         );
         const policy = [
           "default-src 'self'",
-          `script-src 'self' ${hashes.join(" ")}`.trim(),
+          `script-src 'self' 'wasm-unsafe-eval' ${hashes.join(" ")}`.trim(),
           "style-src 'self' 'unsafe-inline'",
           "img-src 'self' data: blob:",
           "font-src 'self'",

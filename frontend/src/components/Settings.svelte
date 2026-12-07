@@ -240,6 +240,17 @@
       <p>BioLoom by Yahya Automation. Most tools run in your browser. Files leave it only for online jobs such as Search, EBI alignment and BLAST.</p>
     {/if}
     <p><a href="/privacy" onclick={(e) => { e.preventDefault(); navigate("/privacy"); }}>Privacy policy</a></p>
+    <details class="progs">
+      <summary>Programs inside BioLoom</summary>
+      <p>These run unchanged inside the app. Their own licences apply to them.</p>
+      <ul>
+        <li>Prodigal 2.6.3 (Hyatt et al.), GPL-3.0. <a href="https://github.com/hyattpd/Prodigal/tree/v2.6.3" target="_blank" rel="noopener">Source</a></li>
+        <li>ARAGORN 1.2.41 (Laslett and Canbäck), GPL-3.0. <a href="https://www.trna.se/ARAGORN/" target="_blank" rel="noopener">Source</a></li>
+        <li>PILER-CR 1.06 (Edgar), public domain. <a href="https://www.drive5.com/pilercr/" target="_blank" rel="noopener">Source</a></li>
+        <li>3Dmol.js, BSD-3-Clause. <a href="https://github.com/3dmol/3Dmol.js" target="_blank" rel="noopener">Source</a></li>
+      </ul>
+      <p><a href="/licenses/GPL-3.0.txt" target="_blank" rel="noopener">GPL-3.0 licence text</a>. Build script: tools/genomes/build_wasm.py.</p>
+    </details>
     <p class="copy">© Yahya Automation</p>
   </section>
 </div>
@@ -395,6 +406,21 @@
   }
   .email + .hint {
     margin-top: 6px;
+  }
+  .progs {
+    font-size: 14px;
+    margin: 0 0 10px;
+  }
+  .progs summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .progs ul {
+    margin: 6px 0;
+    padding-left: 18px;
+  }
+  .progs li {
+    margin: 3px 0;
   }
   .copy {
     margin-top: 12px;

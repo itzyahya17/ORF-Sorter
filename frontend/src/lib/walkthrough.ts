@@ -140,7 +140,7 @@ export const orfSorterWalkthrough: WalkStep[] = [
     id: "welcome",
     kind: "info",
     title: "ORF Sorter",
-    body: "Takes GeneMark gene predictions for a bacterium and sorts every gene by its start codon (ATG vs GTG, TTG and others).",
+    body: "Takes the predicted genes of a bacterium (from Gene prediction, GeneMark or NCBI) and sorts every gene by its start codon (ATG vs GTG, TTG and others).",
     bullets: [
       { title: "Sort", text: "Standard and alternative starts go to separate FASTA files." },
       { title: "Explore", text: "Genome map, gene table and start codon charts." },
@@ -461,12 +461,52 @@ export const proteinWalkthroughs: Record<string, WalkStep[]> = {
   ),
 };
 
+const MAP_TIP = { title: "Read the map", text: "Drag to move, Ctrl and scroll or pinch to zoom. Tap a feature, or a row in the table, for details." };
+
+export const genomeWalkthroughs: Record<string, WalkStep[]> = {
+  "gene-predict": seqTour(
+    "Gene prediction",
+    "Finds the protein-coding genes in a bacterial or archaeal genome with Prodigal.",
+    [
+      { title: "Just a FASTA", text: "Prodigal learns the genome's own codon and start codon patterns, so no other file is needed. Short contigs use its ready-made models." },
+      { title: "More features", text: "tRNA genes and CRISPR arrays can be found in the same run." },
+    ],
+    [
+      MAP_TIP,
+      { title: "Sort by start codon", text: "Open in ORF Sorter sends the genome and the new genes there, without GeneMark." },
+      SAVE_TIP,
+    ],
+    LOCAL,
+  ),
+  trna: seqTour(
+    "tRNA",
+    "Finds tRNA and tmRNA genes with ARAGORN.",
+    [
+      { title: "Fast", text: "A whole bacterial genome takes a few seconds." },
+      { title: "Anticodons", text: "Each tRNA is named by its amino acid and anticodon." },
+    ],
+    [MAP_TIP, SAVE_TIP],
+    LOCAL,
+  ),
+  crispr: seqTour(
+    "CRISPR",
+    "Finds CRISPR arrays with PILER-CR.",
+    [
+      { title: "Arrays", text: "Each array lists its repeat, the number of copies and the spacer length." },
+      { title: "Not every genome has one", text: "Many bacteria have no CRISPR array at all." },
+    ],
+    [MAP_TIP, SAVE_TIP],
+    LOCAL,
+  ),
+};
+
 const toolWalkthroughs: Record<string, WalkStep[]> = {
   "orf-sorter": orfSorterWalkthrough,
   search: searchWalkthrough,
   ...sequenceWalkthroughs,
   ...alignmentWalkthroughs,
   ...proteinWalkthroughs,
+  ...genomeWalkthroughs,
 };
 
 export type TourChoice = {

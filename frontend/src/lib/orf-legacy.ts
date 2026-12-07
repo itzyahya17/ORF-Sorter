@@ -1,6 +1,9 @@
 /** Paths served from the legacy ORF Sorter `web/` folder (same origin). */
 export const ORF_EMBED_PATH = "/orf-embed/";
 
+/** Session key with project file ids that ORF Sorter should analyse when it opens (set by Gene prediction). */
+export const ORF_OPEN_KEY = "bioloom-orf-open";
+
 export const ORF_ROOT_FILES = new Set([
   "sw.js",
   "py-worker.js",
