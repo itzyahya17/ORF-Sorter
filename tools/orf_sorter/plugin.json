@@ -1,0 +1,9 @@
+{
+  "id": "orf-sorter",
+  "name": "ORF Sorter",
+  "section": "Genomes",
+  "icon": "brand/icons/orf-sorter.svg",
+  "status": "ready",
+  "core": ["core.io", "core.analysis", "core.export", "core.structures"],
+  "api": "api.server"
+}

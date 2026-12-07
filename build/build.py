@@ -1,4 +1,4 @@
-import re, time, json, hashlib, base64, os
+import re, time, json, hashlib, base64, os, shutil
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W=os.path.join(R,'web')
 src=open(os.path.join(R,'app','orf_sorter_ui.html'),encoding='utf-8').read()
@@ -12,6 +12,25 @@ def rep(a,b,n=1):
 rep('<title>ORF Sorter</title>','<title>ORF Sorter - Sort genes by start codon</title>\n'+head)
 rep('</body>',tail+'</body>')
 open(W+'/index.html','w',encoding='utf-8').write(src)
+
+# Ship the Python packages the Pyodide worker needs (same code as desktop).
+shutil.copy2(os.path.join(R,'app','orf_sorter.py'), os.path.join(W,'orf_sorter.py'))
+shutil.copy2(os.path.join(R,'app','structure_map.json'), os.path.join(W,'structure_map.json'))
+pkg_files=[]
+for name in ('core','api','desktop'):
+    src_dir=os.path.join(R,name)
+    dst_dir=os.path.join(W,name)
+    if os.path.isdir(dst_dir):
+        shutil.rmtree(dst_dir)
+    shutil.copytree(src_dir,dst_dir,ignore=shutil.ignore_patterns('__pycache__','*.pyc','.pytest_cache'))
+    for root,_,files in os.walk(dst_dir):
+        for f in files:
+            if f.endswith('.py'):
+                rel=os.path.relpath(os.path.join(root,f),W).replace('\\','/')
+                pkg_files.append(rel)
+pkg_files.sort()
+open(os.path.join(W,'py-packages.json'),'w',encoding='utf-8').write(json.dumps(pkg_files))
+
 # hashes of the inline scripts for the CSP
 hs=["'sha256-%s'"%base64.b64encode(hashlib.sha256(m.encode()).digest()).decode() for m in re.findall(r'<script>([\s\S]*?)</script>',src)]
 API="https://rest.uniprot.org https://alphafold.ebi.ac.uk https://files.rcsb.org https://api.esmatlas.com"
@@ -42,6 +61,14 @@ hd="/*\n"+common+"""/
   Content-Security-Policy: default-src 'self'; script-src 'none'; style-src 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 /*.py
   Cache-Control: no-cache
+/core/*
+  Cache-Control: no-cache
+/api/*
+  Cache-Control: no-cache
+/desktop/*
+  Cache-Control: no-cache
+/py-packages.json
+  Cache-Control: no-cache
 """ % (page,page,worker)
 open(W+'/_headers','w',encoding='utf-8').write(hd)
-print(V,len(hs))
+print(V,len(hs),'py',len(pkg_files))

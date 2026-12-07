@@ -63,6 +63,7 @@ Read PROJECT_NOTES.md fully.
    - Never deploy, push, or delete anything without asking me first.
    - Test every change in the browser (and the desktop app when it is affected) before telling me it is done.
    - Quality bar for every tool: easy to use without reading docs, clean layout, works in light and dark mode, fast. No lag when typing, scrolling, switching tools or opening the app; long jobs run in a worker with a progress bar and never freeze the page; big results load in pages or virtual lists. Sharp icons and images (SVG or high resolution), nothing blurry.
+   - Everything works on phones and tablets too: responsive layout, touch friendly controls, no hover-only features, and heavy tools warn before large downloads on mobile data.
    - Every tool has its own small icon, in one consistent icon style across the app.
    - Every tool has a short walkthrough that plays the first time it is opened (general tips on how to use it, not settings). It can always be replayed.
    - At the end of every chat, update PROJECT_NOTES.md (what was done, what is next) and make a git commit.
@@ -137,6 +138,23 @@ Make the new workbench run as a Windows desktop app, the same way ORF Sorter doe
 5. Keep the safety check that refuses requests not coming from the app's own window.
 6. Test what you can here and tell me exactly what I need to test on Windows.
 7. Update PROJECT_NOTES.md and commit.
+```
+
+## Chat 3b: Mobile app and Google Play
+
+```
+Read PROJECT_NOTES.md and AGENTS.md.
+
+Make BioLoom work as a proper mobile app and prepare it for the Google Play Store.
+
+1. Check every page on phone sizes (360x800 and 412x915) and tablet size. Fix layout, touch targets, menus (sidebar becomes a drawer), and the 3D viewer controls for touch.
+2. Make the website a full installable PWA: manifest, icons, offline app shell, install prompt.
+3. Package it for Android as a Trusted Web Activity (Bubblewrap or PWABuilder), producing a signed .aab. Set up Digital Asset Links on the website so it opens without a browser bar.
+4. Keep the signing key safe: store it outside the repo, add it to .gitignore, and tell me where it is and that I must back it up (losing it means I can never update the app).
+5. Prepare the Play Store listing: short and full description, feature graphic, phone and tablet screenshots, privacy policy page on the website, content rating answers, data safety answers (files stay on the device).
+6. Check memory use on a mid-range phone and make heavy tools load only when used.
+7. Write the exact steps I must do myself in PROJECT_NOTES.md (Play Console account, closed testing, uploading the .aab).
+8. Update PROJECT_NOTES.md and commit.
 ```
 
 ## Chat 4: Search hub

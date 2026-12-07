@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Primer design">
+  <title>Primer design</title>
+  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 9 H14"/>
+    <path d="M10 15 H20"/>
+    <path d="M4 9 L6 7 M4 9 L6 11"/>
+    <path d="M20 15 L18 13 M20 15 L18 17"/>
+    <path d="M8 12 H16" stroke="#C9820A" stroke-dasharray="2 2"/>
+  </g>
+</svg>

@@ -1,4 +1,4 @@
-// Runs the ORF Sorter Python code (orf_sorter.py) in the browser with Pyodide.
+// Runs the ORF Sorter Python code in the browser with Pyodide.
 // "main" reads the files and makes the results, "struct" downloads the 3D structures,
 // so a slow download never holds up the rest of the app.
 const P = new URL(location.href).searchParams;
@@ -8,16 +8,34 @@ importScripts("https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js");
 
 let py, W;
 const sync = (pop) => new Promise((r) => py.FS.syncfs(pop, () => r()));
+
+async function fetchInto(path, dest) {
+  const r = await fetch(path + "?v=" + V);
+  if (!r.ok) throw new Error("Missing " + path + " (" + r.status + ")");
+  py.FS.mkdirTree(dest.slice(0, dest.lastIndexOf("/")) || "/");
+  py.FS.writeFile(dest, new Uint8Array(await r.arrayBuffer()));
+}
+
+async function fetchTree(manifestUrl) {
+  const r = await fetch(manifestUrl + "?v=" + V);
+  if (!r.ok) throw new Error("Missing package manifest");
+  const files = await r.json();
+  for (const f of files) {
+    await fetchInto("/" + f, "/app/" + f);
+  }
+}
+
 const boot = (async () => {
   py = await loadPyodide();
   // saved in the browser (IndexedDB) so history and downloaded structures are still there next time
   const keep = role === "main" ? "/app" : "/app/structure_cache";
   py.FS.mkdirTree(keep);
   try { py.FS.mount(py.FS.filesystems.IDBFS, {}, keep); await sync(true); } catch (e) {}
-  const files = ["orf_sorter.py", "web_glue.py"].concat(role === "struct" ? ["structure_map.json"] : []);
-  for (const f of files) {
-    const r = await fetch("/" + f + "?v=" + V);
-    py.FS.writeFile("/app/" + f, new Uint8Array(await r.arrayBuffer()));
+  await fetchInto("/orf_sorter.py", "/app/orf_sorter.py");
+  await fetchInto("/web_glue.py", "/app/web_glue.py");
+  await fetchTree("/py-packages.json");
+  if (role === "struct") {
+    await fetchInto("/structure_map.json", "/app/structure_map.json");
   }
   py.runPython("import sys; sys.path.insert(0, '/app'); import web_glue");
   W = py.pyimport("web_glue");

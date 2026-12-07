@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BioLoom logo">
+  <title>BioLoom</title>
+  <path d="M20 8 C12 20, 12 28, 20 32 C28 36, 28 44, 20 56" fill="none" stroke="#0E7C74" stroke-width="6" stroke-linecap="round"/>
+  <path d="M44 8 C52 20, 52 28, 44 32 C36 36, 36 44, 44 56" fill="none" stroke="#0E7C74" stroke-width="6" stroke-linecap="round"/>
+  <line x1="22" y1="18" x2="42" y2="18" stroke="#C9820A" stroke-width="4" stroke-linecap="round"/>
+  <line x1="22" y1="32" x2="42" y2="32" stroke="#C9820A" stroke-width="4" stroke-linecap="round"/>
+  <line x1="22" y1="46" x2="42" y2="46" stroke="#C9820A" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BioLoom app icon">
+  <title>BioLoom app icon</title>
+  <rect width="64" height="64" rx="14" fill="#0F3B39"/>
+  <path d="M20 10 C12 22, 12 28, 20 32 C28 36, 28 42, 20 54" fill="none" stroke="#2FB5A9" stroke-width="6" stroke-linecap="round"/>
+  <path d="M44 10 C52 22, 52 28, 44 32 C36 36, 36 42, 44 54" fill="none" stroke="#2FB5A9" stroke-width="6" stroke-linecap="round"/>
+  <line x1="22" y1="20" x2="42" y2="20" stroke="#E9A93A" stroke-width="4" stroke-linecap="round"/>
+  <line x1="22" y1="32" x2="42" y2="32" stroke="#E9A93A" stroke-width="4" stroke-linecap="round"/>
+  <line x1="22" y1="44" x2="42" y2="44" stroke="#E9A93A" stroke-width="4" stroke-linecap="round"/>
+</svg>

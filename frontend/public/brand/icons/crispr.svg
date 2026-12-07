@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="CRISPR">
+  <title>CRISPR</title>
+  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+<path d="M5 7 H9 V11 H5 Z"/>
+    <path d="M10 7 H14 V11 H10 Z" stroke="#C9820A"/>
+    <path d="M15 7 H19 V11 H15 Z"/>
+    <path d="M5 13 H9 V17 H5 Z" stroke="#C9820A"/>
+    <path d="M10 13 H14 V17 H10 Z"/>
+    <path d="M15 13 H19 V17 H15 Z" stroke="#C9820A"/>
+  </g>
+</svg>

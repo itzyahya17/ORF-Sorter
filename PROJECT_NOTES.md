@@ -4,24 +4,14 @@ Read this first before changing anything.
 
 ## Progress
 
-- Current chat step: Chat 1 done. Next: Chat 1b (project structure plan, then migrate ORF Sorter into it).
-- Done: Chat 0 checkup. Chat 1 name, logos, tool icons.
-- Name: **BioLoom** (kept by user). Also used by a biomedical image-text model (2025) and older BioByte Bio-Loom. Domains: `bioloom.com` and `bioloom.app` look taken; `bioloom.dev` looks free.
-- Logo: chose option A (helix weave). Options A/B/C and exports live under `brand/logos/`. Tool icons and style note under `brand/icons/`. Rebuild with `python brand/make_brand.py`.
-- Autopilot decisions from the user (do not re-ask):
-  - Logo: loom/weave that also reads as a DNA helix, geometric, sharp at 16px. No cartoon, no plain B, no lab glassware, no blurry gradients.
-  - Colours: keep ORF Sorter teal and amber, dark green sidebar, same dark mode.
-  - Agent may pick the final logo (all options kept) and approve its own structure plan (write it into this file).
-  - UI framework: agent picks Svelte or React and records why here.
-  - Prefer browser/WASM when it is fast and accurate; use EBI/NCBI APIs when the browser path is slow, inaccurate, or too large.
-  - Keep tool name "ORF Sorter" under Genomes.
-  - Cloudflare login: ask when needed. New Pages project for BioLoom later; `orf-sorter.pages.dev` redirects into the ORF Sorter tool; `/report` stays.
-  - Public APIs only for now; optional NCBI key and email setting later, not required.
-  - User will test Windows app and installer when asked with a clear checklist.
-  - Do not skip roadmap tools; if browser limits apply, ship the best version and note it.
-  - Learn: practical tips in tools plus step by step teaching in Learn.
-  - Stay on `*.pages.dev` for now.
-  - Fixed: AGENTS.md text rules, same fonts and calm look as ORF Sorter, full screen walkthrough (choices then tips), Walkthrough in sidebar, Settings only for settings, no needless scrolling, fast and sharp.
+- Current chat step: Chat 1b done. Next: Chat 2 (workbench shell website).
+- Done: Chat 0, Chat 1, Chat 1b (structure + ORF Sorter split into `core` / `api` / `desktop` / `frontend`).
+- Chat order ahead: 2 (shell) → 3 (Windows desktop) → **3b (mobile + Google Play)** → 4…12.
+- AGENTS.md now includes the phone/tablet rule (responsive, touch, no hover-only, warn before heavy mobile downloads).
+- Name: **BioLoom** (kept by user). Clash note: biomedical image-text model (2025) and older BioByte Bio-Loom. Domains: `bioloom.com` / `.app` look taken; `bioloom.dev` looks free.
+- Logo: option A helix weave in `brand/logos/`. Icons in `brand/icons/`. Rebuild: `python brand/make_brand.py`.
+- Checks this step: `pytest` 9 passed, CLI sample genome OK, desktop HTTP UI/ping/3Dmol OK, `python build/build.py` OK, Playwright smoke OK, `frontend` check+build OK.
+- Autopilot decisions (do not re-ask): keep teal/amber and ORF Sorter look; agent picks logo and structure; browser/WASM first; tool name "ORF Sorter" under Genomes; ask before Cloudflare login / deploy / push / delete; public APIs + optional NCBI key later; user tests Windows; do not skip tools; Learn = tips + teaching; stay on `*.pages.dev`; phone-friendly from now on.
 
 ## Brand (BioLoom)
 
@@ -44,25 +34,37 @@ Live:
 - Product report: https://orf-sorter.pages.dev/report
 - Windows app download page: https://orf-sorter.pages.dev/download
 
-## Repo layout
+## Project structure (approved)
+
+Simple words: science in `core`, HTTP in `api`, window/CLI in `desktop`, UI in `frontend`, each tool as a plugin under `tools/`. The old ORF Sorter site in `web/` stays until BioLoom replaces it.
+
+**UI framework: Svelte + Vite + TypeScript.** Why: smaller JS than React for a fast home screen, less boilerplate for a design system and per-tool folders, and Pyodide already does the heavy science so the UI should stay thin.
 
 ```
-app/
-  orf_sorter.py          the whole backend: parsing, analysis, local HTTP server, structure lookups, desktop window
-  orf_sorter_ui.html     the whole frontend (one file: HTML, CSS, JS)
-  3Dmol-min.js           3D viewer (BSD licence, file kept with its licence)
-  structure_map.json     gene -> structure source lookup for the sample genome
+core/                 Python science only (no UI). pytest in tests/
+api/                  Shared HTTP Handler (desktop + Pyodide)
+desktop/              CLI, Chromium window, shortcuts
+frontend/             BioLoom shell (Svelte). Chat 2 fills this out
+tools/orf_sorter/     Plugin manifest for ORF Sorter
+brand/                Logos and tool icons
+app/                  Legacy UI assets + thin orf_sorter.py entry
+  orf_sorter.py       Compatibility barrel (desktop, CLI, Pyodide import this)
+  orf_sorter_ui.html  Current ORF Sorter UI (kept working)
+  3Dmol-min.js        3D viewer
+  structure_map.json
   icons/
-web/
-  index.html             built file, do not edit by hand (see "Building the website")
-  sw.js                  service worker, relays /api/* requests to the page
-  py-worker.js           loads Pyodide 0.27.7 and runs orf_sorter.py in the browser
-  web_glue.py            adapts the desktop Handler to the browser (no threads, fetch via XHR)
-  download.html          Windows app download page
-  _headers               security headers + CSP (generated by build.py)
-  _redirects             /report -> the PDF
-LICENSE                  MIT
+web/                  Built legacy site (do not edit index.html by hand)
+  core/, api/, desktop/   Copied by build.py for Pyodide
+  py-packages.json
+  py-worker.js, web_glue.py, sw.js, download.html
+tests/                Unit tests for core
+e2e/                  Playwright smoke tests
+.github/workflows/ci.yml
+build/                build.py, installer.nsi, webhead/webtail
+sample_data/
 ```
+
+Chat 2 builds the workbench shell in `frontend/` and keeps this legacy `web/` ORF Sorter site working. Chat 3 wires desktop/installer to BioLoom. Chat 3b makes phone/tablet/PWA/Play Store packaging.
 
 ## How the two versions work
 
@@ -95,14 +97,9 @@ The installed app skips the "App folder" option and the old desktop shortcut log
 
 ## Roadmap (next big step)
 
-Grow ORF Sorter into a general bioinformatics workbench for sequences, genes, proteins and genomes (any organism, but no heavy read assembly or RNA-seq). ORF Sorter becomes one module.
+Grow ORF Sorter into BioLoom, a general bioinformatics workbench (any organism, but no heavy read assembly or RNA-seq). ORF Sorter becomes one Genomes tool.
 
-1. New name and structure: a shell app with sections, ORF Sorter as the Genomes section, plus a Projects layer so results pass between tools without downloading and re-uploading.
-2. Search hub: one search box across NCBI, UniProt, PDB, AlphaFold and Ensembl, results shown together.
-3. Sequence tools: translate, reverse complement, find ORFs, GC content, codon usage, restriction sites, primer design.
-4. Alignment and phylogeny: BLAST through the NCBI API, pairwise and multiple alignment, tree view and export.
-5. Proteins: structure, domains (InterPro API), properties, signal peptides.
-6. Genomes: gene prediction in the app (pyrodigal, check it runs in Pyodide), tRNA, CRISPR, resistance genes (CARD), operons, comparing two genomes.
+Chat order: 2 shell → 3 Windows desktop → **3b mobile app and Google Play** (PWA, TWA/Bubblewrap `.aab`, Play listing, privacy page, signing key outside the repo) → 4 Search → 5 Sequences → 6 Alignment → 7 Proteins → 8 gene prediction → 9 compare genomes → 9b coverage → 10 polish → 11 release → 12 accuracy checks for a paper.
 
 Each step should be tested and released on its own.
 

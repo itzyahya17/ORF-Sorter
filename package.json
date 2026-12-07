@@ -1,0 +1,13 @@
+{
+  "name": "bioloom",
+  "private": true,
+  "scripts": {
+    "test:e2e": "playwright test",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build",
+    "frontend:check": "npm --prefix frontend run check"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  }
+}

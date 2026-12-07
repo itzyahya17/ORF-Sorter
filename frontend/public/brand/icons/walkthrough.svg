@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Walkthrough">
+  <title>Walkthrough</title>
+  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="12" cy="12" r="8.5"/>
+    <path d="M10 9.5 L10 14.5 L15.5 12 Z" fill="#0E7C74" stroke="none"/>
+  </g>
+</svg>

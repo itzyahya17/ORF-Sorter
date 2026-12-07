@@ -1,0 +1,46 @@
+:root {
+  --bg: #f5f7fa;
+  --panel: #ffffff;
+  --ink: #16202a;
+  --ink2: #4a5866;
+  --ink3: #7b8794;
+  --rule: #dde3ea;
+  --std: #0e7c74;
+  --alt: #c9820a;
+  --side: #0f3b39;
+  --side2: #16504d;
+  --sidetx: #bfdad6;
+  --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --disp: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+}
+
+[data-theme="dark"] {
+  --bg: #12181f;
+  --panel: #18212a;
+  --ink: #e6ecf2;
+  --ink2: #aebac6;
+  --ink3: #7d8a97;
+  --rule: #2a3541;
+  --std: #2fb5a9;
+  --alt: #e9a93a;
+  --side: #0a1f1e;
+  --side2: #123331;
+  --sidetx: #9dc4bf;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--bg);
+}

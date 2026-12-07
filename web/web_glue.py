@@ -80,6 +80,8 @@ def _gene(self, num, strand, left, right, *a, **k):
 
 
 O.Gene.__init__ = _gene
+if hasattr(O, "_sync_web_patches"):
+    O._sync_web_patches()
 
 Handler, S, store = O.run_app(0, False)
 
