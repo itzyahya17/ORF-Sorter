@@ -10,6 +10,7 @@
   } from "../lib/desktop";
   import { applyThemePref, themePref, type ThemePref } from "../lib/theme";
   import { navigate } from "../lib/router";
+  import { EBI_DEFAULT_EMAIL, isEmail, savedEbiEmail, setEbiEmail } from "../lib/config";
   import FolderPicker from "./FolderPicker.svelte";
 
   let pref = $state<ThemePref>(themePref());
@@ -20,6 +21,17 @@
   let pickerOpen = $state(false);
   let pickerKind = $state<"projects" | "input" | "output">("projects");
   let cacheInfo = $state("");
+  let ebiEmail = $state(savedEbiEmail());
+  let ebiSaved = $state(false);
+  const ebiBad = $derived(ebiEmail.trim() !== "" && !isEmail(ebiEmail));
+
+  function saveEbiEmail() {
+    if (ebiBad) return;
+    setEbiEmail(ebiEmail);
+    ebiEmail = ebiEmail.trim();
+    ebiSaved = true;
+    setTimeout(() => (ebiSaved = false), 2000);
+  }
 
   const options: { v: ThemePref; t: string; d: string }[] = [
     { v: "light", t: "Light", d: "Bright background, best in daylight." },
@@ -108,6 +120,35 @@
         </button>
       {/each}
     </div>
+  </section>
+
+  <section>
+    <h2>Online jobs</h2>
+    <label class="field" for="ebi-email">
+      <b>Contact email for EBI jobs</b>
+      <span>
+        Optional. EBI (Clustal Omega, MUSCLE and BLAST) asks for an email with every job and writes to it only if a
+        job causes a problem. Leave it empty to use BioLoom's address, {EBI_DEFAULT_EMAIL}.
+      </span>
+    </label>
+    <div class="email">
+      <input
+        id="ebi-email"
+        type="email"
+        inputmode="email"
+        autocomplete="email"
+        placeholder={EBI_DEFAULT_EMAIL}
+        bind:value={ebiEmail}
+        aria-invalid={ebiBad}
+        onkeydown={(e) => e.key === "Enter" && saveEbiEmail()}
+      />
+      <button type="button" class="ghost" disabled={ebiBad} onclick={saveEbiEmail}>Save</button>
+    </div>
+    {#if ebiBad}
+      <p class="hint bad" role="alert">This does not look like an email address.</p>
+    {:else if ebiSaved}
+      <p class="hint" role="status">Saved. {ebiEmail ? "New EBI jobs use this address." : "New EBI jobs use BioLoom's address."}</p>
+    {/if}
   </section>
 
   {#if desktop && settings}
@@ -321,6 +362,39 @@
     color: var(--danger);
     padding: 10px 12px;
     border-radius: 8px;
+  }
+  .field {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .field span {
+    color: var(--ink2);
+    font-size: 13px;
+  }
+  .email {
+    display: flex;
+    gap: 8px;
+  }
+  .email input {
+    flex: 1;
+    min-width: 0;
+    background: var(--panel);
+    color: inherit;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font: inherit;
+  }
+  .email input[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+  .hint.bad {
+    color: var(--danger);
+    margin-top: 6px;
+  }
+  .email + .hint {
+    margin-top: 6px;
   }
   .copy {
     margin-top: 12px;

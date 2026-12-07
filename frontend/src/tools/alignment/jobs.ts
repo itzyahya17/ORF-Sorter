@@ -3,15 +3,10 @@
  * EBI answers web pages directly. NCBI BLAST does not (no CORS header), so it goes through the
  * desktop app's local server (/api/proxy), which only lets Blast.cgi through.
  */
+import { ebiEmail } from "../../lib/config";
 
 export const EBI_REST = "https://www.ebi.ac.uk/Tools/services/rest";
 export const NCBI_BLAST = "https://blast.ncbi.nlm.nih.gov/Blast.cgi";
-
-/**
- * EBI asks every job for a contact email. This is the app's address, not the user's.
- * Change it here if the project gets its own contact address.
- */
-export const EBI_EMAIL = "bioloom@yahya-automation.app";
 
 export class JobError extends Error {}
 
@@ -54,7 +49,7 @@ export function ebiErrorText(body: string): string {
 export type EbiTool = "clustalo" | "muscle" | "ncbiblast";
 
 export async function ebiSubmit(tool: EbiTool, params: Record<string, string>, signal: AbortSignal): Promise<string> {
-  const body = new URLSearchParams({ email: EBI_EMAIL, ...params });
+  const body = new URLSearchParams({ email: ebiEmail(), ...params });
   const res = await call(`${EBI_REST}/${tool}/run`, signal, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "text/plain" },
