@@ -29,14 +29,28 @@
     document.write('<plaintext style="display:none">');
     return;
   }
-  if (!navigator.serviceWorker.controller) {
-    // first visit: install the helper that hands /api/ requests to this page, then load again
+  function registerLegacy(){
     navigator.serviceWorker.addEventListener("controllerchange", function(){ location.reload() }, { once: true });
     navigator.serviceWorker.register("/sw.js").catch(function(){ say("ORF Sorter could not start here. Private windows sometimes block it, try a normal window.") });
     document.write('<plaintext style="display:none">');
+  }
+  if (!navigator.serviceWorker.controller) {
+    // Inside BioLoom the parent worker already relays /api/. Registering /sw.js would replace it.
+    if (window.parent !== window) {
+      var gaveUp = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function(){ if (!gaveUp) location.reload() }, { once: true });
+      setTimeout(function(){
+        if (navigator.serviceWorker.controller || gaveUp) return;
+        gaveUp = true;
+        registerLegacy();
+      }, 2000);
+      document.write('<plaintext style="display:none">');
+      return;
+    }
+    registerLegacy();
     return;
   }
-  navigator.serviceWorker.register("/sw.js");
+  if (window.parent === window) navigator.serviceWorker.register("/sw.js");
 
   var seq = 0, waiting = {}, ready = {}, onReady = {};
   function start(role){

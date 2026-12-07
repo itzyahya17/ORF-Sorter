@@ -2,6 +2,8 @@
   import { onMount } from "svelte";
   import ComingSoon from "./components/ComingSoon.svelte";
   import Home from "./components/Home.svelte";
+  import InstallPrompt from "./components/InstallPrompt.svelte";
+  import Privacy from "./components/Privacy.svelte";
   import Projects from "./components/Projects.svelte";
   import Settings from "./components/Settings.svelte";
   import Sidebar from "./components/Sidebar.svelte";
@@ -9,10 +11,9 @@
   import { getEnv, startDesktopHeartbeat } from "./lib/desktop";
   import { parsePath, routeTitle, type Route } from "./lib/router";
   import { APP_TOUR_KEY, hasSeen, walkthroughFor } from "./lib/walkthrough";
-  import OrfSorterPage from "./tools/orf-sorter/OrfSorterPage.svelte";
-
   let route = $state<Route>(parsePath());
   let menuOpen = $state(false);
+  let installOn = $state(false);
   let tourOpen = $state(false);
   let desktop = $state(false);
   let tour = $state(walkthroughFor("home"));
@@ -44,9 +45,11 @@
       desktop = env.desktop;
       if (env.desktop) stopHeartbeat = startDesktopHeartbeat();
       syncRoute();
-      const appTour = walkthroughFor("home", undefined, desktop);
-      tour = appTour;
-      if (!hasSeen(APP_TOUR_KEY) || (env.desktop && !env.tour_done)) tourOpen = true;
+      // The welcome tour comes first. The tool tour plays the next time the tool opens.
+      if (!hasSeen(APP_TOUR_KEY) || (env.desktop && !env.tour_done)) {
+        tour = walkthroughFor("home", undefined, desktop);
+        tourOpen = true;
+      }
     })();
     const onPop = () => syncRoute();
     window.addEventListener("popstate", onPop);
@@ -57,8 +60,8 @@
   });
 </script>
 
-<div class="shell">
-  <button type="button" class="menu" aria-label="Open menu" onclick={() => (menuOpen = true)}>
+<div class="shell" class:nav-open={menuOpen} class:install={installOn}>
+  <button type="button" class="menu" aria-label="Open menu" aria-expanded={menuOpen} onclick={() => (menuOpen = true)}>
     <span></span><span></span><span></span>
   </button>
 
@@ -71,8 +74,14 @@
       <Settings />
     {:else if route.name === "projects"}
       <Projects />
+    {:else if route.name === "privacy"}
+      <Privacy />
     {:else if route.name === "tool" && route.tool.id === "orf-sorter"}
-      <OrfSorterPage />
+      {#await import("./tools/orf-sorter/OrfSorterPage.svelte")}
+        <p class="boot">Opening ORF Sorter…</p>
+      {:then mod}
+        <mod.default />
+      {/await}
     {:else if route.name === "tool"}
       <ComingSoon tool={route.tool} />
     {:else}
@@ -91,6 +100,8 @@
   desktop={desktop}
   onClose={() => (tourOpen = false)}
 />
+
+<InstallPrompt onVisible={(open) => (installOn = open)} />
 
 <style>
   .shell {
@@ -117,8 +128,15 @@
     margin: 0 0 8px;
     font-family: var(--disp);
   }
-  .missing p {
+  .missing p,
+  .boot {
     color: var(--ink2);
+  }
+  .shell.nav-open main {
+    overflow: hidden;
+  }
+  .shell.install main {
+    padding-bottom: 108px;
   }
 
   @media (max-width: 860px) {
@@ -129,8 +147,8 @@
       display: grid;
       gap: 5px;
       position: fixed;
-      top: 12px;
-      left: 12px;
+      top: calc(12px + env(safe-area-inset-top));
+      left: calc(12px + env(safe-area-inset-left));
       z-index: 30;
       width: 44px;
       height: 44px;
@@ -142,12 +160,13 @@
     }
     .menu span {
       display: block;
+      width: 18px;
       height: 2px;
       background: var(--ink);
       border-radius: 1px;
     }
     main {
-      padding: 64px 16px 20px;
+      padding: calc(64px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
     }
     main.flush {
       padding-top: 64px;

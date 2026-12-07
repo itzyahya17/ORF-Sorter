@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "automation.yahya.bioloom",
+      "sha256_cert_fingerprints": [
+        "A7:E6:6C:01:49:FD:8A:52:2B:EE:CA:55:3A:92:06:D1:F3:0E:0B:C4:A2:EE:79:92:2A:BF:D2:37:CA:0D:46:BD"
+      ]
+    }
+  }
+]

@@ -406,4 +406,23 @@
   .btn:disabled {
     opacity: 0.55;
   }
+
+  @media (max-width: 640px) {
+    .tour {
+      padding: 0;
+    }
+    .tour-in {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      max-height: none;
+      border-radius: 0;
+    }
+    .tour-dots,
+    .tour-body,
+    .tour-f {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+  }
 </style>

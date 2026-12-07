@@ -502,5 +502,21 @@
       flex-wrap: wrap;
       justify-content: flex-end;
     }
+    h1 {
+      font-size: 26px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .create,
+    .rename,
+    .files li {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .files li .actions,
+    .file-actions {
+      justify-content: flex-start;
+    }
   }
 </style>

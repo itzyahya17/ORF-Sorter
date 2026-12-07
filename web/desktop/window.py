@@ -6,28 +6,35 @@ import sys
 import webbrowser
 
 
-def ensure_shortcut(here, desktop):
+def ensure_shortcut(here, desktop, script=None, name="BioLoom", ico=None, description=None):
     # makes the Desktop icon with Windows' own shortcut tool, pointing straight at pythonw.exe
     if not sys.platform.startswith("win") or not desktop or not os.path.isdir(desktop):
         return
-    import subprocess
     exe = sys.executable
     pw = os.path.join(os.path.dirname(exe), "pythonw.exe")
     if not os.path.isfile(pw):
         pw = exe
-    lnk = os.path.join(desktop, "ORF Sorter.lnk")
-    ico = os.path.join(here, "icons", "orf_sorter.ico")
-    script = os.path.join(here, "orf_sorter.py")
+    lnk = os.path.join(desktop, name + ".lnk")
+    if ico is None:
+        ico = os.path.join(here, "icons", "orf_sorter.ico")
+        brand_ico = os.path.join(os.path.dirname(here), "brand", "logos", "bioloom.ico")
+        if os.path.isfile(brand_ico):
+            ico = brand_ico
+    if script is None:
+        script = os.path.join(here, "orf_sorter.py")
+    if description is None:
+        description = name + " by Yahya Automation"
     q = lambda x: x.replace("'", "''")
     ps = ("$s=(New-Object -ComObject WScript.Shell).CreateShortcut('%s');$s.TargetPath='%s';"
           "$s.Arguments='\"%s\"';$s.WorkingDirectory='%s';$s.IconLocation='%s,0';"
-          "$s.Description='ORF Sorter by Yahya Automation';$s.WindowStyle=1;$s.Save()"
-          % (q(lnk), q(pw), q(script), q(here), q(ico)))
+          "$s.Description='%s';$s.WindowStyle=1;$s.Save()"
+          % (q(lnk), q(pw), q(script), q(os.path.dirname(script)), q(ico), q(description)))
     try:
         subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", ps],
                        creationflags=0x08000000, timeout=30, capture_output=True)
     except Exception:
         pass
+
 
 CHROMIUM = ("msedge.exe", "chrome.exe", "brave.exe", "vivaldi.exe", "chromium.exe")
 
@@ -49,9 +56,7 @@ def default_browser():
     return None
 
 
-def open_window(url):
-    import subprocess
-    import webbrowser
+def open_window(url, profile_name="bioloom"):
     # open as its own app window (no tabs or address bar). Edge comes with every Windows 10
     # and 11, so use it first and the app looks the same on every PC, then any other
     # Chromium browser (default one, Chrome)
@@ -71,7 +76,7 @@ def open_window(url):
         if exe and os.path.isfile(exe):
             # each browser gets its own window profile, they can't share one folder
             name = os.path.basename(exe).lower().replace(".exe", "")
-            profile = os.path.join(os.path.expanduser("~"), ".orf_sorter_window" + ("" if name == "msedge" else "_" + name))
+            profile = os.path.join(os.path.expanduser("~"), "." + profile_name + "_window" + ("" if name == "msedge" else "_" + name))
             # the window profile remembers the last window size, which beats --start-maximized, so forget it
             try:
                 import json as _j

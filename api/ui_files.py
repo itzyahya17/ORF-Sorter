@@ -5,7 +5,7 @@ import mimetypes
 import os
 
 
-SPA_PREFIXES = ("/settings", "/projects", "/tools/")
+SPA_PREFIXES = ("/settings", "/projects", "/privacy", "/tools/")
 
 
 def content_type(path: str) -> str:
@@ -16,6 +16,7 @@ def content_type(path: str) -> str:
         ".mjs": "application/javascript; charset=utf-8",
         ".css": "text/css; charset=utf-8",
         ".json": "application/json; charset=utf-8",
+        ".webmanifest": "application/manifest+json",
         ".svg": "image/svg+xml",
         ".png": "image/png",
         ".webp": "image/webp",

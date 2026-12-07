@@ -68,7 +68,7 @@ export const appWalkthrough: WalkStep[] = [
     bullets: [
       { title: "Home", text: "Open any tool from the cards. Coming soon tools are marked clearly." },
       { title: "Projects", text: "Save files and results into a project that every tool can use." },
-      { title: "Walkthrough", text: "Replay tips any time from the button in the left sidebar." },
+      { title: "Walkthrough", text: "Replay tips any time from Walkthrough in the menu." },
     ],
   },
   {
@@ -100,7 +100,7 @@ export const desktopAppWalkthrough: WalkStep[] = [
     bullets: [
       { title: "Home", text: "Open any tool from the cards. Coming soon tools are marked clearly." },
       { title: "Projects", text: "A folder on disk holds every project so tools can share files." },
-      { title: "Walkthrough", text: "Replay tips any time from the button in the left sidebar." },
+      { title: "Walkthrough", text: "Replay tips any time from Walkthrough in the menu." },
     ],
   },
   {

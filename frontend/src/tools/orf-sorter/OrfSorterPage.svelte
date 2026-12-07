@@ -9,13 +9,20 @@
     onProjectsChange,
     type ProjectFile,
   } from "../../lib/projects";
+  import { getEnv } from "../../lib/desktop";
+  import { needsMobileDataWarning } from "../../lib/network";
+  import { navigate } from "../../lib/router";
   import { ORF_EMBED_PATH } from "../../lib/orf-legacy";
+
+  const LOAD_KEY = "bioloom-orf-load";
 
   let files = $state<ProjectFile[]>([]);
   let projectId = $state<string | null>(null);
   let status = $state("");
   let panelOpen = $state(true);
   let iframeReady = $state(false);
+  let gateReady = $state(false);
+  let allowHeavy = $state(false);
 
   async function refresh() {
     projectId = getActiveProjectId();
@@ -27,11 +34,23 @@
   }
 
   onMount(() => {
-    void refresh();
+    void (async () => {
+      const env = await getEnv();
+      const agreed = sessionStorage.getItem(LOAD_KEY) === "1";
+      allowHeavy = env.desktop || agreed || !needsMobileDataWarning();
+      gateReady = true;
+      if (allowHeavy) await refresh();
+    })();
     return onProjectsChange(() => {
-      void refresh();
+      if (allowHeavy) void refresh();
     });
   });
+
+  function loadHeavy() {
+    sessionStorage.setItem(LOAD_KEY, "1");
+    allowHeavy = true;
+    void refresh();
+  }
 
   async function onSaveToProject(ev: Event) {
     const input = ev.currentTarget as HTMLInputElement;
@@ -74,6 +93,25 @@
   {/if}
 
   <div class="body">
+    {#if !gateReady}
+      <div class="frame-wrap">
+        <div class="boot">
+          <p>Opening ORF Sorter…</p>
+        </div>
+      </div>
+    {:else if !allowHeavy}
+      <div class="warn" role="region" aria-label="Large download">
+        <h2>This download is large</h2>
+        <p>
+          ORF Sorter downloads about 12 MB the first time so the science can run on this device. Later visits reuse the
+          saved copy. On mobile data that can take a while.
+        </p>
+        <div class="warn-actions">
+          <button type="button" class="primary" onclick={loadHeavy}>Load ORF Sorter</button>
+          <button type="button" class="ghost" onclick={() => navigate("/")}>Not now</button>
+        </div>
+      </div>
+    {:else}
     <div class="frame-wrap">
       {#if !iframeReady}
         <div class="boot">
@@ -87,6 +125,7 @@
         onload={() => (iframeReady = true)}
       ></iframe>
     </div>
+    {/if}
 
     {#if panelOpen}
       <aside class="files" aria-label="Project files">
@@ -240,12 +279,48 @@
     font-size: 12px;
   }
 
+  .warn {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .warn h2 {
+    margin: 0;
+    font-size: 16px;
+  }
+  .warn p {
+    margin: 0;
+    color: var(--ink2);
+    font-size: 14px;
+  }
+  .warn-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
   @media (max-width: 900px) {
     .tool.panel-open .body {
       grid-template-columns: 1fr;
     }
     iframe {
       min-height: 65vh;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .actions {
+      width: 100%;
+    }
+    .actions > * {
+      flex: 1 1 auto;
+      justify-content: center;
+      min-height: 44px;
     }
   }
 </style>

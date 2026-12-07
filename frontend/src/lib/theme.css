@@ -57,6 +57,26 @@ select {
   font: inherit;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+a,
+input,
+select,
+label {
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse), (max-width: 860px) {
+  button,
+  input,
+  select {
+    min-height: 44px;
+  }
+}
+
 button {
   cursor: pointer;
 }

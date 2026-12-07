@@ -36,6 +36,7 @@
   button {
     margin-top: 12px;
     width: fit-content;
+    min-height: 44px;
     background: var(--std);
     color: #fff;
     border: 0;

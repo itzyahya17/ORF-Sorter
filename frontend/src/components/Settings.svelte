@@ -9,6 +9,7 @@
     type AppSettings,
   } from "../lib/desktop";
   import { applyThemePref, themePref, type ThemePref } from "../lib/theme";
+  import { navigate } from "../lib/router";
   import FolderPicker from "./FolderPicker.svelte";
 
   let pref = $state<ThemePref>(themePref());
@@ -197,6 +198,7 @@
     {:else}
       <p>BioLoom by Yahya Automation. Science for ORF Sorter still runs in your browser with Pyodide. Nothing is uploaded.</p>
     {/if}
+    <p><a href="/privacy" onclick={(e) => { e.preventDefault(); navigate("/privacy"); }}>Privacy policy</a></p>
     <p class="copy">© Yahya Automation</p>
   </section>
 </div>
@@ -323,5 +325,19 @@
   .copy {
     margin-top: 12px;
     font-size: 13px;
+  }
+
+  @media (max-width: 560px) {
+    h1 {
+      font-size: 26px;
+    }
+    .row,
+    .folder {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .actions {
+      justify-content: flex-start;
+    }
   }
 </style>

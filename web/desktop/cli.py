@@ -1,10 +1,11 @@
 """Command line entry for ORF Sorter."""
 import argparse
 import os
+import re
 import sys
 
 from core.export import organism_name, report_text, save_results
-from core.io import load_files
+from core.io import detect_type, load_files
 from core.analysis import analyse
 
 

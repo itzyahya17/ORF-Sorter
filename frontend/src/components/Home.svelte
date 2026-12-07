@@ -87,7 +87,7 @@
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
     gap: 10px;
   }
   .card {
@@ -112,6 +112,7 @@
   }
   .name {
     font-weight: 650;
+    padding-right: 78px;
   }
   .blurb {
     grid-column: 2;

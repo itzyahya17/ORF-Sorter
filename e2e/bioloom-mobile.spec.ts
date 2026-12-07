@@ -1,0 +1,74 @@
+import { test, expect } from "@playwright/test";
+
+test.describe("BioLoom phone layout", () => {
+  test.use({
+    baseURL: "http://127.0.0.1:5173",
+    viewport: { width: 360, height: 800 },
+  });
+
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("bioloom-tour", "1");
+      localStorage.setItem("bioloom-tour-orf-sorter", "1");
+      localStorage.setItem("bioloom-install-dismiss", "1");
+    });
+  });
+
+  test("menu opens and pages fit the screen", async ({ page }) => {
+    const pages = ["/", "/settings", "/projects", "/privacy"];
+    for (const path of pages) {
+      await page.goto(path);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+      );
+      expect(overflow, path).toBe(false);
+    }
+    await page.setViewportSize({ width: 412, height: 915 });
+    await page.goto("/");
+    const widePhone = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    );
+    expect(widePhone).toBe(false);
+    await page.goto("/");
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(page.getByRole("button", { name: "Settings" })).toBeVisible();
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Settings" })).toBeHidden();
+  });
+
+  test("ORF Sorter warns before the large download", async ({ page }) => {
+    await page.goto("/tools/orf-sorter");
+    await expect(page.getByRole("heading", { name: "This download is large" })).toBeVisible();
+    await expect(page.locator('iframe[title="ORF Sorter"]')).toHaveCount(0);
+  });
+
+  test("privacy policy is linked from settings", async ({ page }) => {
+    await page.goto("/settings");
+    await page.getByRole("link", { name: "Privacy policy" }).click();
+    await expect(page.getByRole("heading", { name: "Privacy policy" })).toBeVisible();
+  });
+});
+
+test.describe("BioLoom tablet layout", () => {
+  test.use({
+    baseURL: "http://127.0.0.1:5173",
+    viewport: { width: 768, height: 1024 },
+  });
+
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("bioloom-tour", "1");
+      localStorage.setItem("bioloom-install-dismiss", "1");
+    });
+  });
+
+  test("home fits a tablet", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "BioLoom" })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    );
+    expect(overflow).toBe(false);
+  });
+});

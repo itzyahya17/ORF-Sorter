@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import type { Route } from "../lib/router";
   import { navigate } from "../lib/router";
   import { SECTION_ORDER } from "../lib/tools";
@@ -15,6 +16,16 @@
     onClose?: () => void;
   } = $props();
 
+  let narrow = $state(false);
+
+  onMount(() => {
+    const mq = window.matchMedia("(max-width: 860px)");
+    const sync = () => (narrow = mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  });
+
   function go(path: string) {
     navigate(path);
     onClose?.();
@@ -29,10 +40,11 @@
   <button type="button" class="scrim" aria-label="Close menu" onclick={() => onClose?.()}></button>
 {/if}
 
-<aside class:open>
+<aside class:open aria-hidden={narrow && !open ? true : undefined}>
   <div class="brand">
     <img src="/brand/logos/bioloom-app.svg" width="28" height="28" alt="" />
     <span>BioLoom</span>
+    <button type="button" class="close-nav" onclick={() => onClose?.()}>Close</button>
   </div>
 
   <nav aria-label="Main">
@@ -81,6 +93,12 @@
   <p class="copy">© Yahya Automation</p>
 </aside>
 
+<svelte:window
+  onkeydown={(e) => {
+    if (e.key === "Escape" && open) onClose?.();
+  }}
+/>
+
 <style>
   .scrim {
     display: none;
@@ -104,6 +122,16 @@
     font-size: 18px;
     font-weight: 600;
     padding: 2px 6px;
+  }
+  .close-nav {
+    display: none;
+    margin-left: auto;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
   }
   nav {
     display: flex;
@@ -170,6 +198,16 @@
     }
     aside.open {
       transform: translateX(0);
+      visibility: visible;
+    }
+    aside:not(.open) {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .close-nav {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
     }
   }
 </style>

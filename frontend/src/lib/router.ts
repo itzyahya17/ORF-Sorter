@@ -4,6 +4,7 @@ export type Route =
   | { name: "home" }
   | { name: "settings" }
   | { name: "projects" }
+  | { name: "privacy" }
   | { name: "tool"; tool: ToolDef }
   | { name: "unknown" };
 
@@ -18,6 +19,7 @@ export function parsePath(pathname: string = location.pathname): Route {
   if (path === "/" || path === "") return { name: "home" };
   if (path === "/settings") return { name: "settings" };
   if (path === "/projects") return { name: "projects" };
+  if (path === "/privacy") return { name: "privacy" };
   if (path.startsWith("/tools/")) {
     const id = path.slice("/tools/".length).split("/")[0];
     const tool = getTool(id);
@@ -42,6 +44,7 @@ export function routeTitle(route: Route): string {
   if (route.name === "home") return "BioLoom";
   if (route.name === "settings") return "Settings · BioLoom";
   if (route.name === "projects") return "Projects · BioLoom";
+  if (route.name === "privacy") return "Privacy · BioLoom";
   if (route.name === "tool") return `${route.tool.name} · BioLoom`;
   return "BioLoom";
 }

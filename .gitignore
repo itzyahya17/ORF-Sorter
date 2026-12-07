@@ -27,3 +27,8 @@ test-results/
 # installer staging
 build/stage/
 
+# Android build output. The upload key lives outside the repo, in %USERPROFILE%\.bioloom\android\
+android/twa/
+*.aab
+*.apk
+

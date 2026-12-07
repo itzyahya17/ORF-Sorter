@@ -42,7 +42,7 @@ export async function getEnv(force = false): Promise<DesktopEnv> {
   if (pending && !force) return pending;
   pending = (async () => {
     try {
-      const r = await fetch("/api/env");
+      const r = await fetch("/api/env", { signal: AbortSignal.timeout(4000) });
       if (!r.ok) {
         cached = browserEnv;
         return cached;

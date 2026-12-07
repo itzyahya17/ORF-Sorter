@@ -4,9 +4,26 @@ Read this first before changing anything.
 
 ## Progress
 
-- Current chat step: Chat 3 done. Next: Chat 3b (mobile app and Google Play for BioLoom).
-- Done: Chat 0, Chat 1, Chat 1b, Chat 2 (shell), Chat 3 (Windows desktop app and installer).
-- Chat order ahead: **3b (mobile + Google Play)** → 4…12.
+- Current chat step: Chat 3b done except the final `.aab` build (waits for the user to accept the Android SDK licence). Next: Chat 4 (Search hub).
+- Done: Chat 0, Chat 1, Chat 1b, Chat 2 (shell), Chat 3 (Windows desktop app and installer), Chat 3b (mobile + Play prep).
+- Chat order ahead: **4 Search** → 5…12.
+- Chat 3b delivered:
+  - Phone and tablet layout: sidebar becomes a drawer ("Open menu"), pages fit 360, 412 and 768 wide. Tests in `e2e/bioloom-mobile.spec.ts`.
+  - PWA: `frontend/public/manifest.webmanifest`, maskable icons, offline shell worker `bioloom-sw.js`, install prompt (`InstallPrompt.svelte`).
+  - ORF Sorter waits for a tap before its 12 MB download on phones or mobile data (`lib/network.ts`).
+  - Privacy page at `/privacy`, linked from Settings.
+  - Android TWA: `android/build_aab.py` makes the upload key in `%USERPROFILE%\.bioloom\android\` (outside the repo), writes `frontend/public/.well-known/assetlinks.json`, and builds `android/BioLoom.aab` with Bubblewrap. The Android project is built in `%USERPROFILE%\.bioloom\android\twa` because Gradle breaks on the brackets in the repo path.
+  - Play listing text, content rating and data safety answers: `play/STORE_LISTING.md`. Graphics: `play/graphics/`.
+  - Fixed: opening a tool link straight away showed the welcome tour under the tool's key.
+- Checks Chat 3b: `pytest` 15 passed, svelte-check 0 errors, Playwright 9 passed (shell, mobile, tablet, legacy embed), checked in the browser at 375 wide in light and dark.
+- Steps you must do yourself (Google Play):
+  1. Back up `%USERPROFILE%\.bioloom\android\bioloom-upload.keystore` and `keystore-password.txt` somewhere safe (USB stick and a password manager). Losing them means you cannot update the app.
+  2. Bubblewrap needs Google's Android SDK licence accepted. Read and accept it yourself, then run `python android/build_aab.py`. Output: `android/BioLoom.aab`.
+  3. Deploy the site (it must serve `/.well-known/assetlinks.json` and `/privacy`). Ask the agent to deploy.
+  4. Create a Google Play Console developer account (one-time 25 USD fee, identity check).
+  5. Create the app "BioLoom", fill the listing from `play/STORE_LISTING.md`, upload graphics from `play/graphics/`.
+  6. Testing > Closed testing: create a track, add testers by email, upload `android/BioLoom.aab`. New personal accounts need 12 testers for 14 days before production.
+  7. After the first upload, copy the App signing SHA-256 from Play Console into `assetlinks.json` next to the upload key, and redeploy.
 - Chat 3 delivered:
   - Desktop launcher serves the built BioLoom shell from `frontend/dist` (Edge app window, ping/bye watchdog, Host/Origin check kept).
   - ORF Sorter embed on desktop uses native `app/orf_sorter_ui.html` at `/orf-embed/` (same Python API, no Pyodide).
