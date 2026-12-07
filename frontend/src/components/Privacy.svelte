@@ -18,10 +18,26 @@
       <li>The sample genome: NCBI, the first time you load it in the browser.</li>
       <li>
         Search, multiple alignment and BLAST: the sequences or search words you send go to NCBI, UniProt, RCSB PDB,
-        AlphaFold DB, Ensembl or EBI. EBI jobs also carry a contact email, BioLoom's own unless you set yours in Settings.
+        AlphaFold DB, Ensembl or EBI.
+      </li>
+      <li>
+        Proteins: a protein you check for domains goes to InterPro at EBI, one you check for a signal peptide goes to
+        Phobius at EBI, and one you fold from a sequence goes to ESMFold.
       </li>
     </ul>
-    <p>BioLoom does not add an account, analytics, or ads to those requests.</p>
+    <p>
+      EBI jobs also carry a contact email, BioLoom's own unless you set yours in Settings. BioLoom does not add an
+      account, analytics, or ads to any of these requests.
+    </p>
+  </section>
+
+  <section>
+    <h2>Cookies and storage</h2>
+    <p>
+      BioLoom sets no cookies and uses no tracking. It saves your settings (such as the theme and which walkthroughs
+      you have seen) and your projects in this browser's own storage, so they are still there next time. Nothing in
+      that storage is sent anywhere. Clearing the site data in your browser removes it.
+    </p>
   </section>
 
   <section>

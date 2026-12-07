@@ -63,7 +63,7 @@ Read this first before changing anything.
   - Phone and tablet layout: sidebar becomes a drawer ("Open menu"), pages fit 360, 412 and 768 wide. Tests in `e2e/bioloom-mobile.spec.ts`.
   - PWA: `frontend/public/manifest.webmanifest`, maskable icons, offline shell worker `bioloom-sw.js`, install prompt (`InstallPrompt.svelte`).
   - ORF Sorter waits for a tap before its 12 MB download on phones or mobile data (`lib/network.ts`).
-  - Privacy page at `/privacy`, linked from Settings.
+  - Privacy page at `/privacy`, linked from Settings. No cookie banner or "accept" step is needed: BioLoom sets no cookies and has no analytics or sign-in, only on-device storage of settings and projects (2026-12-08: page now says so, and lists InterPro, Phobius and ESMFold).
   - Android TWA: `android/build_aab.py` makes the upload key in `%USERPROFILE%\.bioloom\android\` (outside the repo), writes `frontend/public/.well-known/assetlinks.json`, and builds `android/BioLoom.aab` with Bubblewrap. The Android project is built in `%USERPROFILE%\.bioloom\android\twa` because Gradle breaks on the brackets in the repo path.
   - Play listing text, content rating and data safety answers: `play/STORE_LISTING.md`. Graphics: `play/graphics/`.
   - Fixed: opening a tool link straight away showed the welcome tour under the tool's key.
