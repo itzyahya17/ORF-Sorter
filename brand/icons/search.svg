@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Search">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Search">
   <title>Search</title>
-  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="11" cy="11" r="6.5"/>
-    <path d="M16.5 16.5 L20 20"/>
-  </g>
+  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
+  <circle cx="21" cy="21" r="9.5" fill="none" stroke="#0E7C74" stroke-width="5"/>
+  <path d="M28.5 28.5 L37 37" stroke="#D98E0F" stroke-width="5.5" stroke-linecap="round"/>
 </svg>

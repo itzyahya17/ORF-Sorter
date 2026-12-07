@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Codon usage">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Codon usage">
   <title>Codon usage</title>
-  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-<path d="M5 18 V7 H8 V18"/>
-    <path d="M10 18 V11 H13 V18"/>
-    <path d="M15 18 V5 H18 V18" stroke="#C9820A"/>
-  </g>
+  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
+  <rect x="9" y="24" width="6.5" height="14" rx="2" fill="#0E7C74"/>
+  <rect x="17.5" y="12" width="6.5" height="26" rx="2" fill="#085E57"/>
+  <rect x="26" y="28" width="6.5" height="10" rx="2" fill="#D98E0F"/>
+  <rect x="34.5" y="18" width="6.5" height="20" rx="2" fill="#0E7C74"/>
 </svg>

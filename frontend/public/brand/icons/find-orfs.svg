@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Find ORFs">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Find ORFs">
   <title>Find ORFs</title>
-  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-<path d="M4 12 H20"/>
-    <rect x="7" y="9" width="10" height="6" rx="1" stroke="#C9820A"/>
-    <path d="M7 12 H9 M15 12 H17"/>
-  </g>
+  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
+  <rect x="8" y="21" width="32" height="6" rx="3" fill="#9FD3CB"/>
+  <rect x="13" y="19" width="22" height="10" rx="3" fill="#0E7C74"/>
+  <rect x="10" y="14" width="5.5" height="20" rx="2.5" fill="#D98E0F"/>
+  <rect x="33" y="14" width="5.5" height="20" rx="2.5" fill="#085E57"/>
 </svg>

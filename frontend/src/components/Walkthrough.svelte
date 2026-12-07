@@ -115,7 +115,7 @@
         {#if current.kind === "info"}
           <div class="hero">
             {#if icon}
-              <span class="tool-icon"><img src={icon} width="40" height="40" alt="" /></span>
+              <span class="tool-icon"><img src={icon} width="64" height="64" alt="" /></span>
             {:else}
               <img src="/brand/logos/bioloom-app.svg" width="64" height="64" alt="" />
             {/if}
@@ -296,8 +296,6 @@
     place-items: center;
     width: 64px;
     height: 64px;
-    border-radius: 16px;
-    background: color-mix(in srgb, var(--std) 12%, var(--panel));
   }
   .feat,
   .tips {

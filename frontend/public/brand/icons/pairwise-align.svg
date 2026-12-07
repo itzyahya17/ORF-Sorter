@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Pairwise alignment">
-  <title>Pairwise alignment</title>
-  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-<path d="M4 8 H20"/>
-    <path d="M4 16 H20"/>
-    <path d="M8 8 V16 M12 8 V16 M16 8 V16" stroke="#C9820A"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Pairwise align">
+  <title>Pairwise align</title>
+  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
+  <rect x="8" y="11" width="32" height="8" rx="4" fill="#0E7C74"/>
+  <rect x="8" y="29" width="13" height="8" rx="4" fill="#085E57"/>
+  <rect x="27" y="29" width="13" height="8" rx="4" fill="#085E57"/>
+  <path d="M13 22 V26 M18 22 V26 M30 22 V26 M35 22 V26" stroke="#D98E0F" stroke-width="3" stroke-linecap="round"/>
 </svg>

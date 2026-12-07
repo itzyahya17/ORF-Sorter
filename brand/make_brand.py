@@ -1,4 +1,8 @@
-"""Make BioLoom logo options, chosen exports, and tool icons."""
+"""Line icons for the sidebar (home, projects, settings, walkthrough) and "coming soon".
+
+The logo now comes from brand/make_logo.py and the tool icons from brand/make_icons.py.
+The old logo drawing code below is kept for reference only; main() no longer writes it.
+"""
 from __future__ import annotations
 
 import math
@@ -342,34 +346,13 @@ def raster_icon(name: str, size: int = 64) -> Image.Image:
     return img
 
 
+NAV_ICONS = {"home", "projects", "settings", "walkthrough", "coming-soon"}
+
+
 def main():
-    write(LOGOS / "option-a-helix-weave.svg", OPTION_A)
-    write(LOGOS / "option-b-loom-grid.svg", OPTION_B)
-    write(LOGOS / "option-c-twisted-ribbon.svg", OPTION_C)
-    write(LOGOS / "bioloom.svg", CHOSEN)
-    write(LOGOS / "bioloom-app.svg", APP_TILE)
-
-    # PNG sizes + favicon + Windows ico from chosen mark
-    for n in (16, 32, 64, 192, 256, 512):
-        draw_logo_a(n, tile=False).save(LOGOS / f"bioloom-{n}.png")
-        draw_logo_a(n, tile=True).save(LOGOS / f"bioloom-app-{n}.png")
-    draw_logo_a(32, tile=True).save(LOGOS / "favicon.png")
-    save_ico(LOGOS / "favicon.ico", draw_logo_a, tile=True)
-    save_ico(LOGOS / "bioloom.ico", draw_logo_a, tile=True)
-
-    write(ICONS / "ICON_STYLE.md", """
-# BioLoom tool icon style
-
-- Canvas: 24x24 viewBox, about 2px padding.
-- Stroke: 1.75px, round caps and joins.
-- Colour: teal `#0E7C74` for the main shape, amber `#C9820A` only for a second cue.
-- Corners: slight rounding on filled blocks (rx about 1).
-- No fills except small solid dots or a single amber highlight block.
-- Must stay clear at 16px. Prefer 2 to 4 strokes, not dense detail.
-- One metaphor per tool. No letters inside icons.
-""")
-
     for key, (label, body) in ICONS_SPEC.items():
+        if key not in NAV_ICONS:
+            continue
         # fix accidental wrong param name if any
         write(ICONS / f"{key}.svg", f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="{label}">
   <title>{label}</title>
@@ -378,8 +361,7 @@ def main():
   </g>
 </svg>""")
 
-    print("logos:", len(list(LOGOS.glob("*"))))
-    print("icons:", len(list(ICONS.glob("*.svg"))))
+    print("nav icons:", len(NAV_ICONS))
 
 
 if __name__ == "__main__":

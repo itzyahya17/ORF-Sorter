@@ -36,7 +36,7 @@
 <div class="seqtool">
   <section class="controls" aria-label="Input and options">
     <header>
-      {#if tool}<img src={tool.icon} width="24" height="24" alt="" />{/if}
+      {#if tool}<img src={tool.icon} width="34" height="34" alt="" />{/if}
       <div>
         <h1>{tool?.name}</h1>
         <p>{tool?.blurb}</p>
@@ -87,7 +87,8 @@
     align-items: flex-start;
   }
   header img {
-    margin-top: 3px;
+    margin-top: 1px;
+    flex-shrink: 0;
   }
   h1 {
     margin: 0;

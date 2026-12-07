@@ -1,9 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Reverse complement">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Reverse complement">
   <title>Reverse complement</title>
-  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-<path d="M5 8 H15"/>
-    <path d="M12 5 L15 8 L12 11"/>
-    <path d="M19 16 H9"/>
-    <path d="M12 13 L9 16 L12 19"/>
-  </g>
+  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
+  <path d="M10 17 H30" stroke="#0E7C74" stroke-width="5" stroke-linecap="round"/>
+  <path d="M29 10 L38 17 L29 24 Z" fill="#0E7C74" stroke="#0E7C74" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M38 31 H18" stroke="#D98E0F" stroke-width="5" stroke-linecap="round"/>
+  <path d="M19 24 L10 31 L19 38 Z" fill="#D98E0F" stroke="#D98E0F" stroke-width="2" stroke-linejoin="round"/>
 </svg>

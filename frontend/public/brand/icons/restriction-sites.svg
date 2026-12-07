@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Restriction sites">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Restriction sites">
   <title>Restriction sites</title>
-  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-<path d="M4 12 H20"/>
-    <path d="M9 8 L9 16" stroke="#C9820A"/>
-    <path d="M15 8 L15 16" stroke="#C9820A"/>
-    <path d="M9 8 L11 10 M9 16 L11 14 M15 8 L13 10 M15 16 L13 14" stroke="#C9820A"/>
-  </g>
+  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
+  <rect x="7" y="16" width="16" height="9" rx="3" fill="#0E7C74"/>
+  <rect x="25" y="23" width="16" height="9" rx="3" fill="#0E7C74"/>
+  <rect x="7" y="27" width="12" height="5" rx="2.5" fill="#9FD3CB"/>
+  <rect x="29" y="16" width="12" height="5" rx="2.5" fill="#9FD3CB"/>
+  <path d="M24 9 V39" stroke="#D98E0F" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="4 4"/>
 </svg>

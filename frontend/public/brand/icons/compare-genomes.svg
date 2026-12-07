@@ -1,12 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Compare genomes">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Compare genomes">
   <title>Compare genomes</title>
-  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-<path d="M4 8 H11"/>
-    <path d="M4 12 H11"/>
-    <path d="M4 16 H11"/>
-    <path d="M13 8 H20"/>
-    <path d="M13 12 H20"/>
-    <path d="M13 16 H20"/>
-    <path d="M11.5 6 V18" stroke="#C9820A"/>
-  </g>
+  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
+  <path d="M14 18 H21 L34 30 H27 Z" fill="#D98E0F" fill-opacity="0.8"/>
+  <rect x="8" y="11" width="32" height="7" rx="3.5" fill="#0E7C74"/>
+  <rect x="8" y="30" width="32" height="7" rx="3.5" fill="#085E57"/>
 </svg>

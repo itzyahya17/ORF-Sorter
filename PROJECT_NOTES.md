@@ -82,11 +82,11 @@ Read this first before changing anything.
 
 - Publisher: Yahya Automation. Copyright: `© Yahya Automation`.
 - Colours: teal `#0E7C74`, amber `#C9820A`, sidebar `#0F3B39` (same family as ORF Sorter).
-- Chosen logo: `brand/logos/bioloom.svg` (helix weave). App tile: `brand/logos/bioloom-app.svg`.
-- Also kept: `option-a-helix-weave.svg`, `option-b-loom-grid.svg`, `option-c-twisted-ribbon.svg`.
-- Exports: PNG 16/32/64/192/256/512, `favicon.ico`, `bioloom.ico`, `favicon.png`.
-- Icon style: 24x24 viewBox, 1.75 stroke, round caps, teal main / amber accent. See `brand/icons/ICON_STYLE.md`.
-- Tool icons: search, home, settings, projects, walkthrough, reverse-complement, translate, find-orfs, gc-content, codon-usage, restriction-sites, primer-design, sequence-stats, pairwise-align, multiple-align, blast, tree, structure, protein-props, domains, signal-peptide, orf-sorter, gene-predict, trna, crispr, resistance, compare-genomes, rna-structure, ncrna, scoring-matrix, align-algorithms, dot-plot, pubmed, coming-soon.
+- Logo (chosen by the user on 2026-12-08): "Bloom", six white and mint petals around an amber centre on a teal `#0E7C74` tile, flat and bold like the ORF Sorter icon. `python brand/make_logo.py` writes the SVG masters (`bioloom-app.svg`, `bioloom-app-small.svg` for 16 to 32 px, `bioloom.svg` flower only for light backgrounds, `bioloom-maskable.svg` for Android) and renders every PNG (16 to 1024), `favicon.png`, `favicon.ico`, `bioloom.ico` and `app/icons/bioloom.ico` with Chromium (`brand/render_svg.mjs`). Then run `python play/make_graphics.py` (Play feature graphic) and `python build/make_installer_art.py` (installer bitmaps).
+- The Android app bundle still has the old icon until `android/BioLoom.aab` is rebuilt, which needs the new icons online first (bubblewrap reads `iconUrl` from the deployed site).
+- Old logo options (`option-a-helix-weave.svg`, `option-b-loom-grid.svg`, `option-c-twisted-ribbon.svg`) are still in `brand/logos`; not used.
+- Tool icons: small tiles (48 viewBox, pale mint tile, one bold teal picture with one amber cue), made by `python brand/make_icons.py`. ORF Sorter keeps a solid teal tile with its ring. Shown at 34 px on cards and tool headers, 64 px in walkthroughs. Check them with `node brand/icon_sheet.mjs brand/icons out.png`. See `brand/icons/ICON_STYLE.md`.
+- Sidebar icons (home, projects, settings, walkthrough) and coming-soon stay thin line icons from `python brand/make_brand.py`.
 
 ## What it is
 

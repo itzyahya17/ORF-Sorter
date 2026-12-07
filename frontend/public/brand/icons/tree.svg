@@ -1,11 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Phylogenetic tree">
-  <title>Phylogenetic tree</title>
-  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-<path d="M4 12 H10"/>
-    <path d="M10 6 V18"/>
-    <path d="M10 6 H16 M10 12 H16 M10 18 H16"/>
-    <circle cx="18" cy="6" r="1.6" fill="#C9820A" stroke="#C9820A"/>
-    <circle cx="18" cy="12" r="1.6" fill="#C9820A" stroke="#C9820A"/>
-    <circle cx="18" cy="18" r="1.6" fill="#C9820A" stroke="#C9820A"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Tree">
+  <title>Tree</title>
+  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
+  <path d="M9 24 H18 M18 13 V35 M18 13 H31 M18 35 H25 M25 29 V40 M25 29 H34 M25 40 H34" fill="none" stroke="#0E7C74" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="34" cy="13" r="4.5" fill="#D98E0F"/>
 </svg>

@@ -28,14 +28,14 @@
         {#each sections[section] as tool}
           {#if tool.status === "ready"}
             <button type="button" class="card ready" onclick={() => openTool(tool)}>
-              <img src={tool.icon} width="24" height="24" alt="" />
+              <img src={tool.icon} width="34" height="34" alt="" />
               <span class="name">{tool.name}</span>
               <span class="blurb">{tool.blurb}</span>
               <span class="badge">Open</span>
             </button>
           {:else}
             <div class="card soon" aria-disabled="true">
-              <img src={tool.icon} width="24" height="24" alt="" />
+              <img src={tool.icon} width="34" height="34" alt="" />
               <span class="name">{tool.name}</span>
               <span class="blurb">{tool.blurb}</span>
               <span class="badge muted">Coming soon</span>
@@ -98,7 +98,7 @@
     border-radius: var(--radius);
     padding: 14px;
     display: grid;
-    grid-template-columns: 24px 1fr;
+    grid-template-columns: 34px 1fr;
     grid-template-rows: auto auto;
     column-gap: 10px;
     row-gap: 4px;

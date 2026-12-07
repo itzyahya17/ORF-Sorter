@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Translate">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Translate">
   <title>Translate</title>
-  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-<path d="M5 6 H19"/>
-    <path d="M9 6 V10 C9 13 11 15 14 16"/>
-    <path d="M7 18 H17" stroke="#C9820A"/>
-    <path d="M12 16 V18" stroke="#C9820A"/>
-  </g>
+  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
+  <rect x="8" y="9" width="9" height="9" rx="2.5" fill="#0E7C74"/>
+  <rect x="19.5" y="9" width="9" height="9" rx="2.5" fill="#085E57"/>
+  <rect x="31" y="9" width="9" height="9" rx="2.5" fill="#0E7C74"/>
+  <path d="M24 22 V29" stroke="#9FD3CB" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="24" cy="35" r="5.5" fill="#D98E0F"/>
 </svg>

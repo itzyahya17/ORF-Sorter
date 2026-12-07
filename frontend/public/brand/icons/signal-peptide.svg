@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Signal peptides">
-  <title>Signal peptides</title>
-  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-<path d="M4 12 H20"/>
-    <path d="M4 12 C6 8, 9 8, 11 12 C13 16, 16 16, 20 12" stroke="#C9820A"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Signal peptide">
+  <title>Signal peptide</title>
+  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
+  <rect x="7" y="19" width="34" height="3.5" rx="1.75" fill="#D98E0F"/>
+  <rect x="7" y="26" width="34" height="3.5" rx="1.75" fill="#D98E0F"/>
+  <path d="M24 7 C 31 12, 17 17, 24 24 C 31 31, 17 36, 24 41" fill="none" stroke="#0E7C74" stroke-width="4.5" stroke-linecap="round"/>
 </svg>
