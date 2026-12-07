@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import { guessKind, parseSequences, type SeqKind } from "../sequences/dna.ts";
-import { MAX_SEQ, MIN_SINGLE, parseAragorn, parsePilercr, parseProdigalGff, type Feature, type ProdigalGene, type ProdigalModel } from "./features.ts";
+import { AMR_DB_FILES, MAX_SEQ, MIN_SINGLE, parseAmrReport, parseAragorn, parsePilercr, parseProdigalGff, type Feature, type ProdigalGene, type ProdigalModel } from "./features.ts";
 import { runProgram } from "./wasm.ts";
 
 type Msg = { id: number; op: string; payload: any };
@@ -55,6 +55,56 @@ function prodigalProgress(progress: Progress, count: number) {
   };
 }
 
+/** The AMRFinderPlus database, fetched once per worker from /amr/ (see tools/genomes/build_wasm.py). */
+let amrDb: Promise<Record<string, Uint8Array>> | null = null;
+
+function loadAmrDb(progress: Progress): Promise<Record<string, Uint8Array>> {
+  if (!amrDb) {
+    let got = 0;
+    amrDb = Promise.all(
+      AMR_DB_FILES.map(async (f) => {
+        const r = await fetch(`/amr/${f}`);
+        if (!r.ok) throw new Error(`The resistance database could not be downloaded (${f}: ${r.status}).`);
+        let data = new Uint8Array(await r.arrayBuffer());
+        // A Windows checkout may have turned the text files to CRLF; amr_report expects LF.
+        if (!f.startsWith("AMRProt.fa.")) data = new TextEncoder().encode(new TextDecoder().decode(data).replace(/\r\n/g, "\n"));
+        progress(++got / AMR_DB_FILES.length, "Downloading the resistance database");
+        return [f, data] as const;
+      }),
+    ).then((list) => Object.fromEntries(list));
+    amrDb.catch(() => (amrDb = null));
+  }
+  return amrDb;
+}
+
+/** BLAST the proteins against the AMRFinderPlus database, then let amr_report pick the calls. */
+async function findResistance(proteins: string, genes: ProdigalGene[], progress: Progress) {
+  progress(0, "Downloading the resistance database");
+  const db = await loadAmrDb((f, note) => progress(0.25 * f, note));
+  const dbFiles: Record<string, Uint8Array> = {};
+  for (const [f, data] of Object.entries(db)) if (f.startsWith("AMRProt.fa.")) dbFiles[`/${f}`] = data;
+  progress(0.3, "Comparing proteins with known resistance proteins");
+  // The same blastp settings as amrfinder 4.2.7 in protein mode. Proteins keep Prodigal's final "*".
+  const b = await runProgram(
+    "blastp",
+    ["-query", "/q.faa", "-db", "/AMRProt.fa", "-comp_based_stats", "0", "-seg", "no", "-max_target_seqs", "10000", "-dbsize", "10000", "-evalue", "1e-10", "-word_size", "5", "-task", "blastp-fast", "-outfmt", "6 sseqid qseqid sstart send slen qstart qend qlen sseq qseq", "-out", "/hits.tsv"],
+    { "/q.faa": proteins, ...dbFiles },
+    ["/hits.tsv"],
+  );
+  if (b.code !== 0 || b.files["/hits.tsv"] === undefined) throw new Error(`BLAST stopped: ${b.log.slice(-2).join(" ") || "no output"}`);
+  progress(0.9, "Reading the matches");
+  // Without the family models (HMM) and without a species, as listed on the page.
+  const r = await runProgram(
+    "amr_report",
+    ["-fam", "/fam.tsv", "-blastp", "/hits.tsv", "-hmmsearch", "/none", "-hmmdom", "/none", "-organism", "", "-mutation", "/AMRProt-mutation.tsv", "-susceptible", "/AMRProt-susceptible.tsv", "-core", "-coverage_min", "0.5", "-name", ""],
+    { "/hits.tsv": b.files["/hits.tsv"], "/none": "", "/fam.tsv": db["fam.tsv"], "/AMRProt-mutation.tsv": db["AMRProt-mutation.tsv"], "/AMRProt-susceptible.tsv": db["AMRProt-susceptible.tsv"] },
+    [],
+  );
+  if (r.code !== 0) throw new Error(`AMRFinderPlus stopped: ${r.log.filter((l) => l.trim()).slice(-2).join(" ")}`);
+  const version = new TextDecoder().decode(db["version.txt"]).trim();
+  return { report: r.stdout, features: parseAmrReport(r.stdout, genes), version };
+}
+
 export type PredictResult = {
   names: string[];
   lengths: Record<string, number>;
@@ -64,20 +114,28 @@ export type PredictResult = {
   models: ProdigalModel[];
   rnas: Feature[];
   crispr: Feature[];
+  amr: Feature[];
+  /** AMRFinderPlus's own table, and the database version. */
+  amrReport: string;
+  amrVersion: string;
   gff: string;
   proteins: string;
   nucleotides: string;
-  ran: { genes: boolean; trna: boolean; crispr: boolean };
+  ran: { genes: boolean; trna: boolean; crispr: boolean; amr: boolean };
 };
 
-async function predict(p: { text: string; table: number; meta: boolean; closed: boolean; genes: boolean; trna: boolean; crispr: boolean }, progress: Progress): Promise<PredictResult> {
+type PredictInput = { text: string; table: number; meta: boolean; closed: boolean; genes: boolean; trna: boolean; crispr: boolean; amr: boolean };
+
+async function predict(p: PredictInput, progress: Progress): Promise<PredictResult> {
+  // Resistance genes are looked for in the predicted proteins.
+  if (p.amr) p.genes = true;
   const input = plainFasta(p.text);
   if (!input.total) throw new Error("No DNA sequence found.");
   if (input.total > MAX_SEQ) throw new Error(`This is ${input.total.toLocaleString("en")} bp. Prodigal reads up to 32 million bp at a time.`);
   const mode = p.meta || input.total < MIN_SINGLE ? "meta" : "single";
-  const out: PredictResult = { names: input.names, lengths: input.lengths, total: input.total, mode, genes: [], models: [], rnas: [], crispr: [], gff: "", proteins: "", nucleotides: "", ran: { genes: p.genes, trna: p.trna, crispr: p.crispr } };
-  const share = { genes: p.genes ? 0.8 : 0, trna: p.trna ? 0.12 : 0, crispr: p.crispr ? 0.08 : 0 };
-  const sum = share.genes + share.trna + share.crispr || 1;
+  const out: PredictResult = { names: input.names, lengths: input.lengths, total: input.total, mode, genes: [], models: [], rnas: [], crispr: [], amr: [], amrReport: "", amrVersion: "", gff: "", proteins: "", nucleotides: "", ran: { genes: p.genes, trna: p.trna, crispr: p.crispr, amr: p.amr } };
+  const share = { genes: p.genes ? 0.8 : 0, trna: p.trna ? 0.12 : 0, crispr: p.crispr ? 0.08 : 0, amr: p.amr ? 0.9 : 0 };
+  const sum = share.genes + share.trna + share.crispr + share.amr || 1;
   let done = 0;
   const part = (w: number) => (f: number, note?: string) => progress((done + w * f) / sum, note);
 
@@ -107,6 +165,13 @@ async function predict(p: { text: string; table: number; meta: boolean; closed: 
     out.crispr = parsePilercr(r.files["/out.txt"] || "", input.names);
     done += share.crispr;
   }
+  if (p.amr) {
+    const a = await findResistance(out.proteins, out.genes, part(share.amr));
+    out.amr = a.features;
+    out.amrReport = a.report;
+    out.amrVersion = a.version;
+    done += share.amr;
+  }
   progress(1, "Done");
   return out;
 }
@@ -121,10 +186,13 @@ const ops: Record<string, (payload: any, progress: Progress) => unknown> = {
 self.onmessage = async (e: MessageEvent<Msg>) => {
   const { id, op, payload } = e.data;
   let last = 0;
+  let lastNote: string | undefined;
   const progress: Progress = (value, note) => {
     const now = performance.now();
-    if (now - last < 80 && value < 1) return;
+    // A new phase always gets through; repeats of the same phase are thinned out.
+    if (now - last < 80 && value < 1 && (note === undefined || note === lastNote)) return;
     last = now;
+    if (note !== undefined) lastNote = note;
     self.postMessage({ id, type: "progress", value, note });
   };
   try {

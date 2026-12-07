@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { featuresGff, fivePrimeCut, parseAragorn, parsePilercr, parseProdigalGff, type Feature } from "../src/tools/genomes/features.ts";
+import { AMR_DB_FILES, featuresGff, fivePrimeCut, parseAmrReport, parseAragorn, parsePilercr, parseProdigalGff, type Feature, type ProdigalGene } from "../src/tools/genomes/features.ts";
 import { genomeMapSvg, niceStep } from "../src/tools/genomes/map.ts";
-// @ts-expect-error Emscripten output has no type file.
 import createProdigal from "../src/tools/genomes/wasm/prodigal.mjs";
+import createBlastp from "../src/tools/genomes/wasm/blastp.mjs";
+import createAmrReport from "../src/tools/genomes/wasm/amr_report.mjs";
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 const PRINT = { ink: "#111", muted: "#555", grid: "#ddd", bg: "#fff", select: "#000" };
@@ -78,4 +79,61 @@ test("the WebAssembly Prodigal runs and finds the genes of a 60 kb piece", async
   assert.ok(genes.length > 40 && genes.length < 80, String(genes.length));
   // gyrB (Rv0005) starts at 5240 on the plus strand in this genome.
   assert.ok(genes.some((g) => g.strand === "+" && g.end > 7200 && g.end < 7300), "gyrB");
+});
+
+/** Genes as Prodigal names them, read from its protein FASTA headers. */
+function genesFromFaa(faa: string): ProdigalGene[] {
+  return [...faa.matchAll(/^>(\S+)_(\d+) # (\d+) # (\d+) # (-?1) # ID=([^;]+)/gm)].map(
+    ([, seqid, , start, end, strand, id]) =>
+      ({ seqid, start: Number(start), end: Number(end), strand: strand === "1" ? "+" : "-", kind: "cds", label: id, source: "Prodigal", attrs: { ID: id } }) as ProdigalGene,
+  );
+}
+
+test("AMR report: calls are placed on their genes", () => {
+  const faa = fixture("amr_mtb_proteins.faa");
+  const f = parseAmrReport(fixture("amr_mtb_report.tsv"), genesFromFaa(faa));
+  assert.deepEqual(
+    f.map((x) => [x.label, x.attrs.method, x.attrs.class]),
+    [["aac(2')-Ic", "EXACTP", "AMINOGLYCOSIDE"], ["erm(37)", "PARTIALP", "LINCOSAMIDE/MACROLIDE"], ["blaC", "EXACTP", "BETA-LACTAM"]],
+  );
+  const blaC = f[2];
+  assert.deepEqual([blaC.seqid, blaC.strand, blaC.attrs.gene, blaC.attrs.identity], ["NZ_CP154657.1", "-", "1_2191", "100.00"]);
+});
+
+test("the WebAssembly BLAST and AMRFinderPlus give the same report as the native programs", async () => {
+  const wasm = (name: string) => readFileSync(new URL(`../src/tools/genomes/wasm/${name}`, import.meta.url));
+  // Text files may have CRLF after a Windows checkout; the worker turns them back to LF the same way.
+  const lf = (f: string, b: Buffer) => (f.startsWith("AMRProt.fa.") ? b : Buffer.from(b.toString("utf8").replace(/\r\n/g, "\n")));
+  const db = Object.fromEntries(AMR_DB_FILES.map((f) => [f, lf(f, readFileSync(new URL(`../public/amr/${f}`, import.meta.url)))]));
+  const load = (create: (o: object) => Promise<any>, file: string, prog: string, out: string[]) =>
+    create({
+      thisProgram: prog,
+      print: (s: string) => out.push(s),
+      printErr: () => {},
+      instantiateWasm: (imports: WebAssembly.Imports, done: (i: WebAssembly.Instance) => void) => {
+        WebAssembly.instantiate(wasm(file), imports).then((r) => done(r.instance));
+        return {};
+      },
+    });
+  const blast = await load(createBlastp, "blastp.wasm", "/blastp", []);
+  for (const f of AMR_DB_FILES) if (f.startsWith("AMRProt.fa.")) blast.FS.writeFile(`/${f}`, db[f]);
+  blast.FS.writeFile("/q.faa", fixture("amr_mtb_proteins.faa"));
+  blast.callMain(["-query", "/q.faa", "-db", "/AMRProt.fa", "-comp_based_stats", "0", "-seg", "no", "-max_target_seqs", "10000", "-dbsize", "10000", "-evalue", "1e-10", "-word_size", "5", "-task", "blastp-fast", "-outfmt", "6 sseqid qseqid sstart send slen qstart qend qlen sseq qseq", "-out", "/hits.tsv"]);
+  const hits = blast.FS.readFile("/hits.tsv", { encoding: "utf8" });
+  assert.ok(hits.split("\n").length > 3);
+
+  const lines: string[] = [];
+  const amr = await load(createAmrReport, "amr_report.wasm", "/amr_report", lines);
+  amr.FS.writeFile("/amr_report", "");
+  for (const f of ["fam.tsv", "AMRProt-mutation.tsv", "AMRProt-susceptible.tsv"]) amr.FS.writeFile(`/${f}`, db[f]);
+  amr.FS.writeFile("/hits.tsv", hits);
+  amr.FS.writeFile("/none", "");
+  let code = 0;
+  try {
+    code = amr.callMain(["-fam", "/fam.tsv", "-blastp", "/hits.tsv", "-hmmsearch", "/none", "-hmmdom", "/none", "-organism", "", "-mutation", "/AMRProt-mutation.tsv", "-susceptible", "/AMRProt-susceptible.tsv", "-core", "-coverage_min", "0.5", "-name", ""]) ?? 0;
+  } catch (e: any) {
+    code = e?.status ?? 1;
+  }
+  assert.equal(code, 0);
+  assert.equal(lines.join("\n") + "\n", fixture("amr_mtb_report.tsv").replace(/\r\n/g, "\n"));
 });

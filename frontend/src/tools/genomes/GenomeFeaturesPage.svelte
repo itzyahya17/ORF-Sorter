@@ -4,23 +4,26 @@
   import { addFile, ensureDefaultProject, getActiveProjectId } from "../../lib/projects";
   import { navigate } from "../../lib/router";
   import { ORF_OPEN_KEY } from "../../lib/orf-legacy";
+  import { needsMobileDataWarning } from "../../lib/network";
   import { svgToPng } from "../alignment/treedraw";
   import ResultActions from "../sequences/ResultActions.svelte";
   import SeqTool from "../sequences/SeqTool.svelte";
   import SequenceInput, { type InputSummary } from "../sequences/SequenceInput.svelte";
   import { baseName, fmt, PAGE } from "../sequences/util";
   import { Cancelled } from "../sequences/runner";
-  import { featuresGff, KIND_INFO, MIN_SINGLE, type Feature, type ProdigalGene } from "./features";
+  import { AMR_METHODS, featuresGff, KIND_INFO, MIN_SINGLE, type Feature, type ProdigalGene } from "./features";
   import type { PredictResult } from "./genomes.worker";
   import GenomeMap, { MAP_PRINT } from "./GenomeMap.svelte";
   import { bp, genomeMapSvg, laneCounts, type View } from "./map";
   import { createGenomeRunner, SAMPLE_GENOME } from "./runner";
 
-  let { focus }: { focus: "genes" | "trna" | "crispr" } = $props();
+  let { focus }: { focus: "genes" | "trna" | "crispr" | "amr" } = $props();
 
   // Each tool page passes a fixed focus, so reading it once is enough.
   const FOCUS = untrack(() => focus);
-  const TOOL = { genes: "gene-predict", trna: "trna", crispr: "crispr" }[FOCUS];
+  const TOOL = { genes: "gene-predict", trna: "trna", crispr: "crispr", amr: "resistance" }[FOCUS];
+  /** Set once the resistance database has been downloaded, so the mobile data question is asked only once. */
+  const AMR_FETCHED_KEY = "bioloom-amr-fetched";
   const runner = createGenomeRunner();
   onDestroy(() => runner.destroy());
 
@@ -28,9 +31,11 @@
   let name = $state("");
   let summary = $state<InputSummary | null>(null);
   // What to look for. The page's own kind is always on.
-  let wantGenes = $state(FOCUS === "genes");
-  let wantTrna = $state(FOCUS !== "crispr");
-  let wantCrispr = $state(FOCUS !== "trna");
+  let wantGenes = $state(FOCUS === "genes" || FOCUS === "amr");
+  let wantTrna = $state(FOCUS === "genes" || FOCUS === "trna");
+  let wantCrispr = $state(FOCUS === "genes" || FOCUS === "crispr");
+  let wantAmr = $state(FOCUS === "amr");
+  let askDownload = $state(false);
   let table = $state(11);
   let meta = $state(false);
   let closed = $state(false);
@@ -42,7 +47,7 @@
   let result = $state.raw<PredictResult | null>(null);
   let loadingExample = $state(false);
 
-  let selected = $state<Feature | null>(null);
+  let selected = $state.raw<Feature | null>(null);
   let seq = $state("");
   let view = $state<View>({ from: 1, to: 1 });
   let map: GenomeMap | undefined = $state();
@@ -76,7 +81,14 @@
     }
   }
 
-  async function run() {
+  const amrOn = () => focus === "amr" || wantAmr;
+
+  async function run(confirmed = false) {
+    if (amrOn() && !confirmed && !localStorage.getItem(AMR_FETCHED_KEY) && needsMobileDataWarning()) {
+      askDownload = true;
+      return;
+    }
+    askDownload = false;
     busy = true;
     progress = 0;
     phase = "Starting";
@@ -86,16 +98,17 @@
       const r = await runner.run<PredictResult>(
         "predict",
         "predict",
-        { text, table, meta, closed, genes: focus === "genes" || wantGenes, trna: focus === "trna" || wantTrna, crispr: focus === "crispr" || wantCrispr },
+        { text, table, meta, closed, genes: focus === "genes" || wantGenes, trna: focus === "trna" || wantTrna, crispr: focus === "crispr" || wantCrispr, amr: amrOn() },
         (f, note) => {
           progress = f;
           if (note) phase = note;
         },
       );
       result = r;
+      if (r.ran.amr) localStorage.setItem(AMR_FETCHED_KEY, "1");
       selected = null;
       page = 0;
-      kindFilter = "all";
+      kindFilter = r.ran.amr && FOCUS === "amr" ? "amr" : "all";
     } catch (e) {
       if (!(e instanceof Cancelled)) error = e instanceof Error ? e.message : String(e);
     } finally {
@@ -108,9 +121,9 @@
     busy = false;
   }
 
-  const all = $derived<Feature[]>(result ? [...result.genes, ...result.rnas, ...result.crispr].sort((a, b) => (a.seqid === b.seqid ? a.start - b.start : 0)) : []);
+  const all = $derived<Feature[]>(result ? [...result.genes, ...result.rnas, ...result.crispr, ...result.amr].sort((a, b) => (a.seqid === b.seqid ? a.start - b.start : 0)) : []);
   const counts = $derived(laneCounts(all));
-  const lanes = $derived(result ? [...(result.ran.genes ? ["fwd", "rev"] : []), ...(result.ran.trna ? ["rna"] : []), ...(result.ran.crispr ? ["crispr"] : [])] : []);
+  const lanes = $derived(result ? [...(result.ran.genes ? ["fwd", "rev"] : []), ...(result.ran.trna ? ["rna"] : []), ...(result.ran.crispr ? ["crispr"] : []), ...(result.ran.amr ? ["amr"] : [])] : []);
   const genes = $derived(result?.genes || []);
   const geneStats = $derived.by(() => {
     if (!result || !genes.length) return null;
@@ -138,12 +151,13 @@
     }
     return m;
   });
-  const pickedProtein = $derived(selected?.kind === "cds" ? proteinOf.get(selected.attrs.ID) || "" : "");
+  const pickedGeneId = $derived(selected?.kind === "cds" ? selected.attrs.ID : selected?.kind === "amr" ? selected.attrs.gene : "");
+  const pickedProtein = $derived(pickedGeneId ? proteinOf.get(pickedGeneId) || "" : "");
   const geneKey = (g: Feature) => `${g.seqid}|${g.attrs.ID}`;
 
   function sendProtein(tool: string) {
     if (!selected || !pickedProtein) return;
-    setHandoff({ kind: "protein", name: `${selected.seqid}_${selected.attrs.ID}`, text: `>${selected.seqid}_${selected.attrs.ID}\n${pickedProtein}\n`, fromTool: TOOL });
+    setHandoff({ kind: "protein", name: `${selected.seqid}_${pickedGeneId}`, text: `>${selected.seqid}_${pickedGeneId}\n${pickedProtein}\n`, fromTool: TOOL });
     navigate(`/tools/${tool}`);
   }
 
@@ -155,7 +169,16 @@
     if (f.kind === "trna") return f.attrs.anticodon ? `Anticodon ${f.attrs.anticodon}` : "";
     if (f.kind === "tmrna") return f.attrs.tag_peptide ? `Tag ${f.attrs.tag_peptide}` : "";
     if (f.kind === "crispr") return `${f.attrs.repeats} repeats of ${f.attrs.repeat_length} bp, spacers ${f.attrs.spacer_length} bp`;
+    if (f.kind === "amr") return `${drug(f)}, ${Number(f.attrs.identity).toFixed(1)}% identical`;
     return "";
+  }
+
+  const upFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+  /** "BETA-LACTAM" reads better as "Beta-lactam". */
+  function drug(f: Feature): string {
+    const t = (f.attrs.subclass && f.attrs.subclass !== f.attrs.class ? `${f.attrs.class} (${f.attrs.subclass})` : f.attrs.class || "").toLowerCase().replace(/\//g, ", ");
+    return upFirst(t);
   }
 
   function tableTsv(): string {
@@ -196,7 +219,7 @@
         <select bind:value={table}>
           <option value={11}>11. Bacteria, archaea and plastids</option>
           <option value={4}>4. Mycoplasma and Spiroplasma</option>
-          {#if focus === "genes"}<option value={25}>25. Candidate division SR1 and Gracilibacteria</option>{/if}
+          {#if focus === "genes" || focus === "amr"}<option value={25}>25. Candidate division SR1 and Gracilibacteria</option>{/if}
         </select>
       </label>
     </div>
@@ -207,20 +230,32 @@
     {/if}
     <fieldset class="also">
       <legend>Also find</legend>
-      {#if focus !== "genes"}<label class="check"><input type="checkbox" bind:checked={wantGenes} /> Protein-coding genes (Prodigal)</label>{/if}
+      {#if focus === "trna" || focus === "crispr"}<label class="check"><input type="checkbox" bind:checked={wantGenes} /> Protein-coding genes (Prodigal)</label>{/if}
       {#if focus !== "trna"}<label class="check"><input type="checkbox" bind:checked={wantTrna} /> tRNA and tmRNA genes (ARAGORN)</label>{/if}
       {#if focus !== "crispr"}<label class="check"><input type="checkbox" bind:checked={wantCrispr} /> CRISPR arrays (PILER-CR)</label>{/if}
+      {#if focus === "genes"}<label class="check"><input type="checkbox" bind:checked={wantAmr} /> Resistance genes (AMRFinderPlus)</label>{/if}
     </fieldset>
     {#if short && focus === "genes" && !meta}
       <p class="note">Under {fmt(MIN_SINGLE)} bp, so Prodigal will use its mode for short sequences, which uses ready-made models instead of training on this genome.</p>
     {/if}
-    <button type="button" class="btn primary start" disabled={!isDna || busy} onclick={run}>
-      {focus === "genes" ? "Find genes" : focus === "trna" ? "Find tRNA genes" : "Find CRISPR arrays"}
-    </button>
+    {#if askDownload}
+      <div class="ask" role="alert">
+        <p>Finding resistance genes downloads up to 20 MB the first time (BLAST and the NCBI database). This may use mobile data.</p>
+        <div class="row">
+          <button type="button" class="btn primary" onclick={() => run(true)}>Download and start</button>
+          <button type="button" class="btn" onclick={() => (askDownload = false)}>Not now</button>
+        </div>
+      </div>
+    {:else}
+      <button type="button" class="btn primary start" disabled={!isDna || busy} onclick={() => run()}>
+        {focus === "genes" ? "Find genes" : focus === "trna" ? "Find tRNA genes" : focus === "crispr" ? "Find CRISPR arrays" : "Find resistance genes"}
+      </button>
+    {/if}
     <p class="note">
       {#if focus === "genes"}Prodigal 2.6.3 runs on your device. A 4 Mb genome takes about 10 to 20 seconds.
       {:else if focus === "trna"}ARAGORN 1.2.41 runs on your device and finds tRNA and tmRNA genes in a few seconds.
-      {:else}PILER-CR 1.06 runs on your device and finds CRISPR repeat arrays in a few seconds.{/if}
+      {:else if focus === "crispr"}PILER-CR 1.06 runs on your device and finds CRISPR repeat arrays in a few seconds.
+      {:else}Prodigal finds the genes, then AMRFinderPlus 4.2.7 compares their proteins with NCBI's resistance proteins. A 4 Mb genome takes about 30 to 60 seconds.{/if}
       Nothing is uploaded.
     </p>
   {/snippet}
@@ -231,20 +266,37 @@
       <p class="empty">Paste or open a genome (FASTA or GenBank), or try the example M. tuberculosis genome.</p>
     {:else if !result && !busy}
       <p class="empty">{isDna ? "Press the button to start." : "This tool needs a DNA sequence."}</p>
+      {#if focus === "amr"}
+        <div class="panel limits">
+          <h2>What this finds</h2>
+          <p class="note">Acquired resistance genes and resistance genes found in many species, by protein match to the NCBI Reference Gene Catalog. Two kinds of results from the full AMRFinderPlus are not given here:</p>
+          <ul class="note">
+            <li>Matches found only with protein family models (HMMs). Their database is too big to download in a browser.</li>
+            <li>Point mutations, which need the species to be named.</li>
+          </ul>
+        </div>
+      {/if}
     {:else if result}
       <div class="tiles">
         {#if result.ran.genes}
           <div class="tile"><span class="k">Genes</span><span class="v">{fmt(genes.length)}</span></div>
-          {#if geneStats}
+          {#if geneStats && focus !== "amr"}
             <div class="tile"><span class="k">Coding</span><span class="v">{(geneStats.density * 100).toFixed(1)}%</span></div>
             <div class="tile"><span class="k">ATG starts</span><span class="v">{(((geneStats.starts.ATG || 0) / genes.length) * 100).toFixed(1)}%</span></div>
           {/if}
         {/if}
         {#if result.ran.trna}<div class="tile"><span class="k">tRNA</span><span class="v">{fmt(result.rnas.filter((f) => f.kind === "trna").length)}</span></div>{/if}
         {#if result.ran.crispr}<div class="tile"><span class="k">CRISPR arrays</span><span class="v">{fmt(result.crispr.length)}</span></div>{/if}
+        {#if result.ran.amr}<div class="tile"><span class="k">Resistance genes</span><span class="v">{fmt(result.amr.length)}</span></div>{/if}
         <div class="tile"><span class="k">Sequence</span><span class="v">{bp(result.total)}</span></div>
       </div>
-      {#if result.ran.genes}
+      {#if result.ran.amr}
+        <p class="note">
+          {result.amr.length ? `Classes: ${[...new Set(result.amr.map((f) => f.attrs.class.toLowerCase()))].sort().join(", ").replace(/\//g, ", ")}.` : "No known resistance gene matched."}
+          NCBI database {result.amrVersion}. Matches by protein only: family-only (HMM) matches and point mutations are not looked for.
+        </p>
+      {/if}
+      {#if result.ran.genes && focus !== "amr"}
         <p class="note">
           {result.mode === "meta" ? "Short-sequence mode: genes were found with Prodigal's ready-made models." : `Prodigal trained on this genome (GC ${result.models[0]?.gc.toFixed(1)}%, ${result.models[0]?.usesSd ? "uses Shine-Dalgarno binding sites" : "no Shine-Dalgarno binding sites found"}).`}
           {#if geneStats}{fmt(geneStats.starts.ATG || 0)} ATG, {fmt(geneStats.starts.GTG || 0)} GTG, {fmt(geneStats.starts.TTG || 0)} TTG starts{#if geneStats.partial}, {fmt(geneStats.partial)} cut by a sequence end{/if}.{/if}
@@ -257,6 +309,7 @@
           {#if result.ran.genes}<li><i style:background={KIND_INFO.cds.color}></i>Gene</li><li><i style:background="#7FB8B3"></i>Gene cut by a sequence end</li>{/if}
           {#if result.ran.trna}<li><i style:background={KIND_INFO.trna.color}></i>tRNA</li><li><i style:background={KIND_INFO.tmrna.color}></i>tmRNA</li>{/if}
           {#if result.ran.crispr}<li><i style:background={KIND_INFO.crispr.color}></i>CRISPR array</li>{/if}
+          {#if result.ran.amr}<li><i style:background={KIND_INFO.amr.color}></i>Resistance gene</li>{/if}
         </ul>
       </div>
 
@@ -268,6 +321,12 @@
             {detail(selected)}.
           </p>
           {#if selected.kind === "crispr"}<p class="mono">Repeat: {selected.attrs.consensus}</p>{/if}
+          {#if selected.kind === "amr"}
+            <p class="lead">
+              {upFirst(selected.attrs.product)}. {AMR_METHODS[selected.attrs.method] || selected.attrs.method}: {Number(selected.attrs.identity).toFixed(1)}% identical over {Number(selected.attrs.coverage).toFixed(1)}% of
+              <a href={`https://www.ncbi.nlm.nih.gov/protein/${selected.attrs.closest}`} target="_blank" rel="noopener">{selected.attrs.closest}</a>. Gene {selected.attrs.gene}.
+            </p>
+          {/if}
           {#if pickedProtein}
             <p class="mono prot">{pickedProtein}</p>
             <div class="row">
@@ -301,6 +360,7 @@
                 { label: "Prodigal GFF", filename: `${stem}_prodigal.gff3`, mime: "text/plain", text: () => result!.gff },
               ]
             : []),
+          ...(result.ran.amr ? [{ label: "AMRFinderPlus report (TSV)", filename: `${stem}_amrfinder.tsv`, mime: "text/tab-separated-values", text: () => result!.amrReport }] : []),
           { label: "Table (TSV)", filename: `${stem}_features.tsv`, mime: "text/tab-separated-values", text: tableTsv },
           { label: "Map picture (SVG)", filename: `${stem}_map.svg`, mime: "image/svg+xml", text: () => exportMap().svg },
           { label: "Map picture (PNG)", filename: `${stem}_map.png`, mime: "image/png", text: () => { const p = exportMap(); return svgToPng(p.svg, 1200, p.height); } },
@@ -318,6 +378,7 @@
               {#if counts.fwd + counts.rev}<option value="cds">Genes ({fmt(counts.fwd + counts.rev)})</option>{/if}
               {#if counts.rna}<option value="rna">tRNA and tmRNA ({fmt(counts.rna)})</option>{/if}
               {#if counts.crispr}<option value="crispr">CRISPR arrays ({fmt(counts.crispr)})</option>{/if}
+              {#if counts.amr}<option value="amr">Resistance genes ({fmt(counts.amr)})</option>{/if}
             </select>
           </label>
         </div>
@@ -358,6 +419,7 @@
         {#if result.ran.genes}Prodigal: Hyatt et al., BMC Bioinformatics 2010.{/if}
         {#if result.ran.trna}ARAGORN: Laslett and Canbäck, Nucleic Acids Res. 2004.{/if}
         {#if result.ran.crispr}PILER-CR: Edgar, BMC Bioinformatics 2007.{/if}
+        {#if result.ran.amr}AMRFinderPlus: Feldgarden et al., Sci. Rep. 2021.{/if}
         Predictions, not lab results.
       </p>
     {/if}
@@ -367,6 +429,22 @@
 <style>
   .ex {
     align-self: flex-start;
+  }
+  .ask {
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ask p {
+    margin: 0;
+    font-size: 14px;
+  }
+  .limits ul {
+    margin: 4px 0 0;
+    padding-left: 20px;
   }
   .also {
     border: 0;

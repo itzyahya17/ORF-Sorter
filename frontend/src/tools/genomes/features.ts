@@ -167,6 +167,75 @@ export function parsePilercr(text: string, names: string[] = []): Feature[] {
   return out;
 }
 
+/* ---------------- AMRFinderPlus ---------------- */
+
+/** The database files under /amr/, written by tools/genomes/build_wasm.py. */
+export const AMR_DB_FILES = ["AMRProt.fa.phr", "AMRProt.fa.pin", "AMRProt.fa.pjs", "AMRProt.fa.psq", "fam.tsv", "AMRProt-mutation.tsv", "AMRProt-susceptible.tsv", "version.txt"];
+
+/** AMRFinderPlus "Method" values, in plain words. */
+export const AMR_METHODS: Record<string, string> = {
+  ALLELEP: "Same as a named allele",
+  EXACTP: "Same as the reference",
+  BLASTP: "Close match over the full length",
+  PARTIALP: "Covers only part of the reference",
+  PARTIAL_CONTIG_ENDP: "Partial, cut by a sequence end",
+  INTERNAL_STOP: "Stop codon inside the gene",
+  POINTP: "Point mutation",
+  HMM: "Protein family match",
+};
+
+/**
+ * The amr_report table, placed on the genome through the Prodigal gene it names.
+ * Prodigal names each protein "<sequence>_<n>", where n is the second part of the gene ID.
+ */
+export function parseAmrReport(text: string, genes: ProdigalGene[]): Feature[] {
+  const byProtein = new Map<string, ProdigalGene>();
+  for (const g of genes) byProtein.set(`${g.seqid}_${g.attrs.ID?.split("_")[1]}`, g);
+  const lines = text.split("\n").filter((l) => l.trim());
+  if (!lines.length) return [];
+  const head = lines[0].split("\t");
+  const col = (name: string) => head.indexOf(name);
+  const c = {
+    id: col("Protein id"),
+    symbol: col("Element symbol"),
+    name: col("Element name"),
+    type: col("Type"),
+    cls: col("Class"),
+    sub: col("Subclass"),
+    method: col("Method"),
+    cov: col("% Coverage of reference"),
+    ident: col("% Identity to reference"),
+    acc: col("Closest reference accession"),
+  };
+  const out: Feature[] = [];
+  for (const line of lines.slice(1)) {
+    const p = line.split("\t");
+    const g = byProtein.get(p[c.id]);
+    if (!g) continue;
+    out.push({
+      seqid: g.seqid,
+      start: g.start,
+      end: g.end,
+      strand: g.strand,
+      kind: "amr",
+      label: p[c.symbol],
+      source: "AMRFinderPlus",
+      attrs: {
+        gene: g.attrs.ID,
+        product: p[c.name],
+        type: p[c.type],
+        class: p[c.cls],
+        subclass: p[c.sub],
+        method: p[c.method],
+        coverage: p[c.cov],
+        identity: p[c.ident],
+        closest: p[c.acc],
+      },
+    });
+  }
+  return out.sort((a, b) => (a.seqid === b.seqid ? a.start - b.start : a.seqid < b.seqid ? -1 : 1));
+}
+
 /* ---------------- GFF3 out ---------------- */
 
 const enc = (v: string) => v.replace(/[;=,&\t%]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0"));

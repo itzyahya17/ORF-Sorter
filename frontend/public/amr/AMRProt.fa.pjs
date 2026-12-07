@@ -1,0 +1,18 @@
+{
+  "version": "1.2",
+  "dbname": "AMRProt.fa",
+  "dbtype": "Protein",
+  "db-version": 4,
+  "description": "/usr/local/bin/data/latest/AMRProt.fa",
+  "number-of-letters": 3465436,
+  "number-of-sequences": 10160,
+  "last-updated": "2026-12-07T23:14:00",
+  "number-of-volumes": 1,
+  "bytes-total": 5409292,
+  "bytes-to-cache": 3556981,
+  "files": [
+    "AMRProt.fa.phr",
+    "AMRProt.fa.pin",
+    "AMRProt.fa.psq"
+  ]
+}

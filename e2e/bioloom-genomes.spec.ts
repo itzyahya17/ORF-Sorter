@@ -1,10 +1,13 @@
 import { readFileSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
 
-const TOOLS = ["gene-predict", "trna", "crispr"];
+const TOOLS = ["gene-predict", "trna", "crispr", "resistance"];
 // The first 60 kb of the sample M. tuberculosis genome: dnaA to the first tRNAs.
 const genome = readFileSync("sample_data/NZ_CP154657.1_Mycobacterium_tuberculosis_TDR188.fasta", "utf8");
-const PIECE = ">piece\n" + genome.split("\n").slice(1).join("").slice(0, 60000) + "\n";
+const SEQ = genome.split("\n").slice(1).join("");
+const PIECE = ">piece\n" + SEQ.slice(0, 60000) + "\n";
+// 40 kb around aac(2')-Ic (316,123 to 316,668).
+const AAC = ">aac_piece\n" + SEQ.slice(300000, 340000) + "\n";
 
 async function quiet(page: Page) {
   await page.addInitScript((tools) => {
@@ -39,6 +42,19 @@ test.describe("BioLoom genome tools", () => {
     await page.getByRole("button", { name: "Find CRISPR arrays" }).click();
     await expect(page.locator(".tile", { hasText: "CRISPR arrays" }).locator(".v")).toHaveText("0", { timeout: 20_000 });
     await expect(page.getByText("Nothing found.")).toBeVisible();
+  });
+
+  test("resistance finds aac(2')-Ic with BLAST and AMRFinderPlus in the browser", async ({ page }) => {
+    await quiet(page);
+    await page.goto("/tools/resistance");
+    await expect(page.getByText("What this finds")).toBeHidden();
+    await page.getByPlaceholder(/Paste DNA/).fill(AAC);
+    await expect(page.getByText("What this finds")).toBeVisible();
+    await page.getByRole("button", { name: "Find resistance genes" }).click();
+    await expect(page.locator(".tile", { hasText: "Resistance genes" }).locator(".v")).toHaveText("1", { timeout: 90_000 });
+    await page.getByRole("button", { name: "aac(2')-Ic", exact: true }).click();
+    await expect(page.getByText(/Same as the reference: 100.0% identical/)).toBeVisible();
+    await expect(page.getByRole("link", { name: "WP_003899880.1" })).toBeVisible();
   });
 
   test("every genome tool fits a phone screen", async ({ page }) => {

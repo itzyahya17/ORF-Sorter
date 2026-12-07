@@ -3,22 +3,26 @@
  * Each run gets a fresh copy of the program, so nothing is left over from the last one.
  * Used only inside the worker.
  */
-// @ts-expect-error Emscripten output has no type file.
 import createProdigal from "./wasm/prodigal.mjs";
-// @ts-expect-error Emscripten output has no type file.
 import createAragorn from "./wasm/aragorn.mjs";
-// @ts-expect-error Emscripten output has no type file.
 import createPilercr from "./wasm/pilercr.mjs";
 import prodigalWasm from "./wasm/prodigal.wasm?url";
 import aragornWasm from "./wasm/aragorn.wasm?url";
 import pilercrWasm from "./wasm/pilercr.wasm?url";
+import blastpWasm from "./wasm/blastp.wasm?url";
+import amrReportWasm from "./wasm/amr_report.wasm?url";
 
-export type Program = "prodigal" | "aragorn" | "pilercr";
+export type Program = "prodigal" | "aragorn" | "pilercr" | "blastp" | "amr_report";
 
-const PROGRAMS: Record<Program, { create: (o: object) => Promise<any>; wasm: string }> = {
-  prodigal: { create: createProdigal, wasm: prodigalWasm },
-  aragorn: { create: createAragorn, wasm: aragornWasm },
-  pilercr: { create: createPilercr, wasm: pilercrWasm },
+type Create = (o: object) => Promise<any>;
+
+// BLAST and AMRFinderPlus are only loaded when the Resistance step runs.
+const PROGRAMS: Record<Program, { create: () => Promise<Create>; wasm: string }> = {
+  prodigal: { create: async () => createProdigal, wasm: prodigalWasm },
+  aragorn: { create: async () => createAragorn, wasm: aragornWasm },
+  pilercr: { create: async () => createPilercr, wasm: pilercrWasm },
+  blastp: { create: () => import("./wasm/blastp.mjs").then((m) => m.default), wasm: blastpWasm },
+  amr_report: { create: () => import("./wasm/amr_report.mjs").then((m) => m.default), wasm: amrReportWasm },
 };
 
 /** Compiled once per worker; each run only instantiates. */
@@ -40,11 +44,19 @@ export type RunResult = { code: number; files: Record<string, string>; stdout: s
  * Write `inputs` into the program's own file system, run it with `args`,
  * and read back the `outputs` that exist. `onLog` gets each line the program writes to stderr.
  */
-export async function runProgram(p: Program, args: string[], inputs: Record<string, string>, outputs: string[], onLog?: (line: string) => void): Promise<RunResult> {
-  const module = await compile(p);
+export async function runProgram(
+  p: Program,
+  args: string[],
+  inputs: Record<string, string | Uint8Array>,
+  outputs: string[],
+  onLog?: (line: string) => void,
+): Promise<RunResult> {
+  const [module, create] = await Promise.all([compile(p), PROGRAMS[p].create()]);
   let stdout = "";
   const log: string[] = [];
-  const mod = await PROGRAMS[p].create({
+  const mod = await create({
+    // amr_report looks up its own path, so give it one that exists.
+    thisProgram: `/${p}`,
     instantiateWasm: (imports: WebAssembly.Imports, done: (i: WebAssembly.Instance) => void) => {
       WebAssembly.instantiate(module, imports).then((i) => done(i));
       return {};
@@ -55,7 +67,8 @@ export async function runProgram(p: Program, args: string[], inputs: Record<stri
       onLog?.(s);
     },
   });
-  for (const [name, text] of Object.entries(inputs)) mod.FS.writeFile(name, text);
+  mod.FS.writeFile(`/${p}`, "");
+  for (const [name, data] of Object.entries(inputs)) mod.FS.writeFile(name, data);
   let code = 0;
   try {
     code = mod.callMain(args) ?? 0;

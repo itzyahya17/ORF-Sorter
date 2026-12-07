@@ -23,4 +23,5 @@ export const toolPages: Record<string, () => Promise<{ default: Component }>> = 
   "gene-predict": () => import("../tools/genomes/GenePredictPage.svelte"),
   trna: () => import("../tools/genomes/TrnaPage.svelte"),
   crispr: () => import("../tools/genomes/CrisprPage.svelte"),
+  resistance: () => import("../tools/genomes/ResistancePage.svelte"),
 };

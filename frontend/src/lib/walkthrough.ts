@@ -498,6 +498,21 @@ export const genomeWalkthroughs: Record<string, WalkStep[]> = {
     [MAP_TIP, SAVE_TIP],
     LOCAL,
   ),
+  resistance: seqTour(
+    "Resistance",
+    "Finds known antibiotic resistance genes with NCBI's AMRFinderPlus.",
+    [
+      { title: "Just a FASTA", text: "Prodigal finds the genes first, then their proteins are compared with NCBI's resistance proteins." },
+      { title: "One download", text: "BLAST and the NCBI database, up to 20 MB, download the first time. After that it starts at once." },
+      { title: "What is left out", text: "Matches found only by protein family models, and point mutations, are not looked for." },
+    ],
+    [
+      MAP_TIP,
+      { title: "Each match", text: "Tap a resistance gene to see the drug class, how close the match is, and the NCBI reference protein." },
+      SAVE_TIP,
+    ],
+    LOCAL,
+  ),
 };
 
 const toolWalkthroughs: Record<string, WalkStep[]> = {

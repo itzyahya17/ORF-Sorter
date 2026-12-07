@@ -236,9 +236,10 @@ export const tools: ToolDef[] = [
     name: "Resistance",
     section: "Genomes",
     icon: "/brand/icons/resistance.svg",
-    status: "soon",
+    status: "ready",
     route: "/tools/resistance",
-    blurb: "Resistance gene screen.",
+    accepts: ["dna"],
+    blurb: "Known antibiotic resistance genes, with AMRFinderPlus.",
   },
   {
     id: "compare-genomes",

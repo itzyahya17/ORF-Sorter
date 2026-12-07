@@ -6,6 +6,8 @@ sample genomes in sample_data/, then compares with the NCBI GFF3 next to each ge
     gene on the same strand with the same stop codon; "same start" when both ends match.
   - tRNA: an NCBI tRNA (tRNAscan-SE) is found when an ARAGORN tRNA overlaps it on the same strand.
   - CRISPR: NCBI direct_repeat regions against PILER-CR arrays (any overlap).
+  - Resistance: the app's AMRFinderPlus steps against the real AMRFinderPlus (Docker image
+    ncbi/amr, protein mode, with its HMMs) on the same Prodigal proteins. Skipped without Docker.
 
     python tools/genomes/crosscheck.py
 
@@ -23,6 +25,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLES = ROOT / "sample_data"
 RUN = Path(__file__).with_name("run_wasm.mjs")
+AMR_IMAGE = "ncbi/amr:4.2.7-2026-10-29.1"
+
+
+def calls(report: str) -> set[tuple[str, str]]:
+    rows = [line.split("	") for line in report.splitlines() if line.strip()]
+    return {(r[0], r[1]) for r in rows[1:]}
+
+
+def native_amr(proteins: Path) -> str | None:
+    try:
+        r = subprocess.run(
+            ["docker", "run", "--rm", "-v", f"{proteins.parent}:/w", AMR_IMAGE, "amrfinder", "-p", f"/w/{proteins.name}", "-q"],
+            capture_output=True, text=True, check=True,
+        )
+        return r.stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
 
 
 def genomes():
@@ -114,6 +133,15 @@ def main() -> None:
                     arrays.append((int(m.group(1)), int(m.group(1)) + int(m.group(2)) - 1))
             hit = sum(any(b <= e2 and b2 <= e for b2, e2 in arrays) for b, e in crispr)
             print(f"  CRISPR: NCBI {len(crispr)} regions, PILER-CR {len(arrays)} arrays, NCBI regions found {hit}")
+            # AMRFinderPlus
+            ours = calls(run("amr", fasta, Path(tmp) / "r.tsv"))
+            full = native_amr(Path(tmp) / "r.tsv.faa")
+            if full is None:
+                print(f"  Resistance: {len(ours)} genes (no Docker, not compared)")
+            else:
+                theirs = calls(full)
+                print(f"  Resistance: app {len(ours)}, AMRFinderPlus {len(theirs)}, same {len(ours & theirs)}, "
+                      f"only in AMRFinderPlus {sorted(s for _, s in theirs - ours) or 'none'}, only in app {sorted(s for _, s in ours - theirs) or 'none'}")
     t = total
     print(f"All four: NCBI {t['ncbi']} genes, same stop {100 * t['stop'] / t['ncbi']:.1f}%, same start and stop {100 * t['both'] / t['ncbi']:.1f}%")
 
