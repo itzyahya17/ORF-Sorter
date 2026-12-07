@@ -24,7 +24,7 @@
 <script>
 (function(){
   window.ORF_WEB = 1; document.documentElement.classList.add("web");
-  var V = "2612070556";
+  var V = "2612070705";
   var scr = document.createElement("div");
   scr.id = "bootScr";
   scr.innerHTML = '<div><img src="/icons/ring-256.png" alt=""><b>Starting ORF Sorter</b><small id="bootMsg">The first visit downloads about 12 MB, after that it opens in a few seconds.</small></div>';
@@ -82,6 +82,18 @@
     port.postMessage({ code: r.code, body: r.body, ctype: r.ctype, fname: r.fname }, r.body ? [r.body] : []);
   });
   navigator.serviceWorker.startMessages();
+  // downloads: some browsers skip the service worker for links, so the file is made here and saved directly
+  document.addEventListener("click", async function(e){
+    var a = e.target.closest && e.target.closest('a[href^="/api/"]'); if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    try {
+      var r = await route({ method: "GET", url: a.getAttribute("href") });
+      if (r.code !== 200) throw new Error("the file could not be made (" + r.code + ")");
+      var u = URL.createObjectURL(new Blob([r.body], { type: r.ctype || "application/octet-stream" }));
+      var x = document.createElement("a"); x.href = u; x.download = r.fname || "download"; document.body.appendChild(x); x.click(); x.remove();
+      setTimeout(function(){ URL.revokeObjectURL(u) }, 20000);
+    } catch (err) { if (window.toast) toast("Download failed: " + err.message) }
+  }, true);
 })();
 </script>
 <link rel="icon" type="image/x-icon" sizes="16x16 20x20 24x24 32x32 40x40 48x48 64x64 96x96 128x128 256x256" href="/icons/ring.ico?v=3">
@@ -611,9 +623,11 @@ html.tsw *,html.tsw *::before,html.tsw *::after{transition:none!important}
 /* dark mode in the same green family as the side bar */
 [data-theme=dark]{--bg:#0C1514;--panel:#121E1C;--ink:#E4EEEC;--ink2:#AABDB9;--ink3:#7A8E8A;--rule:#24332F;--rule2:#1B2826;--hover:#182724;--sel:#163430;--thbg:#16231F;--inc:#748582}
 /* settings page */
-.set{margin-bottom:14px}
-.set h2{margin:0 0 4px}
-.set-r{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:14px 0;border-top:1px solid var(--rule2)}
+.set{margin-bottom:10px;padding:14px 22px!important}
+.set h2{margin:0 0 2px;font-size:16px}
+.set-r{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:9px 0;border-top:1px solid var(--rule2)}
+#p-settings .head{margin-bottom:12px}
+#p-settings .warn{margin:4px 0}
 .set h2+.set-r{border-top:0}
 html.web #setWarn+.set-r{border-top:0}
 .set-r>div:first-child{min-width:0}
@@ -631,8 +645,9 @@ html:not(.web) .webonly{display:none!important}
 .t-pick button span{font-size:12.5px;color:var(--ink2)}
 @media (max-width:600px){.t-pick{grid-template-columns:1fr}}
 /* the setup stays in one place so its buttons do not jump between steps */
-.tour{place-items:start center!important;padding-top:max(20px,8vh)!important}
-.tour-in{min-height:min(500px,84vh)}
+/* first-time setup covers the whole window, nothing of the app shows behind it */
+.tour{z-index:200;place-items:center!important;padding:24px!important;background:radial-gradient(1100px 700px at 20% 10%,#13695f 0%,transparent 60%),radial-gradient(900px 600px at 90% 100%,#3a2f12 0%,transparent 60%),linear-gradient(160deg,#05161d 0%,#082a2d 45%,#0a3a35 100%)!important}
+.tour-in{width:min(760px,96vw)!important;min-height:min(540px,88vh);box-shadow:0 30px 90px rgba(0,0,0,.45)!important}
 .tour-body{flex:1}
 </style>
 </head>
@@ -1838,7 +1853,9 @@ $("#saveOk").onclick=async()=>{ $("#saveDlg").classList.remove("on"); busy(true,
 <style>
 /* website: files are dropped in, there are no folders to set up */
 #openBtn,#openOut,#saveAll,.outbox,#seqPanel{display:none!important}
-.sources{grid-template-columns:1fr!important;max-width:640px}
+.sources{grid-template-columns:1fr!important;max-width:none}
+#drop{min-height:clamp(120px,calc(100vh - 440px),300px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#drop svg{width:46px;height:46px}
 body:not(.loaded) main{padding-bottom:28px}
 .privacy{margin:10px 0 0;font-size:12.5px;color:var(--ink3)}
 .side-foot .weblinks{display:flex;flex-direction:column;gap:6px;margin-top:10px}

@@ -1882,6 +1882,18 @@ def open_window(url):
             # each browser gets its own window profile, they can't share one folder
             name = os.path.basename(exe).lower().replace(".exe", "")
             profile = os.path.join(os.path.expanduser("~"), ".orf_sorter_window" + ("" if name == "msedge" else "_" + name))
+            # the window profile remembers the last window size, which beats --start-maximized, so forget it
+            try:
+                import json as _j
+                pf_file = os.path.join(profile, "Default", "Preferences")
+                with open(pf_file, encoding="utf-8") as f:
+                    pr = _j.load(f)
+                br = pr.get("browser", {})
+                if br.pop("window_placement", None) is not None or br.pop("app_window_placement", None) is not None:
+                    with open(pf_file, "w", encoding="utf-8") as f:
+                        _j.dump(pr, f)
+            except Exception:
+                pass
             try:
                 subprocess.Popen([exe, "--app=" + url, "--start-maximized", "--user-data-dir=" + profile,
                                   "--no-first-run", "--no-default-browser-check", "--disable-background-mode"])
