@@ -227,7 +227,7 @@
   );
 </script>
 
-<SeqTool toolId={TOOL} {busy} {progress} {error} onCancel={cancel}>
+<SeqTool toolId={TOOL} {busy} {progress} note={phase} {error} onCancel={cancel}>
   {#snippet controls()}
     <SequenceInput {runner} accept={["dna"]} bind:text bind:name bind:summary label="Genome" />
     <button type="button" class="btn small ex" disabled={loadingExample || busy} onclick={loadExample}>
@@ -275,7 +275,6 @@
   {/snippet}
 
   {#snippet results()}
-    {#if busy && phase}<p class="phase" role="status">{phase}…</p>{/if}
     {#if !text.trim()}
       <p class="empty">Paste or open a genome (FASTA or GenBank), or try the example M. tuberculosis genome.</p>
     {:else if !result && !busy}
@@ -457,11 +456,6 @@
   .limits ul {
     margin: 4px 0 0;
     padding-left: 20px;
-  }
-  .phase {
-    margin: 0 0 8px;
-    font-size: 13px;
-    color: var(--ink2);
   }
   h2 {
     margin: 0 0 6px;

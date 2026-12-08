@@ -204,7 +204,7 @@
   }
 </script>
 
-<SeqTool toolId={TOOL} {busy} {progress} {error} onCancel={cancel}>
+<SeqTool toolId={TOOL} {busy} {progress} note={phase} {error} onCancel={cancel}>
   {#snippet controls()}
     {#each slots as s, k (s.key)}
       <div class="slot">
@@ -249,7 +249,6 @@
   {/snippet}
 
   {#snippet results()}
-    {#if busy && phase}<p class="phase" role="status">{phase}…</p>{/if}
     {#if !result && !busy}
       <p class="empty">Add two to six genomes (FASTA or GenBank). Genes are found with Prodigal, or loaded from a GFF3 file from NCBI or Prodigal.</p>
     {:else if result}
@@ -415,11 +414,6 @@
   }
   .add {
     align-self: flex-start;
-  }
-  .phase {
-    margin: 0 0 8px;
-    font-size: 13px;
-    color: var(--ink2);
   }
   h2 {
     margin: 0 0 8px;

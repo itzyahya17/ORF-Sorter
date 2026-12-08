@@ -7,7 +7,8 @@
     controls,
     results,
     busy = false,
-    progress = 0,
+    progress = -1,
+    note = "",
     error = "",
     onCancel,
   }: {
@@ -15,7 +16,10 @@
     controls: Snippet;
     results: Snippet;
     busy?: boolean;
+    /** 0 to 1, or below 0 when the time left is not known (a job at a web service, for example). */
     progress?: number;
+    /** What the job is doing now, shown next to the bar. */
+    note?: string;
     error?: string;
     onCancel?: () => void;
   } = $props();
@@ -31,6 +35,34 @@
     const t = setTimeout(() => (showBar = true), 250);
     return () => clearTimeout(t);
   });
+
+  // Workers report progress in steps (Prodigal, for example, says nothing for a while between steps).
+  // The bar moves smoothly to each reported value, then creeps a little towards the next step so it
+  // never looks stuck, but never goes more than 10 points past what the job last reported.
+  const known = $derived(progress >= 0);
+  let shown = $state(0);
+  $effect(() => {
+    if (!busy) {
+      shown = 0;
+      return;
+    }
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const target = Math.min(1, Math.max(0, progress));
+      if (shown < target) shown = Math.min(target, shown + Math.max(0.004, (target - shown) * 8 * dt));
+      else {
+        const cap = Math.min(0.97, target + 0.1);
+        if (shown < cap) shown += (cap - shown) * 0.12 * dt;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  });
+  const pct = $derived(Math.floor(shown * 100));
 </script>
 
 <div class="seqtool">
@@ -53,10 +85,14 @@
 
   <section class="results" aria-label="Results" aria-busy={busy}>
     {#if showBar}
-      <div class="progress" role="progressbar" aria-label="Working" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(progress * 100)}>
-        <div class="bar"><span style:width={`${Math.max(4, progress * 100)}%`}></span></div>
-        <span class="ptext">Working… {Math.round(progress * 100)}%</span>
-        {#if onCancel}<button type="button" class="btn small" onclick={onCancel}>Cancel</button>{/if}
+      <div class="progress" role="progressbar" aria-label={note || "Working"} aria-valuemin="0" aria-valuemax="100" aria-valuenow={known ? pct : undefined}>
+        <div class="ptop">
+          <span class="spin" aria-hidden="true"></span>
+          <span class="ptext">{note || "Working"}…</span>
+          {#if known}<span class="pct">{pct}%</span>{/if}
+          {#if onCancel}<button type="button" class="btn small" onclick={onCancel}>Cancel</button>{/if}
+        </div>
+        <div class="bar" class:unknown={!known}><span style:width={known ? `${Math.max(2, shown * 100)}%` : undefined}></span></div>
       </div>
     {/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -110,32 +146,87 @@
     font-size: 12.5px;
   }
   .progress {
-    display: flex;
-    align-items: center;
-    gap: 10px;
     position: sticky;
     top: 0;
     z-index: 2;
-    background: var(--bg);
-    padding: 4px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+  .ptop {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .ptext {
+    flex: 1;
+    min-width: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pct {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--std);
+    font-variant-numeric: tabular-nums;
+    min-width: 3.2em;
+    text-align: right;
+  }
+  .spin {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--rule);
+    border-top-color: var(--std);
+    animation: spin 0.8s linear infinite;
   }
   .bar {
-    flex: 1;
-    height: 6px;
-    border-radius: 3px;
+    height: 8px;
+    border-radius: 4px;
     background: var(--rule);
     overflow: hidden;
+    position: relative;
   }
   .bar span {
     display: block;
     height: 100%;
-    background: var(--std);
-    transition: width 0.15s;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--std), color-mix(in srgb, var(--std) 70%, #fff));
   }
-  .ptext {
-    font-size: 13px;
-    color: var(--ink2);
-    white-space: nowrap;
+  .bar.unknown span {
+    position: absolute;
+    width: 35%;
+    animation: slide 1.3s ease-in-out infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes slide {
+    from {
+      left: -35%;
+    }
+    to {
+      left: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spin,
+    .bar.unknown span {
+      animation-duration: 3s;
+    }
   }
   .error {
     margin: 0;
@@ -173,7 +264,7 @@
   }
   .seqtool :global(.opts) {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 10px;
   }
   .seqtool :global(.field) {
@@ -221,6 +312,8 @@
     flex-wrap: wrap;
   }
   .seqtool :global(.seg button) {
+    flex: 1 1 auto;
+    text-align: center;
     border: 0;
     background: none;
     color: var(--ink);
@@ -237,7 +330,7 @@
   }
   .seqtool :global(.tiles) {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 10px;
   }
   .seqtool :global(.tile) {

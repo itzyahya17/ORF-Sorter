@@ -121,7 +121,7 @@
   const busy = $derived(looking || remote.busy);
 </script>
 
-<SeqTool toolId="domains" busy={looking} progress={0.5} error={error || remote.error} onCancel={() => (remote.busy ? remote.cancel() : ctrl?.abort())}>
+<SeqTool toolId="domains" busy={looking} error={error || remote.error} onCancel={() => (remote.busy ? remote.cancel() : ctrl?.abort())}>
   {#snippet controls()}
     <form
       class="field"

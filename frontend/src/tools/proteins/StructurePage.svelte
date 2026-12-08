@@ -157,7 +157,7 @@
   const stem = $derived(model ? (model.source === "file" ? model.id.replace(/\.[^.]+$/, "") : model.id).replace(/[^\w.-]+/g, "_") : "structure");
 </script>
 
-<SeqTool toolId="structure" {busy} progress={0.5} {error} onCancel={cancel}>
+<SeqTool toolId="structure" {busy} {error} onCancel={cancel}>
   {#snippet controls()}
     <div class="field">
       <span>Get a structure</span>

@@ -106,7 +106,7 @@
   }
 </script>
 
-<SeqTool toolId="multiple-align" busy={busy} progress={job.busy ? job.progress : 0.5} error={job.error || remote.error} onCancel={() => (job.busy ? job.cancel() : remote.cancel())}>
+<SeqTool toolId="multiple-align" busy={busy} progress={job.busy ? job.progress : -1} error={job.error || remote.error} onCancel={() => (job.busy ? job.cancel() : remote.cancel())}>
   {#snippet controls()}
     <SequenceInput {runner} accept={["dna", "protein", "alignment"]} bind:text bind:name bind:summary example={{ name: "Example", text: GLOBINS }} label="Sequences" />
     {#if already}

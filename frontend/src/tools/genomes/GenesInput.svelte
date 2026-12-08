@@ -20,6 +20,7 @@
     result = $bindable(null),
     busy = $bindable(false),
     progress = $bindable(0),
+    phase = $bindable(""),
     error = $bindable(""),
   }: {
     runner: Runner;
@@ -32,13 +33,13 @@
     result?: SortResult | null;
     busy?: boolean;
     progress?: number;
+    phase?: string;
     error?: string;
   } = $props();
 
   let summary = $state<InputSummary | null>(null);
   let source = $state<"prodigal" | "file">("prodigal");
   let table = $state(11);
-  let phase = $state("");
   let loadingExample = $state(false);
   let fileInput: HTMLInputElement | undefined = $state();
 
@@ -138,7 +139,7 @@
   </select>
 </label>
 <button type="button" class="btn primary start" disabled={!ready || busy} onclick={() => run()}>{action}</button>
-{#if busy && phase}<p class="note" role="status">{phase}…</p>{/if}
+
 <p class="note">
   {#if source === "prodigal"}Prodigal finds the genes on your device. A 4 Mb genome takes about 10 to 20 seconds.{:else}The gene file is read on your device.{/if}
   Nothing is uploaded.

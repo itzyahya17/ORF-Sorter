@@ -18,6 +18,7 @@
   let result = $state.raw<SortResult | null>(null);
   let busy = $state(false);
   let progress = $state(0);
+  let phase = $state("");
   let error = $state("");
 
   const stem = $derived((name || "genome").replace(/\.[^.]+$/, "").replace(/[^\w.-]+/g, "_").slice(0, 60));
@@ -71,9 +72,9 @@
   );
 </script>
 
-<SeqTool toolId="start-codons" {busy} {progress} {error} onCancel={() => { runner.cancel(); busy = false; }}>
+<SeqTool toolId="start-codons" {busy} {progress} note={phase} {error} onCancel={() => { runner.cancel(); busy = false; }}>
   {#snippet controls()}
-    <GenesInput {runner} action="Count codons" bind:text bind:name bind:result bind:busy bind:progress bind:error />
+    <GenesInput {runner} action="Count codons" bind:text bind:name bind:result bind:busy bind:progress bind:phase bind:error />
   {/snippet}
 
   {#snippet results()}

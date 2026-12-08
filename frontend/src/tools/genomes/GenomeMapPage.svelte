@@ -20,6 +20,7 @@
   let result = $state.raw<SortResult | null>(null);
   let busy = $state(false);
   let progress = $state(0);
+  let phase = $state("");
   let error = $state("");
 
   let selected = $state.raw<Feature | null>(null);
@@ -48,9 +49,9 @@
   );
 </script>
 
-<SeqTool toolId="genome-map" {busy} {progress} {error} onCancel={() => { runner.cancel(); busy = false; }}>
+<SeqTool toolId="genome-map" {busy} {progress} note={phase} {error} onCancel={() => { runner.cancel(); busy = false; }}>
   {#snippet controls()}
-    <GenesInput {runner} action="Draw the map" bind:text bind:name bind:result bind:busy bind:progress bind:error />
+    <GenesInput {runner} action="Draw the map" bind:text bind:name bind:result bind:busy bind:progress bind:phase bind:error />
   {/snippet}
 
   {#snippet results()}

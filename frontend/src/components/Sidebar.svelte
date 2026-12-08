@@ -78,10 +78,14 @@
   </div>
 
   {#if current && related}
-    <button type="button" class="back" title="Back" onclick={() => { goBack(); onClose?.(); }}>
-      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13 8H3.5M7.5 3.5 3 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></svg>
-      <span class="txt">Back</span>
-    </button>
+    <div class="navrow">
+      <button type="button" class="back" aria-label="Back" title="Back to the last page" onclick={() => { goBack(); onClose?.(); }}>
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M13 8H3.5M7.5 3.5 3 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+      <button type="button" class="back home" aria-label="Home" title="Home: all tools" onclick={() => go("/")}>
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M2.5 7.5 8 3l5.5 4.5M4 6.5V13h3v-3.2h2V13h3V6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+    </div>
     <div class="here" title={current.name}>
       <img src={current.icon} width="28" height="28" alt="" />
       <div><b>{current.name}</b><span>{current.section}</span></div>
@@ -247,18 +251,22 @@
     text-transform: uppercase;
     opacity: 0.7;
   }
-  .back {
-    display: inline-flex;
+  .navrow {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
-    align-self: flex-start;
+  }
+  .back {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.16);
     color: #fff;
     border-radius: 999px;
-    padding: 7px 14px 7px 10px;
-    font-weight: 600;
-    min-height: 36px;
   }
   .back:hover,
   .back:focus-visible {
@@ -424,12 +432,9 @@
     width: 44px;
     min-height: 40px;
   }
-  aside.slim .back {
-    padding: 0;
-    width: 40px;
-    height: 40px;
-    justify-content: center;
-    align-self: center;
+  aside.slim .navrow {
+    flex-direction: column;
+    gap: 6px;
   }
   aside.slim .here {
     padding: 6px;
@@ -478,9 +483,12 @@
       visibility: hidden;
       pointer-events: none;
     }
-    .tool,
-    .back {
+    .tool {
       min-height: 44px;
+    }
+    .back {
+      width: 44px;
+      height: 44px;
     }
     .x {
       width: 44px;

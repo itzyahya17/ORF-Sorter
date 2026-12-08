@@ -17,6 +17,7 @@
   let result = $state.raw<SortResult | null>(null);
   let busy = $state(false);
   let progress = $state(0);
+  let phase = $state("");
   let error = $state("");
 
   type Filter = "all" | "ATG" | "GTG" | "TTG" | "Other" | "alt" | "named";
@@ -79,9 +80,9 @@
   );
 </script>
 
-<SeqTool toolId="orf-sorter" {busy} {progress} {error} onCancel={() => { runner.cancel(); busy = false; }}>
+<SeqTool toolId="orf-sorter" {busy} {progress} note={phase} {error} onCancel={() => { runner.cancel(); busy = false; }}>
   {#snippet controls()}
-    <GenesInput {runner} action="Sort genes" bind:text bind:name bind:result bind:busy bind:progress bind:error />
+    <GenesInput {runner} action="Sort genes" bind:text bind:name bind:result bind:busy bind:progress bind:phase bind:error />
   {/snippet}
 
   {#snippet results()}

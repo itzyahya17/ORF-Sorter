@@ -260,7 +260,7 @@ async function sortStarts(p: SortInput, progress: Progress): Promise<SortResult>
     progress(0.9, "Sorting the genes");
     return sortGenes(genes, records, "file");
   }
-  const r = await predict({ text: p.text, table: p.table, meta: false, closed: false, genes: true, trna: false, crispr: false, amr: false }, (f) => progress(f * 0.9, "Finding the genes with Prodigal"));
+  const r = await predict({ text: p.text, table: p.table, meta: false, closed: false, genes: true, trna: false, crispr: false, amr: false }, (f, note) => progress(f * 0.9, note || "Finding the genes with Prodigal"));
   // Prodigal's names are cleaned for the programs; map them back to the records in order.
   const renamed = records.map((rec, i) => ({ ...rec, id: r.names[i] ?? rec.id }));
   progress(0.95, "Sorting the genes");
