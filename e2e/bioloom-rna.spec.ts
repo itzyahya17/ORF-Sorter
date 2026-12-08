@@ -12,7 +12,7 @@ test.describe("BioLoom RNA", () => {
     await page.addInitScript(() => {
       localStorage.setItem("bioloom-tour", "1");
       for (const k of ["rna-structure", "ncrna"]) localStorage.setItem("bioloom-tour-" + k, "1");
-      localStorage.setItem("bioloom-install-dismiss", "1"); localStorage.setItem("bioloom-privacy-ok", "1"); localStorage.setItem("bioloom-cookies-ok", "1");
+      localStorage.setItem("bioloom-install-never", "1"); localStorage.setItem("bioloom-privacy-ok", "1"); localStorage.setItem("bioloom-cookies-ok", "1");
     });
   });
 

@@ -2,6 +2,8 @@
   import { onMount } from "svelte";
   import type { Route } from "../lib/router";
   import { goBack, navigate } from "../lib/router";
+  import { getEnv } from "../lib/desktop";
+  import { install, promptInstall } from "../lib/install.svelte";
   import { openTools } from "../lib/open-tools.svelte";
   import { getTool, relatedTools, SECTION_ORDER, sectionIcon, type ToolDef, type ToolSection } from "../lib/tools";
 
@@ -41,6 +43,23 @@
   }
 
   let narrow = $state(false);
+  let desktop = $state(false);
+  void getEnv().then((env) => (desktop = env.desktop));
+  const showGetApp = $derived(!desktop && !install.standalone);
+
+  /** Get the app: the browser's install dialog when it offers one, the steps on iPhone, else the Windows download page. */
+  async function getApp() {
+    onClose?.();
+    if (install.can) {
+      await promptInstall();
+      return;
+    }
+    if (install.ios) {
+      install.asked = true;
+      return;
+    }
+    window.location.href = "/download";
+  }
 
   onMount(() => {
     const mq = window.matchMedia("(max-width: 860px)");
@@ -134,6 +153,12 @@
         <img src="/brand/icons/walkthrough.svg" width="20" height="20" alt="" />
         <span class="txt">Walkthrough</span>
       </button>
+      {#if showGetApp}
+        <button type="button" title="Get the app" onclick={getApp}>
+          <img src="/brand/icons/get-app.svg" width="20" height="20" alt="" />
+          <span class="txt">Get the app</span>
+        </button>
+      {/if}
     </nav>
     <p class="label">Sections</p>
     <nav class="list" aria-label="Sections">
@@ -454,6 +479,44 @@
   }
   aside.slim .foot button {
     min-height: 40px;
+  }
+
+  /* Short screens: tighter rows so the sidebar fits without scrolling. */
+  @media (max-height: 760px) {
+    aside {
+      gap: 8px;
+      padding-top: 12px;
+      padding-bottom: 10px;
+    }
+    nav button {
+      min-height: 34px;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+    .tool {
+      min-height: 30px;
+      padding-top: 4px;
+      padding-bottom: 4px;
+    }
+    .label {
+      margin-top: 2px;
+    }
+    aside.slim nav button,
+    aside.slim .tool {
+      min-height: 34px;
+      padding: 5px 8px;
+    }
+    aside.slim .navrow {
+      gap: 4px;
+    }
+    .copy {
+      padding-top: 4px;
+    }
+  }
+  @media (max-height: 620px) {
+    .copy {
+      display: none;
+    }
   }
 
   @media (max-width: 860px) {

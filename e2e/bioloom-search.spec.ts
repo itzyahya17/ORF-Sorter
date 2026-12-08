@@ -49,7 +49,7 @@ test.describe("BioLoom search", () => {
     await page.addInitScript(() => {
       localStorage.setItem("bioloom-tour", "1");
       localStorage.setItem("bioloom-tour-search", "1");
-      localStorage.setItem("bioloom-install-dismiss", "1"); localStorage.setItem("bioloom-privacy-ok", "1"); localStorage.setItem("bioloom-cookies-ok", "1");
+      localStorage.setItem("bioloom-install-never", "1"); localStorage.setItem("bioloom-privacy-ok", "1"); localStorage.setItem("bioloom-cookies-ok", "1");
     });
     await mockApis(page);
   });

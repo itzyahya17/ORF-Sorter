@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Get the app">
+  <title>Get the app</title>
+  <defs><linearGradient id="bg-get-app" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2BB8A8"/><stop offset="1" stop-color="#0E7C74"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-get-app)"/>
+  <path d="M24 9 V26" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+  <path d="M15.5 18.5 L24 27 L32.5 18.5" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M11 30 V34.5 A3.5 3.5 0 0 0 14.5 38 H33.5 A3.5 3.5 0 0 0 37 34.5 V30" fill="none" stroke="#D0EFEC" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="37" cy="11.5" r="3.2" fill="#FFD15C"/>
+</svg>

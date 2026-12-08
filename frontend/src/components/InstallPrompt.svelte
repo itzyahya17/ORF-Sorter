@@ -1,28 +1,23 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { getEnv } from "../lib/desktop";
+  import { install, promptInstall } from "../lib/install.svelte";
 
   /** `ready`: the welcome walkthrough, privacy notice and cookie note are done, so the offer may show. */
   let { ready = true, onVisible }: { ready?: boolean; onVisible?: (open: boolean) => void } = $props();
 
-  interface BeforeInstallPromptEvent extends Event {
-    prompt: () => Promise<void>;
-    userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-  }
-
-  // Don't ask again: never shown again.
-  const DISMISS = "bioloom-install-dismiss";
+  // Don't ask again: never shown again by itself. (A new key: the old "Not now" used to mean never.)
+  const NEVER = "bioloom-install-never";
   // Not now: shown again from this visit number on (3 visits later).
   const LATER = "bioloom-install-later";
   // Visits to the site in this browser, counted once per page load.
   const VISITS = "bioloom-visits";
   const LATER_VISITS = 3;
 
-  let can = $state(false);
-  let ios = $state(false);
+  let eligible = $state(false);
+  let desktop = $state(false);
   let closed = $state(false);
   let visit = 0;
-  let deferred: BeforeInstallPromptEvent | null = null;
 
   const read = (k: string) => {
     try {
@@ -39,62 +34,42 @@
     }
   };
 
-  const show = $derived(ready && can && !closed);
+  const ios = $derived(install.ios && !install.can);
+  const show = $derived(
+    !desktop && !install.standalone && (install.can || install.ios) && (install.asked || (ready && eligible && !closed)),
+  );
   $effect(() => onVisible?.(show));
 
   onMount(() => {
     visit = Number(read(VISITS) || 0) + 1;
     write(VISITS, String(visit));
-    const standalone =
-      matchMedia("(display-mode: standalone)").matches ||
-      (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    if (standalone || read(DISMISS) === "1") return;
-    if (visit < Number(read(LATER) || 0)) return;
-
-    const ua = navigator.userAgent;
-    const apple =
-      /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-
-    void getEnv().then((env) => {
-      if (env.desktop || standalone) return;
-      if (apple) {
-        ios = true;
-        can = true;
-      }
-    });
-
-    const onPrompt = (event: Event) => {
-      event.preventDefault();
-      deferred = event as BeforeInstallPromptEvent;
-      ios = false;
-      can = true;
-    };
-    window.addEventListener("beforeinstallprompt", onPrompt);
-    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+    eligible = read(NEVER) !== "1" && visit >= Number(read(LATER) || 0);
+    void getEnv().then((env) => (desktop = env.desktop));
   });
 
+  function hide() {
+    closed = true;
+    install.asked = false;
+  }
   /** The cross: hidden for now, offered again next visit. */
   function closeForNow() {
-    closed = true;
+    hide();
   }
   /** Not now: offered again after a few more visits. */
   function later() {
     write(LATER, String(visit + LATER_VISITS));
-    closed = true;
+    hide();
   }
-  /** Don't ask again: never offered again in this browser. */
+  /** Don't ask again: never offered again by itself (the sidebar button still works). */
   function never() {
-    write(DISMISS, "1");
-    closed = true;
+    write(NEVER, "1");
+    hide();
   }
 
-  async function install() {
-    if (!deferred) return;
-    await deferred.prompt();
-    const choice = await deferred.userChoice;
-    deferred = null;
-    if (choice.outcome === "accepted") closed = true;
-    else later();
+  async function installNow() {
+    const r = await promptInstall();
+    if (r === "accepted") hide();
+    else if (r === "dismissed") later();
   }
 </script>
 
@@ -120,7 +95,7 @@
       <button type="button" class="link" onclick={never}>Don't ask again</button>
       <span class="grow"></span>
       <button type="button" class="ghost" onclick={later}>Not now</button>
-      {#if !ios}<button type="button" class="primary" onclick={install}>Install</button>{/if}
+      {#if !ios}<button type="button" class="primary" onclick={installNow}>Install</button>{/if}
     </div>
   </div>
 {/if}

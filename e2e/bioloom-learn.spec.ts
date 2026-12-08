@@ -5,7 +5,7 @@ const TOOLS = ["dot-plot", "scoring-matrix", "align-algorithms", "guides"];
 async function quiet(page: Page) {
   await page.addInitScript((tools) => {
     localStorage.setItem("bioloom-tour", "1");
-    localStorage.setItem("bioloom-install-dismiss", "1"); localStorage.setItem("bioloom-privacy-ok", "1"); localStorage.setItem("bioloom-cookies-ok", "1");
+    localStorage.setItem("bioloom-install-never", "1"); localStorage.setItem("bioloom-privacy-ok", "1"); localStorage.setItem("bioloom-cookies-ok", "1");
     for (const t of tools) localStorage.setItem(`bioloom-tour-${t}`, "1");
   }, TOOLS);
 }

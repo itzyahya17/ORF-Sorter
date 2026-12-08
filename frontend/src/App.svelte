@@ -69,6 +69,12 @@
 
   onMount(() => {
     let stopHeartbeat = () => {};
+    // The Windows app always runs on this computer's own address. Anywhere else it is the website,
+    // so the privacy notice can show at once instead of waiting for the desktop check.
+    if (!["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)) {
+      welcomeDone = hasSeen(APP_TOUR_KEY);
+      envReady = true;
+    }
     (async () => {
       const env = await getEnv();
       desktop = env.desktop;

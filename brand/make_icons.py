@@ -334,6 +334,10 @@ NAV_GLYPHS: dict[str, tuple[str, str]] = {
     "walkthrough": ("Walkthrough", f"""<circle cx="24" cy="24" r="14" fill="{T}"/>
 <path d="M20.5 16.5 L32 24 L20.5 31.5 Z" fill="{TILE}"/>
 <circle cx="35" cy="13" r="3.2" fill="{A}"/>"""),
+    "get-app": ("Get the app", f"""<path d="M24 9 V26" stroke="{T}" stroke-width="5" stroke-linecap="round"/>
+<path d="M15.5 18.5 L24 27 L32.5 18.5" fill="none" stroke="{T}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M11 30 V34.5 A3.5 3.5 0 0 0 14.5 38 H33.5 A3.5 3.5 0 0 0 37 34.5 V30" fill="none" stroke="{D}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="37" cy="11.5" r="3.2" fill="{A}"/>"""),
 }
 
 
