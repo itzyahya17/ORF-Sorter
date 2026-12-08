@@ -1,5 +1,7 @@
 # ORF Sorter
 
+> **ORF Sorter is now part of BioLoom**, a free bioinformatics workbench with 36 tools (ORF Sorter, BLAST, alignment, primer design, gene prediction, protein and RNA structure and more). It runs in your browser: **[bioloom.pages.dev](https://bioloom.pages.dev)**
+
 Sort predicted bacterial genes by their start codon, and explore the genome while you're at it.
 
 Most genes start with **ATG**, but bacteria also start genes with **GTG**, **TTG** and a few rarer codons. ORF Sorter takes gene predictions from GeneMark (or NCBI), cuts every gene out of the genome, reads its first three bases and writes the standard (ATG) and alternative start genes into separate FASTA files. Around that it gives you a full desktop app: a genome map, a searchable gene table, start codon statistics and the real 3D structure of each protein.
