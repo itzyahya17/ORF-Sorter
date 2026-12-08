@@ -34,9 +34,12 @@
     }
   };
 
-  const ios = $derived(install.ios && !install.can);
+  // How to install here: the browser's own dialog when it offers one, otherwise the way that works on this device.
+  const mode = $derived(
+    install.can ? "prompt" : install.ios ? "ios" : install.android ? "android" : install.windows ? "windows" : "other",
+  );
   const show = $derived(
-    !desktop && !install.standalone && (install.can || install.ios) && (install.asked || (ready && eligible && !closed)),
+    !desktop && !install.standalone && !install.installed && (install.asked || (ready && eligible && !closed)),
   );
   $effect(() => onVisible?.(show));
 
@@ -83,8 +86,14 @@
       <div>
         <b>Install BioLoom</b>
         <p>
-          {#if ios}
+          {#if mode === "ios"}
             Tap Share, then Add to Home Screen. It opens like an app.
+          {:else if mode === "android"}
+            Open the browser menu (⋮), then tap Install app or Add to Home screen.
+          {:else if mode === "windows"}
+            Get the Windows app, or use Install in the address bar of Chrome or Edge.
+          {:else if mode === "other"}
+            In Chrome or Edge, click Install in the address bar. It opens like an app.
           {:else}
             Opens like an app, in its own window. Your files stay here.
           {/if}
@@ -95,7 +104,11 @@
       <button type="button" class="link" onclick={never}>Don't ask again</button>
       <span class="grow"></span>
       <button type="button" class="ghost" onclick={later}>Not now</button>
-      {#if !ios}<button type="button" class="primary" onclick={installNow}>Install</button>{/if}
+      {#if mode === "prompt"}
+        <button type="button" class="primary" onclick={installNow}>Install</button>
+      {:else if mode === "windows"}
+        <a class="primary" href="/download">Download</a>
+      {/if}
     </div>
   </div>
 {/if}
@@ -173,6 +186,8 @@
     font-size: 13.5px;
   }
   .primary {
+    text-decoration: none;
+    text-align: center;
     background: var(--std);
     color: var(--on-std);
     border: 0;

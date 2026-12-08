@@ -4,6 +4,7 @@
   import { applyThemePref, themePref, type ThemePref } from "../lib/theme";
   import type { WalkStep } from "../lib/walkthrough";
   import { markSeen } from "../lib/walkthrough";
+  import { tipIconSvg } from "../lib/tip-icons";
   import FolderPicker from "./FolderPicker.svelte";
 
   let {
@@ -135,8 +136,9 @@
             <ul class="feat">
               {#each current.bullets as b}
                 <li>
+                  <span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22">{@html tipIconSvg(b.title)}</svg></span>
                   <b>{b.title}</b>
-                  <span>{b.text}</span>
+                  <span class="tx">{b.text}</span>
                 </li>
               {/each}
             </ul>
@@ -212,10 +214,11 @@
           <h2>{current.title}</h2>
           <p class="sub">{current.body}</p>
           <ol class="tips">
-            {#each current.steps as s}
+            {#each current.steps as s, i}
               <li>
+                <span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22">{@html tipIconSvg(s.title)}</svg><em>{i + 1}</em></span>
                 <b>{s.title}</b>
-                <span>{s.text}</span>
+                <span class="tx">{s.text}</span>
               </li>
             {/each}
           </ol>
@@ -334,22 +337,51 @@
     border-radius: 10px;
     padding: 10px 12px;
     display: grid;
-    gap: 2px;
+    grid-template-columns: 40px 1fr;
+    column-gap: 12px;
+    row-gap: 2px;
+    align-items: center;
   }
-  .feat span,
-  .tips span {
+  /* A symbol for each point, in a soft tile; steps also carry their number. */
+  .ti {
+    grid-row: span 2;
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: var(--std);
+    background: color-mix(in srgb, var(--std) 14%, var(--panel));
+  }
+  .ti svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ti em {
+    position: absolute;
+    top: -6px;
+    left: -6px;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    background: var(--std);
+    color: var(--on-std);
+    font: 700 11px/18px var(--font, inherit);
+    font-style: normal;
+    text-align: center;
+  }
+  .feat li b,
+  .tips li b {
+    align-self: end;
+  }
+  .tx {
+    align-self: start;
     color: var(--ink2);
     font-size: 14px;
-  }
-  .tips {
-    counter-reset: tip;
-  }
-  .tips li {
-    counter-increment: tip;
-  }
-  .tips li b::before {
-    content: counter(tip) ". ";
-    color: var(--std);
   }
   .pcards {
     display: grid;

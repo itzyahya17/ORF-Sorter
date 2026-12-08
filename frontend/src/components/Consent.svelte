@@ -68,9 +68,18 @@
       </span>
       <h2 id="privacy-title">Your privacy</h2>
       <ul>
-        <li><b>Your files stay on your device.</b> Most tools run in this browser and upload nothing.</li>
-        <li><b>Online tools send only what you submit.</b> Search, BLAST, multiple alignment, domains, signal peptides and folding send your sequence or search words to NCBI, EBI, UniProt, RCSB PDB, AlphaFold DB, Ensembl or ESMFold.</li>
-        <li><b>No account and no tracking.</b> Your settings are kept in this browser only.</li>
+        <li>
+          <span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2" /><path d="M8 20h8M12 16v4" /><rect x="9.5" y="9" width="5" height="4" rx="1" /><path d="M10.5 9V7.8a1.5 1.5 0 0 1 3 0V9" /></svg></span>
+          <p><b>Your files stay on your device.</b> Most tools run in this browser and upload nothing.</p>
+        </li>
+        <li>
+          <span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.5 2.4 3.6 5.2 3.6 8.5s-1.1 6.1-3.6 8.5c-2.5-2.4-3.6-5.2-3.6-8.5S9.5 5.9 12 3.5Z" /></svg></span>
+          <p><b>Online tools send only what you submit.</b> Search, BLAST, multiple alignment, domains, signal peptides and folding send your sequence or search words to NCBI, EBI, UniProt, RCSB PDB, AlphaFold DB, Ensembl or ESMFold.</p>
+        </li>
+        <li>
+          <span class="pi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 12s3.4-6 9-6c1.6 0 3 .5 4.2 1.2M21 12s-3.4 6-9 6c-1.6 0-3-.5-4.2-1.2" /><path d="M9.9 14.1a3 3 0 0 1 4.2-4.2" /><path d="M4 20 20 4" /></svg></span>
+          <p><b>No account and no tracking.</b> Your settings are kept in this browser only.</p>
+        </li>
       </ul>
       <div class="row">
         <a href="/privacy" target="_blank" rel="noopener">Read the full privacy policy</a>
@@ -139,8 +148,29 @@
     line-height: 1.45;
   }
   li {
-    padding-left: 14px;
-    border-left: 3px solid color-mix(in srgb, var(--std) 35%, transparent);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  li p {
+    margin: 0;
+  }
+  .pi {
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: var(--std);
+    background: color-mix(in srgb, var(--std) 12%, var(--panel));
+  }
+  .pi svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   li b {
     color: var(--ink);
@@ -169,10 +199,10 @@
   .cookies {
     position: fixed;
     z-index: 36;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: calc(14px + env(safe-area-inset-bottom));
-    width: min(560px, calc(100% - 28px));
+    /* Bottom right, where the install offer shows next. */
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    width: min(360px, calc(100% - 32px));
     display: flex;
     align-items: center;
     gap: 12px;

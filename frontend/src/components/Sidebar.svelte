@@ -45,7 +45,7 @@
   let narrow = $state(false);
   let desktop = $state(false);
   void getEnv().then((env) => (desktop = env.desktop));
-  const showGetApp = $derived(!desktop && !install.standalone);
+  const showGetApp = $derived(!desktop && !install.standalone && !install.installed);
 
   /** Get the app: the browser's install dialog when it offers one, the steps on iPhone, else the Windows download page. */
   async function getApp() {
@@ -54,11 +54,8 @@
       await promptInstall();
       return;
     }
-    if (install.ios) {
-      install.asked = true;
-      return;
-    }
-    window.location.href = "/download";
+    // No install dialog from this browser: the card explains the way that works here.
+    install.asked = true;
   }
 
   onMount(() => {
@@ -397,11 +394,14 @@
     opacity: 1;
     background: rgba(255, 255, 255, 0.12);
   }
+  /* Always at the bottom of the open sidebar (hidden only when it is shrunk to icons). */
   .copy {
-    margin-top: auto;
-    font-size: 12px;
-    opacity: 0.75;
-    padding: 8px 6px 0;
+    margin: auto 0 0;
+    font-size: 12.5px;
+    opacity: 0.85;
+    padding: 10px 6px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    flex: 0 0 auto;
   }
 
   .slim-toggle {
@@ -484,7 +484,7 @@
   /* Short screens: tighter rows so the sidebar fits without scrolling. */
   @media (max-height: 760px) {
     aside {
-      gap: 8px;
+      gap: 6px;
       padding-top: 12px;
       padding-bottom: 10px;
     }
@@ -494,9 +494,9 @@
       padding-bottom: 6px;
     }
     .tool {
-      min-height: 30px;
-      padding-top: 4px;
-      padding-bottom: 4px;
+      min-height: 28px;
+      padding-top: 3px;
+      padding-bottom: 3px;
     }
     .label {
       margin-top: 2px;
@@ -511,11 +511,6 @@
     }
     .copy {
       padding-top: 4px;
-    }
-  }
-  @media (max-height: 620px) {
-    .copy {
-      display: none;
     }
   }
 

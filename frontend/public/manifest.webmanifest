@@ -34,5 +34,11 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://bioloom.pages.dev/manifest.webmanifest"
+    }
   ]
 }
