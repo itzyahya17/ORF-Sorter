@@ -40,3 +40,4 @@ web/icons/
 # release folders made by build/make_site.py
 build/site/
 build/site-orf-sorter/
+.wrangler/
