@@ -7,7 +7,7 @@ const p = await b.newPage({ viewport: { width: 1366, height: 768 } });
 const errs = [];
 p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
 p.on("pageerror", (e) => errs.push(String(e)));
-await p.addInitScript(() => { for (const k of ["bioloom-welcome-done", "bioloom-tour", "bioloom-tour-orf-sorter", "bioloom-install-dismiss"]) localStorage.setItem(k, "1"); });
+await p.addInitScript(() => { for (const k of ["bioloom-welcome-done", "bioloom-tour", "bioloom-tour-orf-sorter", "bioloom-install-dismiss", "bioloom-privacy-ok", "bioloom-cookies-ok"]) localStorage.setItem(k, "1"); });
 await p.goto(B + "/tools/orf-sorter");
 await p.getByRole("button", { name: /Example genome/ }).click();
 await p.getByText(/Too large to edit here/).waitFor({ timeout: 60000 });

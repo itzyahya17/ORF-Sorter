@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import ComingSoon from "./components/ComingSoon.svelte";
   import Home from "./components/Home.svelte";
+  import Consent from "./components/Consent.svelte";
   import InstallPrompt from "./components/InstallPrompt.svelte";
   import Privacy from "./components/Privacy.svelte";
   import Projects from "./components/Projects.svelte";
@@ -31,6 +32,10 @@
   }
   let installOn = $state(false);
   let tourOpen = $state(false);
+  // First visit order: welcome walkthrough, then the privacy notice and cookie note, then the install offer.
+  let envReady = $state(false);
+  let welcomeDone = $state(false);
+  let consentDone = $state(false);
   let desktop = $state(false);
   let tour = $state(walkthroughFor("home"));
 
@@ -74,6 +79,8 @@
         tour = walkthroughFor("home", undefined, desktop);
         tourOpen = true;
       }
+      welcomeDone = hasSeen(APP_TOUR_KEY);
+      envReady = true;
     })();
     const onPop = () => syncRoute();
     window.addEventListener("popstate", onPop);
@@ -129,10 +136,14 @@
   desktop={desktop}
   icon={tour.key !== APP_TOUR_KEY && route.name === "tool" ? route.tool.icon : ""}
   name={tour.key !== APP_TOUR_KEY && route.name === "tool" ? route.tool.name : "BioLoom"}
-  onClose={() => (tourOpen = false)}
+  onClose={() => {
+    tourOpen = false;
+    welcomeDone = hasSeen(APP_TOUR_KEY);
+  }}
 />
 
-<InstallPrompt onVisible={(open) => (installOn = open)} />
+<Consent active={envReady && welcomeDone && !tourOpen} web={!desktop} onDone={() => (consentDone = true)} />
+<InstallPrompt ready={consentDone && !tourOpen} onVisible={(open) => (installOn = open)} />
 
 <style>
   .shell {

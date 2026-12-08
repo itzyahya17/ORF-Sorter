@@ -13,7 +13,7 @@ test.describe("BioLoom NCBI, PubMed and species tools", () => {
     await page.addInitScript(() => {
       localStorage.setItem("bioloom-tour", "1");
       for (const k of ["ncbi-databases", "pubmed", "species-genomes"]) localStorage.setItem("bioloom-tour-" + k, "1");
-      localStorage.setItem("bioloom-install-dismiss", "1");
+      localStorage.setItem("bioloom-install-dismiss", "1"); localStorage.setItem("bioloom-privacy-ok", "1"); localStorage.setItem("bioloom-cookies-ok", "1");
     });
     await page.route("https://eutils.ncbi.nlm.nih.gov/**", (route) => {
       const url = new URL(route.request().url());

@@ -10,7 +10,7 @@ test.describe("BioLoom phone layout", () => {
     await page.addInitScript(() => {
       localStorage.setItem("bioloom-tour", "1");
       localStorage.setItem("bioloom-tour-orf-sorter", "1");
-      localStorage.setItem("bioloom-install-dismiss", "1");
+      localStorage.setItem("bioloom-install-dismiss", "1"); localStorage.setItem("bioloom-privacy-ok", "1"); localStorage.setItem("bioloom-cookies-ok", "1");
     });
   });
 
@@ -65,7 +65,7 @@ test.describe("BioLoom tablet layout", () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem("bioloom-tour", "1");
-      localStorage.setItem("bioloom-install-dismiss", "1");
+      localStorage.setItem("bioloom-install-dismiss", "1"); localStorage.setItem("bioloom-privacy-ok", "1"); localStorage.setItem("bioloom-cookies-ok", "1");
     });
   });
 
