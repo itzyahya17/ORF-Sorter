@@ -249,9 +249,14 @@
         <li>PILER-CR 1.06 (Edgar), public domain. <a href="https://www.drive5.com/pilercr/" target="_blank" rel="noopener">Source</a></li>
         <li>AMRFinderPlus 4.2.7 and its database (NCBI), public domain. <a href="https://github.com/ncbi/amr" target="_blank" rel="noopener">Source</a></li>
         <li>BLAST 2.17.0 (NCBI), public domain, WebAssembly build by biowasm (MIT). <a href="https://github.com/biowasm/biowasm" target="_blank" rel="noopener">Source</a></li>
+        <li>
+          ViennaRNA Package 2.7.2 (RNAfold; Lorenz et al., Institute for Theoretical Chemistry, University of Vienna), with the NAView layout (copyright Robert E. Bruccoleri,
+          used by permission). Free to share with credit to the authors; a paid product needs their permission.
+          <a href="/licenses/ViennaRNA-COPYING.txt" target="_blank" rel="noopener">Licence</a>, <a href="https://github.com/ViennaRNA/ViennaRNA" target="_blank" rel="noopener">Source</a>
+        </li>
         <li>3Dmol.js, BSD-3-Clause. <a href="https://github.com/3dmol/3Dmol.js" target="_blank" rel="noopener">Source</a></li>
       </ul>
-      <p><a href="/licenses/GPL-3.0.txt" target="_blank" rel="noopener">GPL-3.0 licence text</a>. Build script: tools/genomes/build_wasm.py.</p>
+      <p><a href="/licenses/GPL-3.0.txt" target="_blank" rel="noopener">GPL-3.0 licence text</a>. Build scripts: tools/genomes/build_wasm.py and tools/rna/build_wasm.py.</p>
     </details>
     <p class="copy">© Yahya Automation</p>
   </section>

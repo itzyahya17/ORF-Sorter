@@ -1,0 +1,10 @@
+{
+  "id": "rna",
+  "name": "RNA",
+  "section": "RNA",
+  "tools": ["rna-structure", "ncrna"],
+  "status": "ready",
+  "ui": "frontend/src/tools/rna/",
+  "runs": "RNAfold from the ViennaRNA Package 2.7.2 compiled to WebAssembly (tools/rna/build_wasm.py, needs Docker), run in a web worker. ncRNA search uses RNAcentral through EBI Search and Ensembl REST for sequences.",
+  "checks": "frontend/tests/rna.test.ts runs the WebAssembly RNAfold on the cases in frontend/tests/fixtures/rnafold_cases.fa and compares every line with native RNAfold 2.7.2 (rnafold_native.txt, made in Docker on Ubuntu 24.04)."
+}

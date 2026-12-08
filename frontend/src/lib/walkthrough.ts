@@ -585,6 +585,33 @@ export const searchToolWalkthroughs: Record<string, WalkStep[]> = {
   ),
 };
 
+export const rnaWalkthroughs: Record<string, WalkStep[]> = {
+  "rna-structure": seqTour(
+    "RNA structure",
+    "Folds an RNA into its most stable secondary structure with RNAfold from the ViennaRNA Package.",
+    [
+      { title: "Sequence in", text: "Paste RNA or DNA (T is read as U), or load a FASTA file. Up to 4,000 bases." },
+      { title: "Settings", text: "37 °C and no lonely pairs match the RNAfold web server. Tick Circular RNA for a circle." },
+    ],
+    [
+      { title: "Read the picture", text: "Green bases are sure, amber fairly sure, red unsure. Tap a base to see its partner." },
+      { title: "More views", text: "Pair probabilities shows every possible pair. Dot-bracket gives the structure as text." },
+      SAVE_TIP,
+    ],
+    LOCAL,
+  ),
+  ncrna: learnTour(
+    "ncRNA search",
+    "Finds microRNAs, tRNAs, rRNAs and other non-coding RNAs in RNAcentral, which joins miRBase, Rfam, Ensembl and more.",
+    [{ title: "Search", text: "Type a name such as mir-21. Pick an RNA type or a species to narrow it down." }],
+    [
+      { title: "Open the source", text: "Each result links to RNAcentral, miRBase, Rfam and Ensembl." },
+      { title: "Fold it", text: "RNAs with an Ensembl gene can go straight to RNA structure." },
+    ],
+    "Your search goes straight from your device to EBI.",
+  ),
+};
+
 export const learnWalkthroughs: Record<string, WalkStep[]> = {
   "scoring-matrix": learnTour(
     "Scoring matrices",
@@ -621,6 +648,7 @@ const toolWalkthroughs: Record<string, WalkStep[]> = {
   ...genomeWalkthroughs,
   ...learnWalkthroughs,
   ...searchToolWalkthroughs,
+  ...rnaWalkthroughs,
 };
 
 export type TourChoice = {
