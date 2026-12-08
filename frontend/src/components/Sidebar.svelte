@@ -8,12 +8,16 @@
   let {
     route,
     open = false,
+    slim = false,
+    onToggleSlim,
     onWalkthrough,
     onClose,
     onCloseTool,
   }: {
     route: Route;
     open?: boolean;
+    slim?: boolean;
+    onToggleSlim?: () => void;
     onWalkthrough: () => void;
     onClose?: () => void;
     onCloseTool?: (id: string) => void;
@@ -61,21 +65,24 @@
   <button type="button" class="scrim" aria-label="Close menu" onclick={() => onClose?.()}></button>
 {/if}
 
-<aside class:open aria-hidden={narrow && !open ? true : undefined}>
+<aside class:open class:slim={slim && !narrow} aria-hidden={narrow && !open ? true : undefined}>
   <div class="brand">
     <button type="button" class="home-link" onclick={() => go("/")} aria-label="BioLoom home">
       <img src="/brand/logos/bioloom-mark-dark.svg" width="30" height="30" alt="" />
       <span>BioLoom</span>
     </button>
     <button type="button" class="close-nav" onclick={() => onClose?.()}>Close</button>
+    <button type="button" class="slim-toggle" onclick={() => onToggleSlim?.()} aria-label={slim ? "Widen the sidebar" : "Shrink the sidebar"} title={slim ? "Widen the sidebar" : "Shrink the sidebar"} aria-pressed={slim}>
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d={slim ? "M6 3.5 10.5 8 6 12.5" : "M10 3.5 5.5 8l4.5 4.5"} fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </button>
   </div>
 
   {#if current && related}
-    <button type="button" class="back" onclick={() => { goBack(); onClose?.(); }}>
+    <button type="button" class="back" title="Back" onclick={() => { goBack(); onClose?.(); }}>
       <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13 8H3.5M7.5 3.5 3 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></svg>
-      Back
+      <span class="txt">Back</span>
     </button>
-    <div class="here">
+    <div class="here" title={current.name}>
       <img src={current.icon} width="28" height="28" alt="" />
       <div><b>{current.name}</b><span>{current.section}</span></div>
     </div>
@@ -84,7 +91,7 @@
         <p class="label">{#if icon}<img src={icon} width="14" height="14" alt="" />{/if}{title}</p>
         <nav class="list" aria-label={title}>
           {#each list as t (t.id)}
-            <button type="button" class="tool" onclick={() => go(t.route)}>
+            <button type="button" class="tool" title={t.name} onclick={() => go(t.route)}>
               <img src={t.icon} width="20" height="20" alt="" />
               <span>{t.name}</span>
             </button>
@@ -97,27 +104,27 @@
     {@render group(`More in ${current.section}`, related.section, sectionIcon(current.section))}
   {:else}
     <nav aria-label="Main">
-      <button type="button" aria-current={route.name === "home" ? "page" : undefined} onclick={() => go("/")}>
+      <button type="button" title="All tools" aria-current={route.name === "home" ? "page" : undefined} onclick={() => go("/")}>
         <img src="/brand/icons/home.svg" width="20" height="20" alt="" />
-        All tools
+        <span class="txt">All tools</span>
       </button>
-      <button type="button" aria-current={route.name === "projects" ? "page" : undefined} onclick={() => go("/projects")}>
+      <button type="button" title="Projects" aria-current={route.name === "projects" ? "page" : undefined} onclick={() => go("/projects")}>
         <img src="/brand/icons/projects.svg" width="20" height="20" alt="" />
-        Projects
+        <span class="txt">Projects</span>
       </button>
-      <button type="button" aria-current={route.name === "settings" ? "page" : undefined} onclick={() => go("/settings")}>
+      <button type="button" title="Settings" aria-current={route.name === "settings" ? "page" : undefined} onclick={() => go("/settings")}>
         <img src="/brand/icons/settings.svg" width="20" height="20" alt="" />
-        Settings
+        <span class="txt">Settings</span>
       </button>
-      <button type="button" onclick={() => onWalkthrough()}>
+      <button type="button" title="Walkthrough" onclick={() => onWalkthrough()}>
         <img src="/brand/icons/walkthrough.svg" width="20" height="20" alt="" />
-        Walkthrough
+        <span class="txt">Walkthrough</span>
       </button>
     </nav>
     <p class="label">Sections</p>
     <nav class="list" aria-label="Sections">
       {#each SECTION_ORDER as sec}
-        <button type="button" class="tool" onclick={() => goSection(sec)}>
+        <button type="button" class="tool" title={sec} onclick={() => goSection(sec)}>
           <img src={sectionIcon(sec)} width="20" height="20" alt="" />
           <span>{sec}</span>
         </button>
@@ -130,7 +137,7 @@
     <ul class="open-tools" aria-label="Still open">
       {#each openList as t (t.id)}
         <li>
-          <button type="button" class="tool" onclick={() => go(t.route)}>
+          <button type="button" class="tool" title={t.name} onclick={() => go(t.route)}>
             <img src={t.icon} width="20" height="20" alt="" />
             <span>{t.name}</span>
           </button>
@@ -144,10 +151,10 @@
 
   {#if current}
     <nav class="foot" aria-label="Main">
-      <button type="button" onclick={() => go("/")}><img src="/brand/icons/home.svg" width="20" height="20" alt="" /><span>All tools</span></button>
-      <button type="button" onclick={() => go("/projects")}><img src="/brand/icons/projects.svg" width="20" height="20" alt="" /><span>Projects</span></button>
-      <button type="button" onclick={() => go("/settings")}><img src="/brand/icons/settings.svg" width="20" height="20" alt="" /><span>Settings</span></button>
-      <button type="button" onclick={() => onWalkthrough()}><img src="/brand/icons/walkthrough.svg" width="20" height="20" alt="" /><span>Walkthrough</span></button>
+      <button type="button" title="All tools" onclick={() => go("/")}><img src="/brand/icons/home.svg" width="20" height="20" alt="" /><span>All tools</span></button>
+      <button type="button" title="Projects" onclick={() => go("/projects")}><img src="/brand/icons/projects.svg" width="20" height="20" alt="" /><span>Projects</span></button>
+      <button type="button" title="Settings" onclick={() => go("/settings")}><img src="/brand/icons/settings.svg" width="20" height="20" alt="" /><span>Settings</span></button>
+      <button type="button" title="Walkthrough" onclick={() => onWalkthrough()}><img src="/brand/icons/walkthrough.svg" width="20" height="20" alt="" /><span>Walkthrough</span></button>
     </nav>
   {/if}
 
@@ -364,6 +371,86 @@
     padding: 8px 6px 0;
   }
 
+  .slim-toggle {
+    margin-left: auto;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    color: #fff;
+    flex: 0 0 auto;
+  }
+  .slim-toggle:hover,
+  .slim-toggle:focus-visible {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  /* Shrunk sidebar: icons only, names in the tooltip. Computers only; phones use the menu. */
+  aside.slim {
+    padding: 14px 10px;
+    align-items: center;
+    gap: 10px;
+  }
+  aside.slim .brand {
+    flex-direction: column;
+    gap: 10px;
+    padding: 0;
+  }
+  aside.slim .slim-toggle {
+    margin: 0;
+  }
+  aside.slim .home-link span,
+  aside.slim .txt,
+  aside.slim .label,
+  aside.slim .here div,
+  aside.slim .tool span,
+  aside.slim .foot span,
+  aside.slim .copy,
+  aside.slim .x {
+    display: none;
+  }
+  aside.slim nav,
+  aside.slim .open-tools {
+    width: 100%;
+    align-items: center;
+  }
+  aside.slim nav button,
+  aside.slim .tool {
+    justify-content: center;
+    padding: 8px;
+    width: 44px;
+    min-height: 40px;
+  }
+  aside.slim .back {
+    padding: 0;
+    width: 40px;
+    height: 40px;
+    justify-content: center;
+    align-self: center;
+  }
+  aside.slim .here {
+    padding: 6px;
+  }
+  aside.slim .list::before,
+  aside.slim .open-tools::before {
+    content: "";
+    display: block;
+    width: 28px;
+    margin: 0 auto 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  aside.slim .foot {
+    grid-template-columns: 1fr;
+    width: 100%;
+    justify-items: center;
+  }
+  aside.slim .foot button {
+    min-height: 40px;
+  }
+
   @media (max-width: 860px) {
     .scrim {
       display: block;
@@ -398,6 +485,9 @@
     .x {
       width: 44px;
       height: 44px;
+    }
+    .slim-toggle {
+      display: none;
     }
     .close-nav {
       display: inline-flex;

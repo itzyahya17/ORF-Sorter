@@ -1,5 +1,6 @@
 /* BioLoom app shell, plus the /api/ relay ORF Sorter needs when this worker controls the embed. */
-const CACHE = "bioloom-shell-v1";
+// Raise the number when cached files must be thrown away (v2: the new logo and icons, 2026-12-08).
+const CACHE = "bioloom-shell-v2";
 const SHELL = [
   "/",
   "/manifest.webmanifest",
@@ -39,12 +40,14 @@ self.addEventListener("fetch", (event) => {
   }
   if (url.pathname === "/sw.js" || url.pathname.startsWith("/orf-embed")) return;
   if (event.request.method !== "GET") return;
-  if (
-    url.pathname.startsWith("/assets/") ||
-    url.pathname.startsWith("/brand/") ||
-    url.pathname.endsWith(".webmanifest")
-  ) {
+  // Build files have a hash in their name, so a saved copy is always right.
+  if (url.pathname.startsWith("/assets/")) {
     event.respondWith(cacheFirst(event.request));
+    return;
+  }
+  // Logos, icons and the manifest keep their names when they change: ask the network first.
+  if (url.pathname.startsWith("/brand/") || url.pathname.endsWith(".webmanifest")) {
+    event.respondWith(networkFirstFile(event.request));
     return;
   }
   if (event.request.mode === "navigate") event.respondWith(networkFirst(event.request));
@@ -57,6 +60,19 @@ async function cacheFirst(request) {
   const fresh = await fetch(request);
   if (fresh.ok) cache.put(request, fresh.clone());
   return fresh;
+}
+
+async function networkFirstFile(request) {
+  const cache = await caches.open(CACHE);
+  try {
+    const fresh = await fetch(request);
+    if (fresh.ok) cache.put(request, fresh.clone());
+    return fresh;
+  } catch {
+    const hit = await cache.match(request);
+    if (hit) return hit;
+    throw new Error("offline");
+  }
 }
 
 async function networkFirst(request) {

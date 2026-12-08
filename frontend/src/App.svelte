@@ -17,6 +17,17 @@
   import { APP_TOUR_KEY, hasSeen, walkthroughFor } from "./lib/walkthrough";
   let route = $state<Route>(parsePath());
   let menuOpen = $state(false);
+  // On a computer screen the sidebar can shrink to a strip of icons. Remembered on this device.
+  const SLIM_KEY = "bioloom-side-slim";
+  let slim = $state(typeof localStorage !== "undefined" && localStorage.getItem(SLIM_KEY) === "1");
+  function toggleSlim() {
+    slim = !slim;
+    try {
+      localStorage.setItem(SLIM_KEY, slim ? "1" : "0");
+    } catch {
+      /* private mode: just not remembered */
+    }
+  }
   let installOn = $state(false);
   let tourOpen = $state(false);
   let desktop = $state(false);
@@ -72,12 +83,12 @@
   });
 </script>
 
-<div class="shell" class:nav-open={menuOpen} class:install={installOn}>
+<div class="shell" class:nav-open={menuOpen} class:install={installOn} class:slim>
   <button type="button" class="menu" aria-label="Open menu" aria-expanded={menuOpen} onclick={() => (menuOpen = true)}>
     <span></span><span></span><span></span>
   </button>
 
-  <Sidebar route={route} open={menuOpen} onCloseTool={(id) => closeTool(id)} onWalkthrough={openWalkthrough} onClose={() => (menuOpen = false)} />
+  <Sidebar route={route} open={menuOpen} {slim} onToggleSlim={toggleSlim} onCloseTool={(id) => closeTool(id)} onWalkthrough={openWalkthrough} onClose={() => (menuOpen = false)} />
 
   <main class:flush={route.name === "tool" && route.tool.status === "ready"}>
     {#if route.name === "home"}
@@ -131,6 +142,12 @@
     grid-template-columns: 260px 1fr;
     height: 100%;
     min-height: 0;
+    transition: grid-template-columns 0.18s ease;
+  }
+  @media (min-width: 861px) {
+    .shell.slim {
+      grid-template-columns: 68px 1fr;
+    }
   }
   main {
     padding: 24px 28px;
