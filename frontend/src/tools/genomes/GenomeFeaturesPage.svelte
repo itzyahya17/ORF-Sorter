@@ -133,7 +133,17 @@
       starts[g.startCodon] = (starts[g.startCodon] || 0) + 1;
       coding += g.end - g.start + 1;
     }
-    return { starts, density: coding / result.total, partial: genes.filter((g) => g.partial !== "00").length };
+    // Largest and smallest among complete genes, since a gene cut by a sequence end has no true length.
+    const complete = genes.filter((g) => g.partial === "00");
+    const len = (g: Feature) => g.end - g.start + 1;
+    let largest: ProdigalGene | null = null;
+    let smallest: ProdigalGene | null = null;
+    for (const g of complete) {
+      if (!largest || len(g) > len(largest)) largest = g;
+      if (!smallest || len(g) < len(smallest)) smallest = g;
+    }
+    const average = complete.length ? complete.reduce((a, g) => a + len(g), 0) / complete.length : 0;
+    return { starts, density: coding / result.total, partial: genes.length - complete.length, largest, smallest, average };
   });
   const listed = $derived(kindFilter === "all" ? all : all.filter((f) => (kindFilter === "rna" ? f.kind === "trna" || f.kind === "tmrna" : f.kind === kindFilter)));
   const pages = $derived(Math.max(1, Math.ceil(listed.length / PAGE)));
@@ -301,6 +311,15 @@
           {result.mode === "meta" ? "Short-sequence mode: genes were found with Prodigal's ready-made models." : `Prodigal trained on this genome (GC ${result.models[0]?.gc.toFixed(1)}%, ${result.models[0]?.usesSd ? "uses Shine-Dalgarno binding sites" : "no Shine-Dalgarno binding sites found"}).`}
           {#if geneStats}{fmt(geneStats.starts.ATG || 0)} ATG, {fmt(geneStats.starts.GTG || 0)} GTG, {fmt(geneStats.starts.TTG || 0)} TTG starts{#if geneStats.partial}, {fmt(geneStats.partial)} cut by a sequence end{/if}.{/if}
         </p>
+        {#if geneStats?.largest && geneStats.smallest}
+          <p class="note sizes">
+            Complete genes: largest
+            <button type="button" class="link" onclick={() => map?.show(geneStats.largest!)}>{geneStats.largest.attrs.ID}</button>
+            ({fmt(geneStats.largest.end - geneStats.largest.start + 1)} bp), smallest
+            <button type="button" class="link" onclick={() => map?.show(geneStats.smallest!)}>{geneStats.smallest.attrs.ID}</button>
+            ({fmt(geneStats.smallest.end - geneStats.smallest.start + 1)} bp), average {fmt(Math.round(geneStats.average))} bp.
+          </p>
+        {/if}
       {/if}
 
       <div class="panel">

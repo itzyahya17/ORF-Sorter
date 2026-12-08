@@ -407,6 +407,68 @@ export function scoreAlignment(a: string, b: string, opt: PairwiseOptions): numb
   return total;
 }
 
+export type ScoreWorking = {
+  /** Aligned pairs: count and sum of their matrix scores. */
+  pairs: number;
+  pairSum: number;
+  identical: number;
+  identicalSum: number;
+  opens: number;
+  extends: number;
+  /** Gap positions at the ends that cost nothing (global mode with free end gaps). */
+  freeEnds: number;
+  total: number;
+  /** The first columns with their part of the score, for the worked example. */
+  columns: { a: string; b: string; score: number; what: "pair" | "open" | "extend" | "free" }[];
+};
+
+/** The score of a finished alignment taken apart: pair scores minus gap costs (same rules as scoreAlignment). */
+export function scoreWorking(a: string, b: string, opt: PairwiseOptions, maxColumns = 12): ScoreWorking {
+  const sc = makeScorer(opt);
+  const w: ScoreWorking = { pairs: 0, pairSum: 0, identical: 0, identicalSum: 0, opens: 0, extends: 0, freeEnds: 0, total: 0, columns: [] };
+  let gapA = false;
+  let gapB = false;
+  let first = -1;
+  let last = -1;
+  for (let k = 0; k < a.length; k++)
+    if (a[k] !== "-" && b[k] !== "-") {
+      if (first < 0) first = k;
+      last = k;
+    }
+  for (let k = 0; k < a.length; k++) {
+    const end = opt.mode === "global" && !opt.endGaps && (k < first || k > last || first < 0);
+    let col: ScoreWorking["columns"][number];
+    if (a[k] === "-" || b[k] === "-") {
+      const extend = a[k] === "-" ? gapA : gapB;
+      gapA = a[k] === "-";
+      gapB = b[k] === "-";
+      if (end) {
+        w.freeEnds++;
+        col = { a: a[k], b: b[k], score: 0, what: "free" };
+      } else if (extend) {
+        w.extends++;
+        col = { a: a[k], b: b[k], score: -opt.gapExtend, what: "extend" };
+      } else {
+        w.opens++;
+        col = { a: a[k], b: b[k], score: -opt.gapOpen, what: "open" };
+      }
+    } else {
+      const v = pairScore(sc, a[k], b[k]);
+      w.pairs++;
+      w.pairSum += v;
+      if (a[k].toUpperCase() === b[k].toUpperCase()) {
+        w.identical++;
+        w.identicalSum += v;
+      }
+      gapA = gapB = false;
+      col = { a: a[k], b: b[k], score: v, what: "pair" };
+    }
+    if (w.columns.length < maxColumns) w.columns.push(col);
+  }
+  w.total = w.pairSum - w.opens * opt.gapOpen - w.extends * opt.gapExtend;
+  return w;
+}
+
 // ---------- Multiple alignment (progressive, in the browser) ----------
 
 export type MsaOptions = {

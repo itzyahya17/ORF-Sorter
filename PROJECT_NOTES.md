@@ -4,9 +4,37 @@ Read this first before changing anything.
 
 ## Progress
 
-- Current chat step: Chat 9b in progress (parts 1 to 3 of 4 done: dot plot and Learn; Search additions; RNA). Next: the smaller items (ORF step-by-step view, gene prediction stats, GENSCAN/AUGUSTUS reader, T-Coffee, hydrophobic %, working shown, tool name links) and the coverage table. After Chat 9b: new icons, asked by the user on 2026-12-08 (each section gets its own background colour, like the ORF Sorter logo, with a clear glyph on top that stands out; one style for all). The signed Play bundle `android/BioLoom.aab` is built (1.1 MB, version 1.0.0, code 1). The user accepted the Android SDK licence on 2026-12-07.
+- Current chat step: Chat 9b in progress (all 4 parts done; the coverage table is below). Next: new icons, then Chat 10. After Chat 9b: new icons, asked by the user on 2026-12-08 (each section gets its own background colour, like the ORF Sorter logo, with a clear glyph on top that stands out; one style for all). The signed Play bundle `android/BioLoom.aab` is built (1.1 MB, version 1.0.0, code 1). The user accepted the Android SDK licence on 2026-12-07.
 - Done: Chat 0, Chat 1, Chat 1b, Chat 2 (shell), Chat 3 (Windows desktop app and installer), Chat 3b (mobile + Play prep), Chat 4 (Search), Chat 5 (Sequences), Chat 6 (Alignment), Chat 7 (Proteins), Chat 8 (Genomes: gene prediction, tRNA, CRISPR, resistance), Chat 9 (Compare genomes).
 - Chat order ahead: **9b** → 10…12.
+- Chat 9b part 4 (smaller items):
+  - Every tool shows "Like:" with links to the well-known tools it matches (`like` in `lib/tools.ts`, shown by `SeqTool.svelte`); a unit test checks every ready tool has one (ORF Sorter and Reading results are BioLoom's own).
+  - Find ORFs: "Show the steps" for a picked ORF (strand, frame, start codon, codon by codon with the amino acid, stop, counts).
+  - Gene prediction: largest, smallest and average complete gene, each one tap away on the map (start codon counts were already there).
+  - Eukaryote genes (`genomes/GeneReaderPage.svelte`, `euk.ts`, new icon `gene-reader`): reads pasted GENSCAN text or AUGUSTUS GFF/GTF, with tiles, a gene table, an exon and intron picture, each part explained, proteins (open in Protein properties), and GFF3, FASTA and CSV export. Decided: GENSCAN cannot be shipped (its licence is for non-profit use only and the source is not public) and AUGUSTUS needs large species models, so BioLoom reads their output and links to their web servers. The examples are made up, in each program's exact layout, and the page says so.
+  - Multiple align: T-Coffee at EBI (`tcoffee`, stype, fasta_aln, input order).
+  - Protein properties: hydrophobic (A I L M F W V), hydrophilic (R N D Q E H K S T Y C) and G/P shares.
+  - The working shown: GC content (the formula with the counts), Restriction sites (fragment sizes from the cut positions, linear or round the circle), Pairwise align (pair scores minus gap costs, with the first columns; `scoreWorking` in `align.ts`, checked equal to the score). Translation steps are in Find ORFs; alignment scores cell by cell are in Alignment step by step.
+  - Checks: `frontend/tests/coverage.test.ts` (5). Full run at the end of Chat 9b: unit tests 82 passed, svelte-check 0 errors, build OK, Playwright 40 passed (the home test now checks that no tool says Coming soon), pytest 18 passed. Live: all of the above at 1366 and 360 wide, light and dark; a real T-Coffee job at EBI (14 s).
+- Chat 9b coverage table (the everyday bioinformatics toolkit):
+
+  | # | Item | Where in BioLoom | Tested |
+  |---|------|------------------|--------|
+  | 1 | NCBI search across all databases with hit counts; PubMed with title, authors, journal, year, abstract, year filter | Search > NCBI databases; Search > PubMed | Yes (unit, e2e, live) |
+  | 2 | UniProt entry details, related proteins, PROSITE motifs | Search > UniProt result details (UniRef, ScanProsite) | Yes (unit, live) |
+  | 3 | GenBank, ENA, DDBJ: description, IDs, symbol, type, organism, chromosome, length; protein to gene | Search > NCBI Nucleotide and Protein details (ENA record, DDBJ link, ELink to Gene) | Yes (unit, live) |
+  | 4 | PDB: method, resolution, macromolecules, function, mass, pI, classification, sequence, 3D view | Search > RCSB PDB details; Proteins > Structure for 3D | Yes (unit, live) |
+  | 5 | Ensembl: chromosome counts and statistics for any species, gene location and details | Search > Species genomes | Yes (unit, e2e, live) |
+  | 6 | RNAcentral and miRBase | RNA > ncRNA search | Yes (unit, e2e, live) |
+  | 7 | ORF finding and translation, step by step | Sequences > Find ORFs (Show the steps), Translate | Yes (live) |
+  | 8 | Prokaryote gene prediction with start codon counts, largest and smallest gene; eukaryote output read and explained | Genomes > Gene prediction; Genomes > Eukaryote genes | Yes (unit, live) |
+  | 9 | AlphaFold DB, ESMFold, RNA secondary structure (ViennaRNA), AlphaFold Server link | Proteins > Structure; RNA > RNA structure | Yes (unit, e2e, live; RNAfold equal to native) |
+  | 10 | Pairwise, MSA (Clustal Omega, MUSCLE, T-Coffee), BLAST, dot plots with window and threshold | Alignment section | Yes (unit, e2e, live T-Coffee) |
+  | 11 | Protein analysis: MW, pI, hydrophilic and hydrophobic %, domains (InterPro, Pfam, SMART) | Proteins > Protein properties; Proteins > Domains (InterProScan covers Pfam, SMART, PROSITE) | Yes (unit, live) |
+  | 12 | Basic calculations with the working shown | GC content, Restriction sites, Pairwise align, Find ORFs, Alignment step by step | Yes (unit, live) |
+  | 13 | Learn: PAM/BLOSUM viewer, NW/SW step by step, reading guides | Learn section | Yes (unit, e2e) |
+  | 14 | Every tool names and links the well-known tool it matches | "Like:" line under each tool name | Yes (unit test over all tools) |
+
 - Chat 9b part 3 (RNA, `frontend/src/tools/rna/`, manifest `tools/rna/plugin.json`):
   - RNAfold from the ViennaRNA Package 2.7.2 compiled to WebAssembly (`tools/rna/build_wasm.py` and `build_wasm.sh`, same emsdk 3.1.74 image; 1.8 MB wasm, committed in `frontend/src/tools/rna/wasm/`). Approved by the user on 2026-12-08. Licence: free to share with credit; a paid product needs the authors' permission, and the NAView layout code says the same (copies not for commercial purposes). Credited in Settings > About, licence text in `frontend/public/licenses/ViennaRNA-COPYING.txt`.
   - RNA structure (`RnaStructurePage.svelte`, `rna.worker.ts`, `rnafold.ts`, `draw.ts`): temperature, no lonely pairs (on, like the web server), circular RNA, pair probabilities (on up to 1,500 nt, max 4,000 nt). Tiles: MFE, base pairs by type, stems and loops, share of the MFE structure and ensemble diversity. Views: the NAView layout from RNAfold's own plot file, bases coloured by how sure the fold is (tap a base for its partner); pair probability plot; dot-bracket with MFE, centroid and MEA. Exports: dot-bracket, CT, SVG, PNG, pair probabilities TSV and plot SVG. Links to the RNAfold web server and AlphaFold Server (3D).

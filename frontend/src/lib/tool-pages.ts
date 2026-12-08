@@ -32,6 +32,7 @@ export const toolPages: Record<string, () => Promise<{ default: Component }>> = 
   "align-algorithms": () => import("../tools/learn/AlignStepsPage.svelte"),
   guides: () => import("../tools/learn/GuidesPage.svelte"),
   "compare-genomes": () => import("../tools/genomes/CompareGenomesPage.svelte"),
+  "gene-reader": () => import("../tools/genomes/GeneReaderPage.svelte"),
   "rna-structure": () => import("../tools/rna/RnaStructurePage.svelte"),
   ncrna: () => import("../tools/rna/NcrnaPage.svelte"),
 };

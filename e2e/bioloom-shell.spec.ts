@@ -15,7 +15,9 @@ test.describe("BioLoom shell", () => {
     await expect(page).toHaveTitle(/BioLoom/i);
     await expect(page.getByRole("heading", { name: "BioLoom" })).toBeVisible();
     await expect(page.getByRole("button", { name: /ORF Sorter/i })).toBeVisible();
-    await expect(page.getByText("Coming soon").first()).toBeVisible();
+    // Every tool is ready since Chat 9b, so no card says "Coming soon".
+    await expect(page.getByRole("button", { name: /RNA structure/i })).toBeVisible();
+    await expect(page.getByText("Coming soon")).toHaveCount(0);
   });
 
   test("settings can set theme", async ({ page }) => {

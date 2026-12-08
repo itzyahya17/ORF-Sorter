@@ -511,6 +511,15 @@ export const genomeWalkthroughs: Record<string, WalkStep[]> = {
     [MAP_TIP, SAVE_TIP],
     LOCAL,
   ),
+  "gene-reader": learnTour(
+    "Eukaryote genes",
+    "Lays out and explains gene predictions from GENSCAN or AUGUSTUS, for genes with introns.",
+    [{ title: "Paste the output", text: "Run GENSCAN or AUGUSTUS on their website, then paste or load what they give back." }],
+    [
+      { title: "Read a gene", text: "Pick a gene to see its exons and introns, what each part means and how sure the program was." },
+      { title: "Keep the result", text: "Download the genes as GFF3, the proteins as FASTA, or open a protein in Protein properties." },
+    ],
+  ),
   "compare-genomes": seqTour(
     "Compare genomes",
     "Finds the genes two to six genomes share, the ones only one has, and how their start codons differ.",

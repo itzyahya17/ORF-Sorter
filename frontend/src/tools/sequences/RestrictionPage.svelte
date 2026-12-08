@@ -167,6 +167,30 @@
           <p class="empty">No enzymes match.</p>
         {/if}
       </div>
+      {@const shownWork = list.find((h) => picked.has(h.enzyme.name) && h.cuts.length) || list.find((h) => h.cuts.length && h.cuts.length <= 6)}
+      {#if shownWork}
+        {@const c = shownWork.cuts.slice(0, 6)}
+        <details class="work">
+          <summary>Show the working: fragment sizes for {shownWork.enzyme.name}</summary>
+          <p>{shownWork.enzyme.name} cuts after base {c.map((x) => fmt(x)).join(", ")}{shownWork.cuts.length > 6 ? ", …" : ""}. Each fragment is the gap between two cuts:</p>
+          <ul>
+            {#if circular}
+              {#each c as x, k}
+                {#if k + 1 < shownWork.cuts.length}
+                  <li>{fmt(shownWork.cuts[k + 1])} − {fmt(x)} = <strong>{fmt(shownWork.cuts[k + 1] - x)} bp</strong></li>
+                {:else}
+                  <li>Round the circle: ({fmt(res.length)} − {fmt(x)}) + {fmt(shownWork.cuts[0])} = <strong>{fmt(res.length - x + shownWork.cuts[0])} bp</strong></li>
+                {/if}
+              {/each}
+            {:else}
+              <li>{fmt(c[0])} − 0 = <strong>{fmt(c[0])} bp</strong> (from the start)</li>
+              {#each c.slice(1) as x, k}<li>{fmt(x)} − {fmt(c[k])} = <strong>{fmt(x - c[k])} bp</strong></li>{/each}
+              {#if shownWork.cuts.length <= 6}<li>{fmt(res.length)} − {fmt(c[c.length - 1])} = <strong>{fmt(res.length - c[c.length - 1])} bp</strong> (to the end)</li>{/if}
+            {/if}
+          </ul>
+          <p class="note">The sizes add up to the whole {circular ? "circle" : "sequence"}, {fmt(res.length)} bp. Tick an enzyme in the table to see its working.</p>
+        </details>
+      {/if}
       <ResultActions toolId="restriction-sites" outputs={[{ label: "Table (CSV)", filename: `${stem}_restriction_sites.csv`, mime: "text/csv", text: table }]} />
     {/if}
   {/snippet}
@@ -222,5 +246,17 @@
     height: 18px;
     min-height: 0;
     accent-color: var(--std);
+  }
+  .work {
+    font-size: 14px;
+  }
+  .work summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .work p,
+  .work ul {
+    margin: 6px 0;
+    font-variant-numeric: tabular-nums;
   }
 </style>

@@ -113,6 +113,14 @@ GLYPHS: dict[str, tuple[str, str]] = {
 <rect x="22" y="22" width="6" height="12" rx="2.5" fill="{T}"/>
 <rect x="32" y="22" width="8" height="12" rx="2.5" fill="{T}"/>
 <path d="M9 14 H19 M16 10 L20 14 L16 18" fill="none" stroke="{A}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>"""),
+    "gene-reader": ("Eukaryote genes", f"""
+<path d="M7 30 H41" stroke="{SOFT}" stroke-width="3" stroke-linecap="round"/>
+<rect x="8" y="24" width="8" height="12" rx="2.5" fill="{T}"/>
+<path d="M16 24 L20 18 L24 24" fill="none" stroke="{D}" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="24" y="24" width="7" height="12" rx="2.5" fill="{T}"/>
+<path d="M31 24 L34 19 L37 24" fill="none" stroke="{D}" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="37" y="24" width="4" height="12" rx="2" fill="{T}"/>
+<rect x="9" y="8" width="16" height="4" rx="2" fill="{A}"/>"""),
     "compare-genomes": ("Compare genomes", f"""
 <path d="M14 18 H21 L34 30 H27 Z" fill="{A}" fill-opacity="0.8"/>
 <rect x="8" y="11" width="32" height="7" rx="3.5" fill="{T}"/>

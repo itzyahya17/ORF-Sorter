@@ -4,8 +4,8 @@
   import ResultActions from "../sequences/ResultActions.svelte";
   import SeqTool from "../sequences/SeqTool.svelte";
   import SequenceInput, { type InputSummary } from "../sequences/SequenceInput.svelte";
-  import { baseName } from "../sequences/util";
-  import { DEFAULT_DNA, DEFAULT_PROTEIN, PROTEIN_MATRICES, type Mode, type PairwiseResult } from "./align";
+  import { baseName, fmt } from "../sequences/util";
+  import { DEFAULT_DNA, DEFAULT_PROTEIN, PROTEIN_MATRICES, type Mode, type PairwiseResult, scoreWorking } from "./align";
   import { HBA_HUMAN, HBB_HUMAN } from "./examples";
   import PairBlocks, { pairRows } from "./PairBlocks.svelte";
   import { createAlignRunner, lineWidth } from "./runner";
@@ -150,6 +150,25 @@
           <span class="muted">| same, : similar, . different.</span>
         </p>
         <PairBlocks {rows} aName={res.aId} bName={res.bId} />
+        {@const sw = scoreWorking(res.a, res.b, { mode: res.mode, endGaps, matrix, match, mismatch, gapOpen: Math.max(0, gapOpen || 0), gapExtend: Math.max(0, gapExtend || 0) })}
+        {#if Math.abs(sw.total - res.score) < 1e-6}
+          <details class="work">
+            <summary>Show the working</summary>
+            <p>
+              Score = sum of pair scores − gap costs<br />
+              = {sw.pairSum} ({fmt(sw.pairs)} pairs from {matrix === "simple" ? `match ${match}, mismatch ${mismatch}` : matrix}, {fmt(sw.identical)} of them identical)
+              − {fmt(sw.opens)} gaps opened × {gapOpen} − {fmt(sw.extends)} gap extensions × {gapExtend}<br />
+              = <strong>{sw.total}</strong>{#if sw.freeEnds}. {fmt(sw.freeEnds)} gap positions at the ends cost nothing (end gaps free).{/if}
+            </p>
+            <p>The first columns:</p>
+            <div class="cols">
+              {#each sw.columns as c}
+                <span class="col"><b>{c.a}<br />{c.b}</b><i>{c.what === "free" ? "0" : c.score > 0 ? `+${c.score}` : `${c.score}`}</i></span>
+              {/each}
+            </div>
+            <p class="note">A gap costs {gapOpen} for its first position and {gapExtend} for each one after it (affine gaps, as in EMBOSS needle and water).</p>
+          </details>
+        {/if}
         <ResultActions
           toolId="pairwise-align"
           outputs={[
@@ -163,6 +182,38 @@
 </SeqTool>
 
 <style>
+  .work {
+    font-size: 14px;
+  }
+  .work summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .work p {
+    margin: 6px 0;
+  }
+  .cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .col {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 30px;
+    padding: 3px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    font-family: var(--mono, ui-monospace, Consolas, monospace);
+    font-size: 12.5px;
+    line-height: 1.25;
+  }
+  .col i {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--ink2);
+  }
   .top {
     display: flex;
     justify-content: flex-end;

@@ -182,6 +182,18 @@
         <div class="tile"><span class="k">N and other codes</span><span class="v">{fmt(res.stats.total - ["A", "C", "G", "T", "U"].reduce((a, k) => a + (res.stats.counts[k] || 0), 0))}</span></div>
       </div>
       {#if multi}<p class="note">GC over all {fmt(res.stats.records)} sequences. The chart shows {res.id}.</p>{/if}
+      {@const n = (k: string) => res.stats.counts[k] || 0}
+      {@const gcN = n("G") + n("C") + n("S")}
+      {@const allN = gcN + n("A") + n("T") + n("U") + n("W")}
+      <details class="work">
+        <summary>Show the working</summary>
+        <p>
+          GC % = (G + C) ÷ (A + C + G + T) × 100<br />
+          = ({fmt(n("G"))} + {fmt(n("C"))}{n("S") ? ` + ${fmt(n("S"))} S` : ""}) ÷ ({fmt(n("A"))} + {fmt(n("C"))} + {fmt(n("G"))} + {fmt(n("T") + n("U"))}{n("S") || n("W") ? ` + ${fmt(n("S") + n("W"))} S/W` : ""}) × 100<br />
+          = {fmt(gcN)} ÷ {fmt(allN)} × 100 = <strong>{(res.stats.gc * 100).toFixed(2)}%</strong>
+        </p>
+        <p class="note">N and other letters that could be either are left out. S (G or C) counts as GC and W (A or T) as AT.</p>
+      </details>
 
       {#if plot}
         <div class="panel" bind:clientWidth={null, (w) => (W = Math.max(280, (w ?? 0) - 28))}>
@@ -320,5 +332,16 @@
     justify-content: center;
     padding-top: 10px;
     font-size: 13px;
+  }
+  .work {
+    font-size: 14px;
+  }
+  .work summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .work p {
+    margin: 6px 0;
+    font-variant-numeric: tabular-nums;
   }
 </style>

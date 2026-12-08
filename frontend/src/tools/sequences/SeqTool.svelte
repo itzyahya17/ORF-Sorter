@@ -40,6 +40,12 @@
       <div>
         <h1>{tool?.name}</h1>
         <p>{tool?.blurb}</p>
+        {#if tool?.like?.length}
+          <p class="like">
+            Like:
+            {#each tool.like as l, i}<a href={l.url} target="_blank" rel="noopener">{l.name}</a>{i < tool.like.length - 1 ? ", " : ""}{/each}
+          </p>
+        {/if}
       </div>
     </header>
     {@render controls()}
@@ -99,6 +105,9 @@
     margin: 2px 0 0;
     color: var(--ink2);
     font-size: 14px;
+  }
+  header p.like {
+    font-size: 12.5px;
   }
   .progress {
     display: flex;

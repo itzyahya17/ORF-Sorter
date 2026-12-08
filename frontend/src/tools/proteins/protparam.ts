@@ -33,8 +33,20 @@ export type ProteinProps = {
   aliphatic: number;
   gravy: number;
   aromaticity: number;
+  /** Shares of the sequence, in percent: water-avoiding (A I L M F W V), water-loving (R N D Q E H K S T Y C) and G and P. */
+  groups: { hydrophobic: number; hydrophilic: number; other: number };
   composition: Composition;
 };
+
+export const HYDROPHOBIC = "AILMFWV";
+export const HYDROPHILIC = "RNDQEHKSTYC";
+
+/** Percent of each group; letters that are not amino acids count in none of them. */
+export function residueGroups(c: Record<string, number>, n: number): { hydrophobic: number; hydrophilic: number; other: number } {
+  const sum = (set: string) => [...set].reduce((a, k) => a + (c[k] || 0), 0);
+  const pct = (x: number) => (n ? (100 * x) / n : 0);
+  return { hydrophobic: pct(sum(HYDROPHOBIC)), hydrophilic: pct(sum(HYDROPHILIC)), other: pct(sum("GP")) };
+}
 
 /** Upper case, no spaces or digits; one stop at the very end is removed. */
 export function cleanProtein(seq: string): { seq: string; trimmedStop: boolean } {
@@ -209,6 +221,7 @@ export function proteinProps(raw: string): ProteinProps {
     aliphatic: aliphaticIndex(c, n),
     gravy: gravy(seq),
     aromaticity: n ? ((c.F || 0) + (c.W || 0) + (c.Y || 0)) / n : 0,
+    groups: residueGroups(c, n),
     composition,
   };
 }

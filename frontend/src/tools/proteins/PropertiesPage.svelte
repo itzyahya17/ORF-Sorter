@@ -106,6 +106,9 @@
           ["Aliphatic index", p.aliphatic.toFixed(2)],
           ["GRAVY (average hydropathy)", p.gravy.toFixed(3)],
           ["Aromaticity (F + W + Y)", p.aromaticity.toFixed(3)],
+          ["Hydrophobic residues (A, I, L, M, F, W, V)", `${p.groups.hydrophobic.toFixed(1)}%`],
+          ["Hydrophilic residues (R, N, D, Q, E, H, K, S, T, Y, C)", `${p.groups.hydrophilic.toFixed(1)}%`],
+          ["Glycine and proline (G, P)", `${p.groups.other.toFixed(1)}%`],
         ]
       : [],
   );
@@ -147,6 +150,7 @@
         <div class="tile"><span class="k">Mass</span><span class="v">{(p.massAverage / 1000).toFixed(2)} kDa</span></div>
         <div class="tile"><span class="k">pI</span><span class="v">{p.pI.toFixed(2)}</span></div>
         <div class="tile"><span class="k">GRAVY</span><span class="v">{p.gravy.toFixed(3)}</span></div>
+        <div class="tile"><span class="k">Hydrophobic / hydrophilic</span><span class="v">{p.groups.hydrophobic.toFixed(0)}% / {p.groups.hydrophilic.toFixed(0)}%</span></div>
       </div>
       {#if p.unknown || p.trimmedStop}
         <p class="note">

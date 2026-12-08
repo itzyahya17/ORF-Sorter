@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
-  import { toFasta, type Orf, type StartMode } from "./dna";
+  import { geneticCode, toFasta, translate, type Orf, type StartMode } from "./dna";
   import { REGION_20K } from "./examples";
   import { Job } from "./job.svelte";
   import ResultActions from "./ResultActions.svelte";
@@ -64,6 +64,44 @@
     selected = o;
     selIndex = i;
   }
+
+  // Step-by-step view: the picked ORF read codon by codon.
+  let showSteps = $state(false);
+  let stepsDna = $state("");
+  const STEP_HEAD = 30;
+  const STEP_TAIL = 6;
+  $effect(() => {
+    const o = selected;
+    stepsDna = "";
+    if (!o || !showSteps) return;
+    let live = true;
+    runner
+      .run<string>("steps", "orfDna", { text, record, orfs: [[o.strand, o.start, o.end, "orf"]] })
+      .then((fa) => {
+        if (live) stepsDna = fa.split("\n").slice(1).join("").toUpperCase();
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  });
+  const steps = $derived.by(() => {
+    if (!stepsDna || !selected) return null;
+    const codons: { i: number; codon: string; aa: string }[] = [];
+    for (let k = 0; k + 2 < stepsDna.length; k += 3) {
+      const c = stepsDna.slice(k, k + 3);
+      codons.push({ i: k / 3, codon: c, aa: k === 0 ? "M" : translate(c, code) });
+    }
+    const long = codons.length > STEP_HEAD + STEP_TAIL + 2;
+    return {
+      head: long ? codons.slice(0, STEP_HEAD) : codons,
+      tail: long ? codons.slice(-STEP_TAIL) : [],
+      hidden: long ? codons.length - STEP_HEAD - STEP_TAIL : 0,
+      stop: codons[codons.length - 1]?.codon || "",
+      count: codons.length,
+      codeName: geneticCode(code).name,
+    };
+  });
   function orfId(o: Orf, i: number) {
     return `${res?.id || "seq"}_ORF${i + 1}`;
   }
@@ -192,6 +230,28 @@
         <div class="panel">
           <h2>{orfId(selected, i)} <span class="muted">· {loc(selected)}, frame {frameLabel(selected.frame)}, {fmt(selected.lengthAa)} aa, starts with {selected.startCodon}</span></h2>
           <pre class="mono prot">{selected.protein}</pre>
+          <label class="check"><input type="checkbox" bind:checked={showSteps} /> Show the steps</label>
+          {#if showSteps && steps}
+            <ol class="steps">
+              <li>
+                {#if selected.strand === 1}Read the top strand as given{:else}Read the reverse complement (the bottom strand, 5′ to 3′){/if}, in frame {frameLabel(selected.frame)}: the
+                codons start at base {Math.abs(selected.frame)} of that strand.
+              </li>
+              <li>Find a start codon. Here it is {selected.startCodon}, read as M (methionine) at the start of a protein.</li>
+              <li>Read one codon (3 bases) at a time and look each one up in the {steps.codeName} genetic code.</li>
+              <li>Stop at the first stop codon, {steps.stop}. It ends the protein and adds no amino acid.</li>
+              <li>{fmt(steps.count)} codons, so {fmt(steps.count - 1)} amino acids and {fmt(steps.count * 3)} bases with the stop.</li>
+            </ol>
+            <div class="codons" aria-label="Codons and amino acids">
+              {#each steps.head as c (c.i)}
+                <span class="cod" class:start={c.i === 0} class:stop={c.aa === "*"}><b>{c.codon}</b><i>{c.aa}</i></span>
+              {/each}
+              {#if steps.hidden}<span class="gap">… {fmt(steps.hidden)} more codons …</span>{/if}
+              {#each steps.tail as c (c.i)}
+                <span class="cod" class:stop={c.aa === "*"}><b>{c.codon}</b><i>{c.aa}</i></span>
+              {/each}
+            </div>
+          {/if}
           <ResultActions
             toolId="find-orfs"
             outputs={[{ label: "Protein", filename: `${orfId(selected, i)}.faa`, text: () => toFasta([{ id: orfId(selected!, i), seq: selected!.protein }]) }]}
@@ -323,5 +383,55 @@
     justify-content: center;
     padding: 10px;
     font-size: 13px;
+  }
+  .check {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 14px;
+    margin: 8px 0;
+  }
+  .steps {
+    margin: 0 0 8px;
+    padding-left: 20px;
+    font-size: 14px;
+  }
+  .steps li {
+    margin: 2px 0;
+  }
+  .codons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .cod {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 38px;
+    padding: 3px 4px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    font-family: var(--mono, ui-monospace, Consolas, monospace);
+    font-size: 12.5px;
+  }
+  .cod i {
+    font-style: normal;
+    font-weight: 700;
+  }
+  .cod.start {
+    border-color: var(--std);
+    background: color-mix(in srgb, var(--std) 15%, transparent);
+  }
+  .cod.stop {
+    border-color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+  }
+  .gap {
+    align-self: center;
+    font-size: 12.5px;
+    color: var(--ink2);
+    padding: 0 6px;
   }
 </style>

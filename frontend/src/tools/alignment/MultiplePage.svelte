@@ -12,12 +12,13 @@
   import { clock, RemoteJob } from "./remote.svelte";
   import { createAlignRunner } from "./runner";
 
-  type Method = "clustalo" | "muscle" | "local";
+  type Method = "clustalo" | "muscle" | "tcoffee" | "local";
   type Out = { records: AlignRecord[]; tree: string; conservation: number[]; identity: number[][] | null; fasta: string };
 
   const METHODS: { id: Method; label: string; note: string; max: number }[] = [
     { id: "clustalo", label: "Clustal Omega", note: "Runs at EBI. Accurate for most sets, up to 4,000 sequences.", max: 4000 },
     { id: "muscle", label: "MUSCLE", note: "Runs at EBI. Good for protein families, up to 500 sequences.", max: 500 },
+    { id: "tcoffee", label: "T-Coffee", note: "Runs at EBI. Slower, often the most accurate for small sets, up to 500 sequences.", max: 500 },
     { id: "local", label: "In this browser", note: `Works offline. A quick progressive aligner, a little less accurate than Clustal Omega on distant sequences. Up to ${MSA_MAX_SEQS} sequences of ${MSA_MAX_LEN.toLocaleString("en-US")} letters.`, max: MSA_MAX_SEQS },
   ];
 
@@ -73,7 +74,9 @@
       const params: Record<string, string> =
         tool === "clustalo"
           ? { sequence: plain, stype: kind, outfmt: "fa", order: "input", guidetreeout: "true" }
-          : { sequence: plain, format: "fasta", tree: "tree1" };
+          : tool === "tcoffee"
+            ? { sequence: plain, stype: kind, format: "fasta_aln", order: "input" }
+            : { sequence: plain, format: "fasta", tree: "tree1" };
       const id = await ebiSubmit(tool, params, signal);
       remote.jobId = id;
       remote.phase = "waiting";

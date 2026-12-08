@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Eukaryote genes">
+  <title>Eukaryote genes</title>
+  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
+  <path d="M7 30 H41" stroke="#9FD3CB" stroke-width="3" stroke-linecap="round"/>
+  <rect x="8" y="24" width="8" height="12" rx="2.5" fill="#0E7C74"/>
+  <path d="M16 24 L20 18 L24 24" fill="none" stroke="#085E57" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="24" y="24" width="7" height="12" rx="2.5" fill="#0E7C74"/>
+  <path d="M31 24 L34 19 L37 24" fill="none" stroke="#085E57" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="37" y="24" width="4" height="12" rx="2" fill="#0E7C74"/>
+  <rect x="9" y="8" width="16" height="4" rx="2" fill="#D98E0F"/>
+</svg>
