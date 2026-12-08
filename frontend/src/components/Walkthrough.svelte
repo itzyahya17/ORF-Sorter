@@ -412,7 +412,7 @@
   .btn.primary {
     background: var(--std);
     border-color: var(--std);
-    color: #fff;
+    color: var(--on-std);
     font-weight: 650;
   }
   .btn:disabled {

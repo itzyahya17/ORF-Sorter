@@ -16,7 +16,7 @@ test.describe("BioLoom dot plot and Learn tools", () => {
   test("dot plot draws the haemoglobin example and reads positions on tap", async ({ page }) => {
     await quiet(page);
     await page.goto("/tools/dot-plot");
-    await page.getByRole("button", { name: /Example: human haemoglobin/ }).click();
+    await page.getByRole("button", { name: /Example: Human haemoglobin/ }).click();
     await expect(page.getByText(/Same strand: \d+ windows/)).toBeVisible({ timeout: 20_000 });
     const box = (await page.locator("canvas").boundingBox())!;
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);

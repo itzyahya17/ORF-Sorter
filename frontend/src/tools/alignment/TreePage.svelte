@@ -165,7 +165,7 @@
 
   {#snippet results()}
     {#if !text.trim()}
-      <p class="empty">Add an alignment (FASTA, Clustal or PHYLIP) or a Newick tree. Try the example: twelve globins.</p>
+      <p class="empty">Add an alignment (FASTA, Clustal or PHYLIP) or a Newick tree. Try the example: Twelve globins.</p>
     {:else if summary && !isNewick && summary.records.length < 3}
       <p class="empty">A tree needs at least three sequences.</p>
     {/if}

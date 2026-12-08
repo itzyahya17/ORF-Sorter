@@ -78,7 +78,7 @@
     <label class="check"><input type="checkbox" bind:checked={grouped} /> Group amino acids by property</label>
     <div class="panel learn">
       <h2>What the numbers mean</h2>
-      <p>A scoring matrix gives a score to every pair of amino acids in an alignment. Positive: the pair is seen together in related proteins more often than by chance. Negative: less often.</p>
+      <p>A scoring matrix gives a score to every pair of amino acids in an alignment. Positive: The pair is seen together in related proteins more often than by chance. Negative: Less often.</p>
       <h2>BLOSUM or PAM</h2>
       <p>BLOSUM matrices come from blocks of aligned related proteins. The number is how similar those blocks were: BLOSUM80 is for close relatives, BLOSUM45 for distant ones.</p>
       <p>PAM matrices come from an evolution model. The number is how much change it allows: PAM30 is for close relatives, PAM250 for distant ones.</p>

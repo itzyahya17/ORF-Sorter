@@ -377,7 +377,7 @@
   }
   .primary {
     background: var(--std);
-    color: #fff;
+    color: var(--on-std);
     border: 0;
   }
   .primary:disabled {
@@ -429,7 +429,7 @@
   }
   .chip.err .n {
     background: var(--danger);
-    color: #fff;
+    color: var(--on-danger);
   }
   .n {
     min-width: 20px;

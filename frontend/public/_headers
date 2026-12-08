@@ -1,0 +1,9 @@
+# Response headers for the BioLoom site on Cloudflare Pages.
+# The page's own Content-Security-Policy is a meta tag in index.html (made by vite.config.ts);
+# frame-ancestors only works as a header, so it is set here.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()

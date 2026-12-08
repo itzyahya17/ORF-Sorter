@@ -11,6 +11,8 @@
   --side2: #16504d;
   --sidetx: #bfdad6;
   --danger: #b42318;
+  --on-std: #ffffff;
+  --on-danger: #ffffff;
   --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   --disp: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   --radius: 10px;
@@ -30,6 +32,8 @@
   --side2: #123331;
   --sidetx: #9dc4bf;
   --danger: #f97066;
+  --on-std: #04211f;
+  --on-danger: #2b0a07;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 

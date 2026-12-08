@@ -279,7 +279,7 @@
     {/if}
 
     {#if !report && !remote.busy && !saved}
-      <p class="empty">Paste a DNA or protein sequence and press Search. Try the example: human hemoglobin alpha.</p>
+      <p class="empty">Paste a DNA or protein sequence and press Search. Try the example: Human hemoglobin alpha.</p>
     {/if}
 
     {#if report}

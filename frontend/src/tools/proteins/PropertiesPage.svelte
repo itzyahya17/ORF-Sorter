@@ -143,7 +143,7 @@
 
   {#snippet results()}
     {#if !text.trim()}
-      <p class="empty">Paste a protein sequence, or try the example: human haemoglobin alpha.</p>
+      <p class="empty">Paste a protein sequence, or try the example: Human haemoglobin alpha.</p>
     {:else if res && p}
       <div class="tiles">
         <div class="tile"><span class="k">Length</span><span class="v">{fmt(p.length)} aa</span></div>

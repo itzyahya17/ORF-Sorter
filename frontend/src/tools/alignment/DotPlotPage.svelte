@@ -111,10 +111,10 @@
 
 <SeqTool toolId="dot-plot" busy={job.busy} progress={job.progress} error={job.error} onCancel={() => job.cancel()}>
   {#snippet controls()}
-    <SequenceInput {runner} accept={["dna", "protein"]} bind:text={aText} bind:name={aName} bind:record={aRecord} bind:summary={aSum} pickRecord label="Sequence 1 (across the top)" />
-    <SequenceInput {runner} accept={["dna", "protein"]} bind:text={bText} bind:name={bName} bind:record={bRecord} bind:summary={bSum} pickRecord label="Sequence 2 (down the side)" />
+    <SequenceInput compact {runner} accept={["dna", "protein"]} bind:text={aText} bind:name={aName} bind:record={aRecord} bind:summary={aSum} pickRecord label="Sequence 1 (across the top)" />
+    <SequenceInput compact {runner} accept={["dna", "protein"]} bind:text={bText} bind:name={bName} bind:record={bRecord} bind:summary={bSum} pickRecord label="Sequence 2 (down the side)" />
     <p class="note">Leave sequence 2 empty to compare sequence 1 with itself. That shows repeats.</p>
-    <button type="button" class="btn small" onclick={example}>Example: human haemoglobin alpha and beta</button>
+    <button type="button" class="btn small" onclick={example}>Example: Human haemoglobin alpha and beta</button>
     <div class="opts">
       <label class="field">
         <span>Window ({unit})</span>
@@ -162,10 +162,10 @@
       <details class="panel help">
         <summary>How to read a dot plot</summary>
         <ul>
-          <li>A line from top left to bottom right: the two sequences match there, in the same order.</li>
-          <li>A break in the line, or a step sideways: an insertion or deletion.</li>
-          <li>A line in the other direction (amber): an inverted stretch, on the other strand.</li>
-          <li>Short parallel lines next to the main one: repeats. A square block of dots: a low complexity region.</li>
+          <li>A line from top left to bottom right: The two sequences match there, in the same order.</li>
+          <li>A break in the line, or a step sideways: An insertion or deletion.</li>
+          <li>A line in the other direction (amber): An inverted stretch, on the other strand.</li>
+          <li>Short parallel lines next to the main one: Repeats. A square block of dots: A low complexity region.</li>
         </ul>
       </details>
       <ResultActions toolId="dot-plot" outputs={[{ label: "Dot plot (PNG)", filename: `${baseName(aName, aSum)}_dotplot.png`, mime: "image/png", text: png }]} />

@@ -16,6 +16,11 @@ open(W+'/index.html','w',encoding='utf-8').write(src)
 # Ship the Python packages the Pyodide worker needs (same code as desktop).
 shutil.copy2(os.path.join(R,'app','orf_sorter.py'), os.path.join(W,'orf_sorter.py'))
 shutil.copy2(os.path.join(R,'app','structure_map.json'), os.path.join(W,'structure_map.json'))
+# The 3D viewer and the icons are served from the web root too (the page asks for /3Dmol-min.js and /icons/...).
+shutil.copy2(os.path.join(R,'app','3Dmol-min.js'), os.path.join(W,'3Dmol-min.js'))
+if os.path.isdir(os.path.join(W,'icons')):
+    shutil.rmtree(os.path.join(W,'icons'))
+shutil.copytree(os.path.join(R,'app','icons'), os.path.join(W,'icons'))
 pkg_files=[]
 for name in ('core','api','desktop'):
     src_dir=os.path.join(R,name)

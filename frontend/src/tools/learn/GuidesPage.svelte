@@ -40,11 +40,11 @@
           {/each}
         </svg>
         <ul>
-          <li><strong>A main diagonal line</strong>: the two sequences are similar along that stretch, in the same order.</li>
-          <li><strong>A gap or a step sideways</strong>: one sequence has extra letters (an insertion), or is missing some.</li>
-          <li><strong>A line going the other way</strong>: a piece is turned round. For DNA it is on the other strand.</li>
-          <li><strong>Extra lines parallel to the main one</strong>: repeats. A square of dots is a low complexity stretch such as AAAAAA.</li>
-          <li><strong>Many scattered dots</strong>: noise. Make the window larger or the threshold higher.</li>
+          <li><strong>A main diagonal line</strong>: The two sequences are similar along that stretch, in the same order.</li>
+          <li><strong>A gap or a step sideways</strong>: One sequence has extra letters (an insertion), or is missing some.</li>
+          <li><strong>A line going the other way</strong>: A piece is turned round. For DNA it is on the other strand.</li>
+          <li><strong>Extra lines parallel to the main one</strong>: Repeats. A square of dots is a low complexity stretch such as AAAAAA.</li>
+          <li><strong>Many scattered dots</strong>: Noise. Make the window larger or the threshold higher.</li>
         </ul>
         <button type="button" class="btn small" onclick={() => go("dot-plot")}>Open Dot plot</button>
       {:else if pick === "alignment"}
@@ -54,11 +54,11 @@
 Protein 2  MKILSN-GHE</pre>
         <ul>
           <li><strong>|</strong> the same letter, <strong>:</strong> a similar letter (positive score), <strong>.</strong> a different letter, <strong>-</strong> a gap.</li>
-          <li><strong>Identity</strong>: the share of columns with the same letter. Proteins over about 30% identical over a long stretch are almost always related.</li>
-          <li><strong>Similarity</strong>: identical plus similar letters. Always at least the identity.</li>
-          <li><strong>Gaps</strong>: insertions or deletions. Many short gaps often mean the alignment is forced.</li>
-          <li><strong>Score</strong>: the sum of the pair scores minus the gap penalties. Only compare scores made with the same matrix and gap settings.</li>
-          <li><strong>Multiple alignments (Clustal)</strong>: under each column, <strong>*</strong> means all the same, <strong>:</strong> strongly similar, <strong>.</strong> weakly similar.</li>
+          <li><strong>Identity</strong>: The share of columns with the same letter. Proteins over about 30% identical over a long stretch are almost always related.</li>
+          <li><strong>Similarity</strong>: Identical plus similar letters. Always at least the identity.</li>
+          <li><strong>Gaps</strong>: Insertions or deletions. Many short gaps often mean the alignment is forced.</li>
+          <li><strong>Score</strong>: The sum of the pair scores minus the gap penalties. Only compare scores made with the same matrix and gap settings.</li>
+          <li><strong>Multiple alignments (Clustal)</strong>: Under each column, <strong>*</strong> means all the same, <strong>:</strong> strongly similar, <strong>.</strong> weakly similar.</li>
         </ul>
         <div class="row">
           <button type="button" class="btn small" onclick={() => go("pairwise-align")}>Open Pairwise align</button>
@@ -68,11 +68,11 @@ Protein 2  MKILSN-GHE</pre>
       {:else if pick === "blast"}
         <h2>Reading BLAST results</h2>
         <ul>
-          <li><strong>E-value</strong>: how many hits this good you would expect by chance in a database this size. Smaller is better. Below 1e-10 is a solid match; around 0.01 to 1 is weak.</li>
-          <li><strong>Bit score</strong>: the score scaled so it does not depend on the matrix. Higher is better, and it can be compared between searches.</li>
-          <li><strong>Identity</strong>: the share of identical letters in the aligned part only.</li>
-          <li><strong>Query cover</strong>: how much of your sequence the hit covers. A high identity over 10% of the query is a small shared piece, not the same protein.</li>
-          <li><strong>Many hits with the same name</strong>: a well known family. The top hit is not always the true source; look at the first few.</li>
+          <li><strong>E-value</strong>: How many hits this good you would expect by chance in a database this size. Smaller is better. Below 1e-10 is a solid match; around 0.01 to 1 is weak.</li>
+          <li><strong>Bit score</strong>: The score scaled so it does not depend on the matrix. Higher is better, and it can be compared between searches.</li>
+          <li><strong>Identity</strong>: The share of identical letters in the aligned part only.</li>
+          <li><strong>Query cover</strong>: How much of your sequence the hit covers. A high identity over 10% of the query is a small shared piece, not the same protein.</li>
+          <li><strong>Many hits with the same name</strong>: A well known family. The top hit is not always the true source; look at the first few.</li>
         </ul>
         <button type="button" class="btn small" onclick={() => go("blast")}>Open BLAST</button>
       {:else}
@@ -80,12 +80,12 @@ Protein 2  MKILSN-GHE</pre>
         <p>Gene finders such as Prodigal, GeneMark, GENSCAN and AUGUSTUS write one line per gene, often in GFF format:</p>
         <pre class="mono">seq1  Prodigal_v2.6.3  CDS  337  2799  312.5  +  0  ID=1_2;partial=00;start_type=ATG;rbs_motif=AGGAG;score=312.5</pre>
         <ul>
-          <li><strong>337 and 2799</strong>: where the gene starts and ends, counted from 1. Both ends are included.</li>
-          <li><strong>+ or −</strong>: the strand. A gene on − is read from its end position backwards, on the other strand.</li>
+          <li><strong>337 and 2799</strong>: Where the gene starts and ends, counted from 1. Both ends are included.</li>
+          <li><strong>+ or −</strong>: The strand. A gene on − is read from its end position backwards, on the other strand.</li>
           <li><strong>partial</strong>: 00 is a complete gene. 10 or 01 means a sequence end cuts the gene, so its start or stop is missing.</li>
-          <li><strong>start_type</strong>: the start codon. In bacteria ATG is most common, then GTG and TTG.</li>
-          <li><strong>rbs_motif</strong>: the ribosome binding site (Shine-Dalgarno) found just before the start. Its presence makes the start more likely right.</li>
-          <li><strong>score</strong>: how sure the program is. Short genes with low scores are the most often wrong.</li>
+          <li><strong>start_type</strong>: The start codon. In bacteria ATG is most common, then GTG and TTG.</li>
+          <li><strong>rbs_motif</strong>: The ribosome binding site (Shine-Dalgarno) found just before the start. Its presence makes the start more likely right.</li>
+          <li><strong>score</strong>: How sure the program is. Short genes with low scores are the most often wrong.</li>
           <li><strong>Eukaryote gene finders</strong> (GENSCAN, AUGUSTUS) also list exons and introns. One gene can have many exons; the protein is made from the exons joined together.</li>
         </ul>
         <div class="row">

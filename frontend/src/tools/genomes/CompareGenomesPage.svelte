@@ -208,13 +208,13 @@
   {#snippet controls()}
     {#each slots as s, k (s.key)}
       <div class="slot">
-        <SequenceInput {runner} accept={["dna"]} bind:text={s.text} bind:name={s.name} bind:summary={s.summary} label={`Genome ${k + 1}`} />
+        <SequenceInput compact {runner} accept={["dna"]} bind:text={s.text} bind:name={s.name} bind:summary={s.summary} label={`Genome ${k + 1}`} />
         <div class="gff">
           {#if s.gffName}
             <span class="file">Genes from {s.gffName}</span>
             <button type="button" class="btn small" onclick={() => ((s.gff = ""), (s.gffName = ""))}>Use Prodigal instead</button>
           {:else}
-            <span class="file muted">Genes: found with Prodigal</span>
+            <span class="file muted">Genes: Found with Prodigal</span>
             <label class="btn small">Load gene file (GFF3)<input type="file" accept=".gff,.gff3,.txt" onchange={(e) => loadGff(s, e)} hidden /></label>
           {/if}
           {#if slots.length > 2}<button type="button" class="btn small" onclick={() => (slots = slots.filter((x) => x !== s))}>Remove</button>{/if}

@@ -238,7 +238,7 @@
               <circle cx={plot.x((hover.start + hover.end) / 2)} cy={plot.y(plot.val(hover))} r="4" class="dot" />
             {/if}
           </svg>
-          <p class="note">{fmt(res.windows.length)} windows of {fmt(windowSize)} bp, step {fmt(step)} bp.{plot.mean !== null && metric === "gc" ? " Dashed line: average." : ""}</p>
+          <p class="note">{fmt(res.windows.length)} windows of {fmt(windowSize)} bp, step {fmt(step)} bp.{plot.mean !== null && metric === "gc" ? " Dashed line: Average." : ""}</p>
         </div>
       {:else}
         <p class="note">The sequence is shorter than one window.</p>

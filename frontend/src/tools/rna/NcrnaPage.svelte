@@ -97,7 +97,7 @@
     <form class="q" onsubmit={run}>
       <label class="field">
         <span>Search non-coding RNAs</span>
-        <input type="search" bind:value={term} placeholder="For example: mir-21, let-7, 16S rRNA, HOTAIR" autocomplete="off" />
+        <input type="search" bind:value={term} placeholder="For example mir-21, let-7, 16S rRNA, HOTAIR" autocomplete="off" />
       </label>
       <label class="field">
         <span>RNA type</span>

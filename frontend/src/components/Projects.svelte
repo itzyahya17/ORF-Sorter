@@ -246,7 +246,7 @@
           </div>
           <div class="rename">
             <input bind:value={renameValue} aria-label="Project name" />
-            <button type="button" disabled={busy} onclick={onRename}>Rename</button>
+            <button type="button" class="ghost" disabled={busy} onclick={onRename}>Rename</button>
           </div>
 
           <div class="row files-head">
@@ -427,7 +427,7 @@
   button.primary,
   .filebtn {
     background: var(--std);
-    color: #fff;
+    color: var(--on-std);
     border: 0;
     border-radius: 8px;
     padding: 8px 12px;

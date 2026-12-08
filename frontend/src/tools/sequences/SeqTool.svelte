@@ -161,7 +161,7 @@
   .seqtool :global(.btn.primary) {
     background: var(--std);
     border-color: var(--std);
-    color: #fff;
+    color: var(--on-std);
   }
   .seqtool :global(.btn:disabled) {
     opacity: 0.5;
@@ -233,7 +233,7 @@
   }
   .seqtool :global(.seg button[aria-pressed="true"]) {
     background: var(--std);
-    color: #fff;
+    color: var(--on-std);
   }
   .seqtool :global(.tiles) {
     display: grid;

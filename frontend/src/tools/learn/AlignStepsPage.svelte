@@ -99,9 +99,12 @@
     </div>
     <label class="check"><input type="checkbox" bind:checked={arrows} /> Show arrows</label>
     <div class="panel learn">
-      <p><strong>Global</strong> aligns the whole of both sequences. The first row and column hold the cost of starting with a gap. The score is in the bottom right cell.</p>
-      <p><strong>Local</strong> finds the best matching part. No cell goes below 0, and the score is the highest cell anywhere.</p>
-      <p>Each cell takes the best of three moves: from the diagonal (pair the two letters), from above or from the left (a gap). The arrows remember which move won; following them back gives the alignment.</p>
+      {#if mode === "global"}
+        <p><strong>Global</strong> aligns the whole of both sequences. The first row and column hold the cost of starting with a gap. The score is in the bottom right cell.</p>
+      {:else}
+        <p><strong>Local</strong> finds the best matching part. No cell goes below 0, and the score is the highest cell anywhere.</p>
+      {/if}
+      <p>Each cell takes the best of three moves: From the diagonal (pair the two letters), from above or from the left (a gap). The arrows remember which move won; following them back gives the alignment.</p>
       <p class="note">The Pairwise align tool uses the same method with separate gap open and extend penalties (Gotoh), like EMBOSS needle and water.</p>
     </div>
   {/snippet}
@@ -129,7 +132,7 @@
 {tb.bottomB}</pre>
           <p class="note">| same letter, : positive score, . negative score, - gap. Where two arrows tie, more than one best alignment exists; this one prefers the diagonal.</p>
         {:else}
-          <p class="work">Row 0 and column 0 are filled: {mode === "global" ? `each step along them is one more gap, so −${table.gap} each time` : "a local alignment may start anywhere, so they are all 0"}. Press Next cell or Play.</p>
+          <p class="work">Row 0 and column 0 are filled: {mode === "global" ? `Each step along them is one more gap, so −${table.gap} each time` : "A local alignment may start anywhere, so they are all 0"}. Press Next cell or Play.</p>
         {/if}
         <p class="note">Cell {Math.min(step, total)} of {total}.</p>
       </div>

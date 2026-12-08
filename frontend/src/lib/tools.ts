@@ -279,7 +279,7 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/gene-reader.svg",
     status: "ready",
     route: "/tools/gene-reader",
-    blurb: "Read and explain GENSCAN or AUGUSTUS output: genes, exons, introns and proteins.",
+    blurb: "Read and explain GENSCAN or AUGUSTUS output: Genes, exons, introns and proteins.",
     like: [{ name: "GENSCAN", url: "http://hollywood.mit.edu/GENSCAN.html" }, { name: "AUGUSTUS", url: "https://bioinf.uni-greifswald.de/augustus/" }],
   },
   {

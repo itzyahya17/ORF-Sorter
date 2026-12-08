@@ -93,7 +93,7 @@
   {#snippet results()}
     <EbiStatus {remote} what="Phobius" />
     {#if !text.trim()}
-      <p class="empty">Paste one or more protein sequences, or try the example: glycophorin A, which has a signal peptide and one membrane helix.</p>
+      <p class="empty">Paste one or more protein sequences, or try the example: Glycophorin A, which has a signal peptide and one membrane helix.</p>
     {:else if !topo.length && !remote.busy && !remote.error}
       <p class="empty">Press Predict to find signal peptides and membrane helices.</p>
     {:else if current && pic}

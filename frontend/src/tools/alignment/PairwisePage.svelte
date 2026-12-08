@@ -99,8 +99,8 @@
     <div class="top">
       <button type="button" class="btn small" onclick={example}>Example pair</button>
     </div>
-    <SequenceInput {runner} accept={["dna", "protein"]} bind:text={aText} bind:name={aName} bind:record={aRecord} bind:summary={aSum} pickRecord label="Sequence A" />
-    <SequenceInput {runner} accept={["dna", "protein"]} bind:text={bText} bind:name={bName} bind:record={bRecord} bind:summary={bSum} pickRecord label="Sequence B" />
+    <SequenceInput compact {runner} accept={["dna", "protein"]} bind:text={aText} bind:name={aName} bind:record={aRecord} bind:summary={aSum} pickRecord label="Sequence A" />
+    <SequenceInput compact {runner} accept={["dna", "protein"]} bind:text={bText} bind:name={bName} bind:record={bRecord} bind:summary={bSum} pickRecord label="Sequence B" />
 
     <div class="field">
       <span>Alignment</span>

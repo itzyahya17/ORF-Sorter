@@ -291,10 +291,10 @@
     color: var(--ink2);
   }
   .lead {
-    margin: 0 0 24px;
+    margin: 0 0 18px;
   }
   section {
-    margin-bottom: 28px;
+    margin-bottom: 20px;
   }
   h2 {
     margin: 0 0 10px;

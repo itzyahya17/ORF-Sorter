@@ -183,12 +183,12 @@
         <summary>How to read {res.program} output</summary>
         {#if res.program === "GENSCAN"}
           <ul>
-            <li><strong>Gn.Ex</strong>: gene number and exon number (1.02 is exon 2 of gene 1).</li>
+            <li><strong>Gn.Ex</strong>: Gene number and exon number (1.02 is exon 2 of gene 1).</li>
             <li><strong>Type</strong>: Init, Intr, Term or Sngl for coding exons; Prom and PlyA for the promoter and poly-A signal.</li>
-            <li><strong>S</strong>: strand. On the minus strand, Begin is larger than End.</li>
-            <li><strong>Fr, Ph</strong>: reading frame and phase, which say where the codons start in the exon.</li>
-            <li><strong>I/Ac, Do/T</strong>: scores of the splice sites (acceptor and donor) or of the start and stop.</li>
-            <li><strong>CodRg</strong>: coding score of the exon. <strong>P</strong>: probability the exon is correct (above 0.9 is good, under 0.5 is a guess). <strong>Tscr</strong>: total exon score.</li>
+            <li><strong>S</strong>: Strand. On the minus strand, Begin is larger than End.</li>
+            <li><strong>Fr, Ph</strong>: Reading frame and phase, which say where the codons start in the exon.</li>
+            <li><strong>I/Ac, Do/T</strong>: Scores of the splice sites (acceptor and donor) or of the start and stop.</li>
+            <li><strong>CodRg</strong>: Coding score of the exon. <strong>P</strong>: Probability the exon is correct (above 0.9 is good, under 0.5 is a guess). <strong>Tscr</strong>: Total exon score.</li>
           </ul>
         {:else}
           <ul>
@@ -214,8 +214,19 @@
 
 <style>
   textarea {
-    font-family: var(--mono, ui-monospace, Consolas, monospace);
-    font-size: 12.5px;
+    width: 100%;
+    resize: vertical;
+    padding: 10px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--ink);
+    font: 12.5px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  textarea:focus {
+    outline: 2px solid var(--std);
+    outline-offset: 0;
+    border-color: transparent;
   }
   .row {
     display: flex;

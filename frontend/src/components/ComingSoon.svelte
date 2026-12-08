@@ -38,7 +38,7 @@
     width: fit-content;
     min-height: 44px;
     background: var(--std);
-    color: #fff;
+    color: var(--on-std);
     border: 0;
     border-radius: 8px;
     padding: 10px 14px;

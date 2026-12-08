@@ -13,7 +13,7 @@
 <div class="home">
   <header>
     <h1>BioLoom</h1>
-    <p class="lead">Bioinformatics workbench. Files stay on your device. {ready.length} tools are ready now, and more are on the way.</p>
+    <p class="lead">Bioinformatics workbench. Files stay on your device. {ready.length} tools for search, sequences, alignment, proteins, genomes and RNA.</p>
   </header>
 
   {#each SECTION_ORDER as section}

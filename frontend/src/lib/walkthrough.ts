@@ -64,9 +64,9 @@ export const appWalkthrough: WalkStep[] = [
     id: "welcome",
     kind: "info",
     title: "Welcome to BioLoom",
-    body: "A bioinformatics workbench. Files stay on your device. Tools marked Open are ready, and more are on the way.",
+    body: "A bioinformatics workbench. Files stay on your device. Pick a tool on Home to start.",
     bullets: [
-      { title: "Home", text: "Open any tool from the cards. Coming soon tools are marked clearly." },
+      { title: "Home", text: "Open any tool from the cards, grouped by section." },
       { title: "Projects", text: "Save files and results into a project that every tool can use." },
       { title: "Walkthrough", text: "Replay tips any time from Walkthrough in the menu." },
     ],
@@ -96,9 +96,9 @@ export const desktopAppWalkthrough: WalkStep[] = [
     id: "welcome",
     kind: "info",
     title: "Welcome to BioLoom",
-    body: "A bioinformatics workbench on this computer. Files stay in folders you choose. Tools marked Open are ready, and more are on the way.",
+    body: "A bioinformatics workbench on this computer. Files stay in folders you choose. Pick a tool on Home to start.",
     bullets: [
-      { title: "Home", text: "Open any tool from the cards. Coming soon tools are marked clearly." },
+      { title: "Home", text: "Open any tool from the cards, grouped by section." },
       { title: "Projects", text: "A folder on disk holds every project so tools can share files." },
       { title: "Walkthrough", text: "Replay tips any time from Walkthrough in the menu." },
     ],
@@ -423,7 +423,7 @@ export const proteinWalkthroughs: Record<string, WalkStep[]> = {
       body: "A normal session:",
       steps: [
         { title: "Get a structure", text: "Type an ID, paste a sequence, or open a PDB or mmCIF file." },
-        { title: "Turn it", text: "Drag to move, right-drag to rotate, scroll to zoom. On a phone: drag to rotate, pinch to zoom." },
+        { title: "Turn it", text: "Drag to move, right-drag to rotate, scroll to zoom. On a phone: Drag to rotate, pinch to zoom." },
         { title: "Read the colours", text: "Predictions are coloured by confidence, lab structures by chain. N to C shows the chain from start to end." },
         { title: "Keep it", text: "Save the structure file, or a PNG picture of the view." },
       ],

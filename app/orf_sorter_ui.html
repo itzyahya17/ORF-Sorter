@@ -1265,8 +1265,8 @@ async function motifSearch(Q){ const r=await fetch("/api/motif?m="+Q).catch(()=>
 function renderTable(){
   const n=view.length, pages=Math.max(1,Math.ceil(n/PER)); page=Math.min(page,pages-1);
   const rows=view.slice(page*PER,page*PER+PER);
-  $("#tbody").innerHTML=rows.length?rows.map(g=>`<tr data-i="${g[0]}" data-gi="${g[0]}" tabindex="0"><td class="r muted">${esc(g[1])}</td><td><b>${esc(g[2]||"—")}</b></td><td class="prod" title="${esc(g[3])}">${esc(g[3])}</td><td>${g[4]==="-"?"−":"+"}</td><td class="r">${esc(g[5])}</td><td class="r">${esc(g[6])}</td><td class="r">${fmt(g[9])}</td><td class="r">${fmt(g[10])}</td>
-    <td><span class="codon" style="background:${g[13]==="Incomplete"?css("--inc"):codonColor(g[11])}">${g[11]||"—"}</span></td><td style="font-family:var(--mono)">${g[12]}</td><td><span class="grp"><i class="sw" style="background:${css(GCOL[g[13]])}"></i>${g[13]}${g[16]?" (pseudo)":""}</span></td><td class="r">${g[14]}</td></tr>`).join("")
+  $("#tbody").innerHTML=rows.length?rows.map(g=>`<tr data-i="${g[0]}" data-gi="${g[0]}" tabindex="0"><td class="r muted">${esc(g[1])}</td><td><b>${esc(g[2]||"-")}</b></td><td class="prod" title="${esc(g[3])}">${esc(g[3])}</td><td>${g[4]==="-"?"−":"+"}</td><td class="r">${esc(g[5])}</td><td class="r">${esc(g[6])}</td><td class="r">${fmt(g[9])}</td><td class="r">${fmt(g[10])}</td>
+    <td><span class="codon" style="background:${g[13]==="Incomplete"?css("--inc"):codonColor(g[11])}">${g[11]||"-"}</span></td><td style="font-family:var(--mono)">${g[12]}</td><td><span class="grp"><i class="sw" style="background:${css(GCOL[g[13]])}"></i>${g[13]}${g[16]?" (pseudo)":""}</span></td><td class="r">${g[14]}</td></tr>`).join("")
     :`<tr><td colspan="12" class="empty">No genes match these filters. Clear the search or pick another group.</td></tr>`;
   $("#pinfo").textContent=n?`${fmt(page*PER+1)}–${fmt(Math.min(n,page*PER+PER))} of ${fmt(n)} genes`:"0 genes";
   $("#prev").disabled=page===0; $("#next").disabled=page>=pages-1;
@@ -1286,7 +1286,7 @@ let cur=null, dTab="structure";
 async function openGene(i,tab){
   const g=D.genes[i]; cur={i,g}; dTab=tab||dTab;
   const r=await fetch("/api/gene?i="+i); const x=await r.json(); cur.x=x;
-  $("#dTitle").innerHTML=esc(g[2]||("Gene "+g[1]))+` <span class="codon" style="background:${g[13]==="Incomplete"?css("--inc"):codonColor(g[11])}">${g[11]||"—"}</span>`;
+  $("#dTitle").innerHTML=esc(g[2]||("Gene "+g[1]))+` <span class="codon" style="background:${g[13]==="Incomplete"?css("--inc"):codonColor(g[11])}">${g[11]||"-"}</span>`;
   $("#dSub").textContent=(g[3]||"Gene "+g[1])+(g[20]?"  ("+g[20]+")":"");
   const alt=g[13]==="Alternative", seq=x.seq, up=x.upstream||"";
   let upHtml=esc(up); const m=up.slice(-20,-4).search(/AGGAGG|GGAGG|AGGAG|GGAG|GAGG|AGGA/);
@@ -1309,12 +1309,12 @@ async function openGene(i,tab){
    </div>
    <div class="tp" data-t="details">
      <div class="kv">
-      <div><span>Start codon</span><b>${g[11]||"—"} ${g[13]}</b></div>
+      <div><span>Start codon</span><b>${g[11]||"-"} ${g[13]}</b></div>
       <div><span>Length</span><b>${fmt(g[9])} nt, ${fmt(g[10])} aa</b></div>
       <div><span>Position</span><b>${esc(g[5])}..${esc(g[6])} (${g[4]==="-"?"−":"+"})</b></div>
       <div><span>Stop codon</span><b>${g[12]}</b></div><div><span>GC</span><b>${g[14]}%</b></div>
       <div><span>Shine–Dalgarno</span><b>${g[17]===1?"Present":g[17]===0?"Not found":"Unknown"}</b></div>
-      <div><span>Locus tag</span><b>${esc(g[20]||"—")}</b></div><div><span>Old locus tag</span><b>${esc(g[19]||"—")}</b></div><div><span>Protein ID</span><b>${esc(g[18]||"—")}</b></div>
+      <div><span>Locus tag</span><b>${esc(g[20]||"-")}</b></div><div><span>Old locus tag</span><b>${esc(g[19]||"-")}</b></div><div><span>Protein ID</span><b>${esc(g[18]||"-")}</b></div>
      </div>
      <div class="dl">
       ${g[18]?`<a class="btn small" target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/protein/${encodeURIComponent(g[18])}">Protein on NCBI</a>`:""}
@@ -1622,7 +1622,7 @@ function placeCard(x,y){
   let T=y-h/3; T=Math.min(Math.max(10,T),H-h-10); if(T<10) T=10;
   card.style.left=L+"px"; card.style.top=T+"px" }
 function cardHTML(g,body){
-  return `<div class="ch"><div><b>${esc(g[2]||"Gene "+g[1])}</b><div class="muted">${esc(g[3]||"")}</div></div><span class="codon" style="background:${g[13]==="Incomplete"?css("--inc"):codonColor(g[11])}">${g[11]||"—"}</span></div>
+  return `<div class="ch"><div><b>${esc(g[2]||"Gene "+g[1])}</b><div class="muted">${esc(g[3]||"")}</div></div><span class="codon" style="background:${g[13]==="Incomplete"?css("--inc"):codonColor(g[11])}">${g[11]||"-"}</span></div>
    <div class="cimg">${body}</div>
    <div class="cfacts"><span>${fmt(g[9])} nt</span><span>${fmt(g[10])} aa</span><span>${g[4]==="-"?"−":"+"} strand</span><span>${esc(g[5])}..${esc(g[6])}</span></div>
    <div class="chint">Click for the full view</div>`;
@@ -1699,8 +1699,8 @@ function buildCodons(){
   $("#codonTable").innerHTML=`<thead><tr><th>Start Codon</th><th>Amino Acid</th><th class="r">Genes</th><th>Share of All Genes</th><th class="r">Mean Length</th><th class="r">GC %</th><th class="r">+ / − Strand</th><th class="r">Shine–Dalgarno</th></tr></thead><tbody>`+
    rows.map(r=>`<tr><td><span class="codon" style="background:${codonColor(r.codon)}">${r.codon}</span> <span class="muted" style="font-size:12.5px">${r.codon==="ATG"?"Standard":"Alternative"}</span></td><td>${r.aa}</td><td class="r"><b>${fmt(r.n)}</b></td>
    <td><span class="bar-in"><i style="width:${(100*r.n/mx).toFixed(1)}%;background:${codonColor(r.codon)}"></i></span> <span style="margin-left:8px">${(100*r.n/t).toFixed(2)}%</span></td>
-   <td class="r">${fmt(r.mean)} nt</td><td class="r">${r.gc}</td><td class="r">${fmt(r.plus)} / ${fmt(r.minus)}</td><td class="r">${D.sd[r.codon]?D.sd[r.codon].pct+"%":"—"}</td></tr>`).join("")+
-   `<tr><td><span class="codon" style="background:${css("--inc")}">—</span> <span class="muted" style="font-size:12.5px">Incomplete</span></td><td class="muted">No Reliable Start</td><td class="r"><b>${fmt(D.groups.Incomplete||0)}</b></td><td><span class="bar-in"><i style="width:${(100*(D.groups.Incomplete||0)/mx).toFixed(1)}%;background:${css("--inc")}"></i></span> <span style="margin-left:8px">${(100*(D.groups.Incomplete||0)/t).toFixed(2)}%</span></td><td colspan="4" class="muted">Edge Genes and Pseudogenes${D.pseudo?` (${D.pseudo} Pseudogenes)`:""}</td></tr></tbody>`;
+   <td class="r">${fmt(r.mean)} nt</td><td class="r">${r.gc}</td><td class="r">${fmt(r.plus)} / ${fmt(r.minus)}</td><td class="r">${D.sd[r.codon]?D.sd[r.codon].pct+"%":"-"}</td></tr>`).join("")+
+   `<tr><td><span class="codon" style="background:${css("--inc")}">-</span> <span class="muted" style="font-size:12.5px">Incomplete</span></td><td class="muted">No Reliable Start</td><td class="r"><b>${fmt(D.groups.Incomplete||0)}</b></td><td><span class="bar-in"><i style="width:${(100*(D.groups.Incomplete||0)/mx).toFixed(1)}%;background:${css("--inc")}"></i></span> <span style="margin-left:8px">${(100*(D.groups.Incomplete||0)/t).toFixed(2)}%</span></td><td colspan="4" class="muted">Edge Genes and Pseudogenes${D.pseudo?` (${D.pseudo} Pseudogenes)`:""}</td></tr></tbody>`;
 }
 function lenChart(){
   const B=D.bins, W=560, H=250, l=40, b=48, t=10, mx=Math.max(...B.map(x=>x[1]+x[2]))||1, bw=(W-l-10)/B.length;

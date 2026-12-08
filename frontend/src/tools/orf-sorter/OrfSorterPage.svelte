@@ -226,7 +226,7 @@
   }
   .primary {
     background: var(--std);
-    color: #fff;
+    color: var(--on-std);
     border: 0;
     display: inline-flex;
     align-items: center;

@@ -213,7 +213,7 @@
         </div>
       {/if}
     {:else if !busy && !remote.error && !error}
-      <p class="empty">Look up a UniProt accession, or scan a protein sequence. Try the example: human p53.</p>
+      <p class="empty">Look up a UniProt accession, or scan a protein sequence. Try the example: Human p53.</p>
     {/if}
   {/snippet}
 </SeqTool>

@@ -28,6 +28,7 @@
     pickRecord = false,
     example,
     label = "Sequence",
+    compact = false,
   }: {
     runner: Runner;
     accept?: DataKind[];
@@ -38,6 +39,8 @@
     pickRecord?: boolean;
     example?: { name: string; text: string };
     label?: string;
+    /** Shorter text box, for pages with two or more inputs. */
+    compact?: boolean;
   } = $props();
 
   /** Above this size the text box is replaced by a file card, so the page stays fast. */
@@ -218,6 +221,7 @@
     </div>
   {:else}
     <textarea
+      class:compact
       aria-label={label}
       spellcheck="false"
       autocomplete="off"
@@ -293,6 +297,10 @@
     color: var(--ink);
     font: 13px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace;
     word-break: break-all;
+  }
+  textarea.compact {
+    height: 84px;
+    min-height: 72px;
   }
   textarea:focus {
     outline: 2px solid var(--std);

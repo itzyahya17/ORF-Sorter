@@ -265,6 +265,9 @@ def run_app(port=0, open_browser=True):
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            # Files are never sniffed as another type, and pages can only be framed by the app itself.
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "SAMEORIGIN")
             if fname:
                 self.send_header("Content-Disposition", 'attachment; filename="%s"' % fname)
             self.end_headers()

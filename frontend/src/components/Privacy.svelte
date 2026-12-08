@@ -17,7 +17,7 @@
       <li>3D structures: UniProt, RCSB PDB, AlphaFold DB, and ESMFold when a structure is not already saved.</li>
       <li>The sample genome: NCBI, the first time you load it in the browser.</li>
       <li>
-        Search, multiple alignment and BLAST: the sequences or search words you send go to NCBI, UniProt, RCSB PDB,
+        Search, multiple alignment and BLAST: The sequences or search words you send go to NCBI, UniProt, RCSB PDB,
         AlphaFold DB, Ensembl or EBI.
       </li>
       <li>

@@ -171,7 +171,7 @@
       {#if shownWork}
         {@const c = shownWork.cuts.slice(0, 6)}
         <details class="work">
-          <summary>Show the working: fragment sizes for {shownWork.enzyme.name}</summary>
+          <summary>Show the working: Fragment sizes for {shownWork.enzyme.name}</summary>
           <p>{shownWork.enzyme.name} cuts after base {c.map((x) => fmt(x)).join(", ")}{shownWork.cuts.length > 6 ? ", …" : ""}. Each fragment is the gap between two cuts:</p>
           <ul>
             {#if circular}

@@ -144,7 +144,7 @@
       </div>
     {/if}
     {#if !text.trim()}
-      <p class="empty">Add two or more sequences, or try the example: twelve globins.</p>
+      <p class="empty">Add two or more sequences, or try the example: Twelve globins.</p>
     {:else if !res && !busy && !remote.error && !job.error}
       <p class="empty">{count < 2 ? "Add at least two sequences." : "Choose an aligner and press Align."}</p>
     {:else if res}
