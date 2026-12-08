@@ -1,10 +1,10 @@
 # BioLoom on Google Play
 
 Package name: `automation.yahya.bioloom`
-Website: `https://orf-sorter.pages.dev`
-Privacy policy URL: `https://orf-sorter.pages.dev/privacy`
+Website: `https://bioloom.pages.dev`
+Privacy policy URL: `https://bioloom.pages.dev/privacy`
 
-The privacy page is in the app at `/privacy`. It is public only after BioLoom is deployed. Ask before deploying.
+The privacy page is in the app at `/privacy`, live since 2026-12-08.
 
 ## Short description (80 characters max)
 

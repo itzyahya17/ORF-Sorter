@@ -1,6 +1,6 @@
 {
   "packageId": "automation.yahya.bioloom",
-  "host": "orf-sorter.pages.dev",
+  "host": "bioloom.pages.dev",
   "name": "BioLoom",
   "launcherName": "BioLoom",
   "display": "standalone",
@@ -13,8 +13,8 @@
   "backgroundColor": "#F5F7FA",
   "enableNotifications": false,
   "startUrl": "/",
-  "iconUrl": "https://orf-sorter.pages.dev/brand/logos/bioloom-app-512.png",
-  "maskableIconUrl": "https://orf-sorter.pages.dev/brand/logos/bioloom-maskable-512.png",
+  "iconUrl": "https://bioloom.pages.dev/brand/logos/bioloom-app-512.png",
+  "maskableIconUrl": "https://bioloom.pages.dev/brand/logos/bioloom-maskable-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "REPLACE_KEYSTORE",
@@ -24,7 +24,7 @@
   "appVersionCode": 1,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://orf-sorter.pages.dev/manifest.webmanifest",
+  "webManifestUrl": "https://bioloom.pages.dev/manifest.webmanifest",
   "fallbackType": "customtabs",
   "features": {},
   "alphaDependencies": {
@@ -33,8 +33,8 @@
   "enableSiteSettingsShortcut": false,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://orf-sorter.pages.dev/",
-  "minSdkVersion": 21,
+  "fullScopeUrl": "https://bioloom.pages.dev/",
+  "minSdkVersion": 24,
   "orientation": "default",
   "fingerprints": [],
   "additionalTrustedOrigins": [],

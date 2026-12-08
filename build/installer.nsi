@@ -50,7 +50,7 @@ VIAddVersionKey "LegalCopyright" "© ${PUB}"
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "Add a shortcut to the desktop"
 !define MUI_FINISHPAGE_SHOWREADME_FUNCTION DeskLink
 !define MUI_FINISHPAGE_LINK "Open the ORF Sorter website"
-!define MUI_FINISHPAGE_LINK_LOCATION "https://orf-sorter.pages.dev"
+!define MUI_FINISHPAGE_LINK_LOCATION "https://bioloom.pages.dev"
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "stage\LICENSE.txt"
@@ -102,7 +102,7 @@ Section "Install"
   WriteRegStr HKCU "${UKEY}" "Publisher" "${PUB}"
   WriteRegStr HKCU "${UKEY}" "DisplayIcon" "$INSTDIR\app\icons\bioloom.ico"
   WriteRegStr HKCU "${UKEY}" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKCU "${UKEY}" "URLInfoAbout" "https://orf-sorter.pages.dev"
+  WriteRegStr HKCU "${UKEY}" "URLInfoAbout" "https://bioloom.pages.dev"
   WriteRegStr HKCU "${UKEY}" "UninstallString" '"$INSTDIR\Uninstall BioLoom.exe"'
   WriteRegDWORD HKCU "${UKEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UKEY}" "NoRepair" 1
