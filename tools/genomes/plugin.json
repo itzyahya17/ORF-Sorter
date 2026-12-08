@@ -2,9 +2,9 @@
   "id": "genomes",
   "name": "Genomes",
   "section": "Genomes",
-  "tools": ["gene-predict", "trna", "crispr", "resistance", "compare-genomes", "orf-sorter"],
+  "tools": ["gene-predict", "gene-reader", "trna", "crispr", "resistance", "compare-genomes", "orf-sorter"],
   "status": "ready",
   "ui": "frontend/src/tools/genomes/",
-  "runs": "Prodigal 2.6.3, ARAGORN 1.2.41, PILER-CR 1.06 and AMRFinderPlus 4.2.7 (amr_report) compiled to WebAssembly (tools/genomes/build_wasm.py, needs Docker), plus the biowasm build of BLAST 2.17.0 blastp, run in a web worker in the browser. The AMRFinderPlus database is in frontend/public/amr/. Gene prediction hands its genes to ORF Sorter as GFF3. Compare genomes pairs genes by reciprocal best BLAST hits (compare.ts).",
+  "runs": "Prodigal 2.6.3, ARAGORN 1.2.41, PILER-CR 1.06 and AMRFinderPlus 4.2.7 (amr_report) compiled to WebAssembly (tools/genomes/build_wasm.py, needs Docker), plus the biowasm build of BLAST 2.17.0 blastp, run in a web worker in the browser. The AMRFinderPlus database is in frontend/public/amr/. Gene prediction hands its genes to ORF Sorter as GFF3. Eukaryote genes (GeneReaderPage.svelte, euk.ts) reads GENSCAN and AUGUSTUS output pasted by the user. Compare genomes pairs genes by reciprocal best BLAST hits (compare.ts).",
   "checks": "tools/genomes/crosscheck.py compares the results with the NCBI RefSeq annotation of the four sample genomes, and the resistance genes with the full AMRFinderPlus in Docker. tools/genomes/compare_check.ts checks Compare genomes on two annotated genomes."
 }
