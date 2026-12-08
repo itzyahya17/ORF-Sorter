@@ -543,12 +543,47 @@ export const genomeWalkthroughs: Record<string, WalkStep[]> = {
 };
 
 /** Learn tools start from ready-made examples, so their tips do not begin with adding a sequence. */
-function learnTour(title: string, body: string, bullets: { title: string; text: string }[], steps: { title: string; text: string }[]): WalkStep[] {
+function learnTour(title: string, body: string, bullets: { title: string; text: string }[], steps: { title: string; text: string }[], note = LOCAL): WalkStep[] {
   return [
     { id: "welcome", kind: "info", title, body, bullets },
-    { id: "tips", kind: "tips", title: `How to use ${title}`, body: "A normal session:", steps, note: LOCAL },
+    { id: "tips", kind: "tips", title: `How to use ${title}`, body: "A normal session:", steps, note },
   ];
 }
+
+const ONLINE_NCBI = "Your search goes straight from your device to NCBI. BioLoom does not see it.";
+
+export const searchToolWalkthroughs: Record<string, WalkStep[]> = {
+  "ncbi-databases": learnTour(
+    "NCBI databases",
+    "Counts the hits for one search in about 30 NCBI databases, from PubMed to ClinVar and PubChem.",
+    [{ title: "One search, every database", text: "Type a gene, protein, disease or any words, then tap Count hits." }],
+    [
+      { title: "Go deeper", text: "Tap a database name to see the records on the NCBI site, or open them in PubMed or Search here." },
+      { title: "Keep the counts", text: "Download the counts as a CSV table." },
+    ],
+    ONLINE_NCBI,
+  ),
+  pubmed: learnTour(
+    "PubMed",
+    "Finds articles with their authors, journal, year and abstract.",
+    [{ title: "Years", text: "Set a first and last year to narrow the search." }],
+    [
+      { title: "Read an abstract", text: "Tap a title. Links go to PubMed, the DOI and free full text." },
+      { title: "Keep the list", text: "Download a CSV, a RIS file for Zotero, EndNote or Mendeley, or a reference list." },
+    ],
+    ONLINE_NCBI,
+  ),
+  "species-genomes": learnTour(
+    "Species genomes",
+    "Shows the chromosomes and genome size of any species in Ensembl, and where a gene sits.",
+    [{ title: "Pick a species", text: "Choose a group, then type a name to filter the list." }],
+    [
+      { title: "Find a gene", text: "Type a gene symbol such as BRCA2. Its place shows as a red mark on the chromosome." },
+      { title: "Keep the result", text: "Download the chromosome sizes or the picture." },
+    ],
+    "Requests go straight from your device to Ensembl.",
+  ),
+};
 
 export const learnWalkthroughs: Record<string, WalkStep[]> = {
   "scoring-matrix": learnTour(
@@ -585,6 +620,7 @@ const toolWalkthroughs: Record<string, WalkStep[]> = {
   ...proteinWalkthroughs,
   ...genomeWalkthroughs,
   ...learnWalkthroughs,
+  ...searchToolWalkthroughs,
 };
 
 export type TourChoice = {

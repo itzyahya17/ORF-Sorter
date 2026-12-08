@@ -1,0 +1,5 @@
+{
+"n_match" : 1, "n_seq" : 1,
+"matchset" : [
+{"sequence_ac" : "USERSEQ1", "start" : 2, "stop" : 142, "signature_ac" : "PS01033", "score" : 42.058, "level" : 0 } 
+] }

@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<!DOCTYPE PubmedArticleSet PUBLIC "-//NLM//DTD PubMedArticle, 1st January 2025//EN" "https://dtd.nlm.nih.gov/ncbi/pubmed/out/pubmed_250101.dtd">
+<PubmedArticleSet>
+<PubmedArticle><MedlineCitation Status="MEDLINE" Owner="NLM"><PMID Version="1">99999999</PMID>
+<Article PubModel="Print"><ArticleTitle>A made-up test article about <i>dnaA</i>.</ArticleTitle>
+<Abstract>
+<AbstractText Label="BACKGROUND" NlmCategory="BACKGROUND">Bacteria start copying their DNA at <i>oriC</i>, where DnaA binds &amp; opens the strands.</AbstractText>
+<AbstractText Label="RESULTS" NlmCategory="RESULTS">We found 3 boxes with the motif TTATCCACA (&#x3b1; = 0.05).</AbstractText>
+</Abstract>
+</Article>
+<KeywordList Owner="NOTNLM"><Keyword MajorTopicYN="N">DnaA</Keyword><Keyword MajorTopicYN="N">replication origin</Keyword></KeywordList>
+</MedlineCitation>
+<PubmedData><ReferenceList><Reference><Citation>A reference that must not be read as abstract.</Citation></Reference></ReferenceList></PubmedData>
+</PubmedArticle>
+</PubmedArticleSet>

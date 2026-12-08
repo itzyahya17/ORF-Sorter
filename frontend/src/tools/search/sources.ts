@@ -2,6 +2,7 @@
  * Search sources: query parsing, request URLs and response parsers.
  * Pure functions only (no fetch), so they can be tested with `node --test`.
  */
+import { isoelectricPoint, molecularWeight } from "../proteins/protparam.ts";
 
 export type SourceId =
   | "ncbi-gene"
@@ -263,9 +264,26 @@ export function parseSeqSummary(json: Json, ids: string[], source: "ncbi-protein
       { label: "Organism", value: s.organism || "" },
     ];
     if (len) fields.push({ label: "Length", value: `${len.toLocaleString("en-US")} ${protein ? "aa" : "bp"}` });
-    if (s.moltype && !protein) fields.push({ label: "Molecule", value: String(s.moltype).toUpperCase() });
-    if (s.topology && !protein) fields.push({ label: "Topology", value: s.topology });
-    if (s.sourcedb) fields.push({ label: "Database", value: s.sourcedb === "refseq" ? "RefSeq" : s.sourcedb });
+    if (!protein) {
+      const type = [s.biomol && s.biomol !== "genomic" ? String(s.biomol) : s.moltype ? `genomic ${String(s.moltype).toUpperCase()}` : "", s.topology].filter(Boolean).join(", ");
+      if (type) fields.push({ label: "Type", value: type.charAt(0).toUpperCase() + type.slice(1) });
+      if (s.genome && s.genome !== "genomic") fields.push({ label: "Replicon", value: String(s.genome).charAt(0).toUpperCase() + String(s.genome).slice(1) });
+      if (s.completeness) fields.push({ label: "Completeness", value: s.completeness });
+    }
+    // Strain, isolate, chromosome and similar, as NCBI lists them in subtype and subname.
+    const subT = String(s.subtype || "").split("|");
+    const subN = String(s.subname || "").split("|");
+    subT.forEach((t, k) => {
+      if (t && subN[k] && ["strain", "isolate", "chromosome", "plasmid", "cultivar", "serovar", "clone", "segment", "sub_strain"].includes(t))
+        fields.push({ label: t === "sub_strain" ? "Substrain" : t.charAt(0).toUpperCase() + t.slice(1), value: subN[k] });
+    });
+    if (s.sourcedb) fields.push({ label: "Database", value: s.sourcedb === "refseq" ? "RefSeq" : s.sourcedb === "insd" ? "GenBank (INSDC)" : s.sourcedb });
+    // GenBank, ENA and DDBJ share one set of records (INSDC); RefSeq records are NCBI only.
+    if (!protein && s.sourcedb === "insd") {
+      const bare = acc.replace(/\.\d+$/, "");
+      fields.push({ label: "Also at", value: "ENA", href: `https://www.ebi.ac.uk/ena/browser/view/${bare}` });
+      fields.push({ label: "", value: "DDBJ", href: `https://getentry.ddbj.nig.ac.jp/getentry/na/${bare}?filetype=html` });
+    }
     if (s.updatedate) fields.push({ label: "Updated", value: String(s.updatedate).slice(0, 10).replace(/\//g, "-") });
     const tags: string[] = [];
     if (s.sourcedb === "refseq") tags.push("RefSeq");
@@ -288,7 +306,7 @@ export function parseSeqSummary(json: Json, ids: string[], source: "ncbi-protein
           approxBytes: len,
         },
       ],
-      extra: { uid: String(s.uid), db: protein ? "protein" : "nuccore" },
+      extra: { uid: String(s.uid), db: protein ? "protein" : "nuccore", insd: s.sourcedb === "insd" },
     };
   });
 }
@@ -511,7 +529,7 @@ export const RCSB_GRAPHQL = "https://data.rcsb.org/graphql";
 
 export function rcsbEntriesQuery(ids: string[]): string {
   const list = ids.map((id) => JSON.stringify(id)).join(",");
-  return `{entries(entry_ids:[${list}]){rcsb_id struct{title} exptl{method} rcsb_accession_info{initial_release_date} rcsb_entry_info{resolution_combined molecular_weight deposited_polymer_entity_instance_count polymer_entity_count} polymer_entities{rcsb_polymer_entity{pdbx_description} rcsb_entity_source_organism{scientific_name} rcsb_polymer_entity_container_identifiers{auth_asym_ids} entity_poly{rcsb_entity_polymer_type pdbx_seq_one_letter_code_can}}}}`;
+  return `{entries(entry_ids:[${list}]){rcsb_id struct{title} struct_keywords{pdbx_keywords} exptl{method} rcsb_accession_info{initial_release_date} rcsb_entry_info{resolution_combined molecular_weight deposited_polymer_entity_instance_count polymer_entity_count} polymer_entities{rcsb_polymer_entity{pdbx_description pdbx_ec} rcsb_entity_source_organism{scientific_name} rcsb_polymer_entity_container_identifiers{auth_asym_ids} entity_poly{rcsb_entity_polymer_type pdbx_seq_one_letter_code_can} uniprots{rcsb_uniprot_container_identifiers{uniprot_id} rcsb_uniprot_protein{function{details}}}}}}`;
 }
 
 function cap(s: string): string {
@@ -519,7 +537,7 @@ function cap(s: string): string {
   return lower.charAt(0).toUpperCase() + lower.slice(1);
 }
 
-export type PdbChain = { chains: string[]; name: string; type: string; sequence: string };
+export type PdbChain = { chains: string[]; name: string; type: string; sequence: string; uniprot: string[]; ec: string; mass?: number; pi?: number };
 
 export function parseRcsbEntries(json: Json, order: string[]): Hit[] {
   const entries: Json[] = json?.data?.entries || [];
@@ -546,11 +564,25 @@ export function parseRcsbEntries(json: Json, order: string[]): Hit[] {
         name: p.rcsb_polymer_entity?.pdbx_description || "",
         type: p.entity_poly?.rcsb_entity_polymer_type || "",
         sequence: p.entity_poly?.pdbx_seq_one_letter_code_can || "",
+        uniprot: (p.uniprots || []).map((u: Json) => String(u.rcsb_uniprot_container_identifiers?.uniprot_id || "")).filter(Boolean),
+        ec: String(p.rcsb_polymer_entity?.pdbx_ec || ""),
       }));
+      // Mass and pI of each protein chain, worked out here the same way as Protein properties (ExPASy ProtParam).
+      for (const c of chains) {
+        const seq = c.sequence.replace(/\s+/g, "");
+        if (c.type === "Protein" && seq && /^[ACDEFGHIKLMNPQRSTVWY]+$/.test(seq)) {
+          c.mass = molecularWeight(seq);
+          c.pi = isoelectricPoint(seq);
+        }
+      }
+      const functions = [
+        ...new Set(ents.flatMap((p) => (p.uniprots || []).map((u: Json) => String(u.rcsb_uniprot_protein?.function?.details || "")).filter(Boolean))),
+      ] as string[];
       const fields: Field[] = [
         { label: "PDB ID", value: id, href: `https://www.rcsb.org/structure/${id}` },
         { label: "Method", value: method },
       ];
+      if (e.struct_keywords?.pdbx_keywords) fields.push({ label: "Classification", value: cap(String(e.struct_keywords.pdbx_keywords)) });
       if (res) fields.push({ label: "Resolution", value: `${res.toFixed(2)} Å` });
       if (orgs.length) fields.push({ label: "Organism", value: orgs.join(", ") });
       if (info.molecular_weight) fields.push({ label: "Total weight", value: `${Number(info.molecular_weight).toFixed(1)} kDa` });
@@ -559,7 +591,12 @@ export function parseRcsbEntries(json: Json, order: string[]): Hit[] {
       const released = e.rcsb_accession_info?.initial_release_date;
       if (released) fields.push({ label: "Released", value: String(released).slice(0, 10) });
       for (const c of chains) {
-        if (c.name) fields.push({ label: `Chain ${c.chains.join(", ")}`, value: `${cap(c.name)} (${c.sequence.length} ${c.type === "Protein" ? "aa" : "nt"})` });
+        if (c.name) {
+          const extra = c.mass ? `, ${(c.mass / 1000).toFixed(1)} kDa, pI ${c.pi!.toFixed(2)}` : "";
+          fields.push({ label: `Chain ${c.chains.join(", ")}`, value: `${cap(c.name)} (${c.sequence.length} ${c.type === "Protein" ? "aa" : "nt"}${extra})` });
+        }
+        if (c.uniprot.length) fields.push({ label: "UniProt", value: c.uniprot.join(", "), href: `https://www.uniprot.org/uniprotkb/${c.uniprot[0]}/entry` });
+        if (c.ec) fields.push({ label: "Enzyme (EC)", value: c.ec });
       }
       const saves: SaveOption[] = [
         { key: "cif", label: "Structure (mmCIF)", kind: "structure", filename: `${id}.cif`, approxBytes: (info.molecular_weight || 50) * 9000 },
@@ -575,6 +612,7 @@ export function parseRcsbEntries(json: Json, order: string[]): Hit[] {
         organism: orgs[0],
         tags,
         fields,
+        summary: functions.length ? functions.join(" ") : undefined,
         link: `https://www.rcsb.org/structure/${id}`,
         saves,
         extra: { chains },
@@ -737,6 +775,7 @@ export const SEARCH_ORIGINS = [
   "https://files.rcsb.org",
   "https://alphafold.ebi.ac.uk",
   "https://rest.ensembl.org",
+  "https://prosite.expasy.org",
 ];
 
 export function formatLength(n: number | undefined, unit: "bp" | "aa" | undefined): string {

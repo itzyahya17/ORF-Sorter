@@ -4,8 +4,9 @@
   import { addFile, ensureDefaultProject, formatBytes, getActiveProjectId } from "../../lib/projects";
   import { navigate } from "../../lib/router";
   import { toolsAccepting, type ToolDef } from "../../lib/tools";
-  import { fetchSave, loadSummary, type Download } from "./client";
-  import { sourceInfo, type DataKind, type Hit, type SaveOption } from "./sources";
+  import { fetchSave, loadDetails, loadSummary, type Download } from "./client";
+  import type { DetailSection } from "./details";
+  import { sourceInfo, type DataKind, type Hit, type PdbChain, type SaveOption } from "./sources";
 
   let { hit, onClose }: { hit: Hit; onClose: () => void } = $props();
 
@@ -15,6 +16,9 @@
 
   let summary = $state<string | undefined>(undefined);
   let summaryLoading = $state(false);
+  let sections = $state<DetailSection[]>([]);
+  let detailsLoading = $state(false);
+  const chains = $derived(hit.source === "pdb" ? ((hit.extra.chains as PdbChain[]) || []).filter((c) => c.sequence) : []);
   let busy = $state<string | null>(null);
   let status = $state("");
   let statusError = $state(false);
@@ -54,6 +58,13 @@
           if (!c.signal.aborted) summaryLoading = false;
         });
     } else summaryLoading = false;
+    sections = [];
+    detailsLoading = true;
+    loadDetails(h, c.signal, (sec) => {
+      if (!c.signal.aborted) sections = [...sections, sec];
+    }).finally(() => {
+      if (!c.signal.aborted) detailsLoading = false;
+    });
     return () => c.abort();
   });
 
@@ -140,6 +151,34 @@
       <p class="summary muted">Loading the description…</p>
     {:else if summary}
       <p class="summary">{summary}</p>
+    {/if}
+
+    {#each sections as sec}
+      <section class="more">
+        <h3>{sec.title}</h3>
+        {#if sec.note}<p class="note">{sec.note}</p>{/if}
+        <dl>
+          {#each sec.items as it}
+            <dt>{it.label}</dt>
+            <dd>{#if it.href}<a href={it.href} target="_blank" rel="noopener noreferrer">{it.value}</a>{:else}{it.value}{/if}</dd>
+          {/each}
+        </dl>
+      </section>
+    {/each}
+    {#if detailsLoading && (hit.source === "uniprot" || hit.source === "ncbi-protein" || (hit.source === "ncbi-nucleotide" && hit.extra.insd))}
+      <p class="summary muted">Loading more details…</p>
+    {/if}
+
+    {#if chains.length}
+      <section class="more">
+        <h3>Sequences</h3>
+        {#each chains as c}
+          <details>
+            <summary>Chain {c.chains.join(", ")}: {c.name || c.type} ({c.sequence.length})</summary>
+            <pre class="seq">{c.sequence}</pre>
+          </details>
+        {/each}
+      </section>
     {/if}
 
     {#if hit.saves.length}
@@ -349,5 +388,30 @@
       border: 0;
       padding-top: env(safe-area-inset-top);
     }
+  }
+  .more h3 {
+    margin-bottom: 4px;
+  }
+  .more .note {
+    margin: 0 0 6px;
+    font-size: 12.5px;
+    color: var(--ink2);
+  }
+  .more details {
+    margin: 4px 0;
+    font-size: 13.5px;
+  }
+  .more summary {
+    cursor: pointer;
+    padding: 4px 0;
+  }
+  pre.seq {
+    margin: 4px 0 8px;
+    padding: 8px;
+    font-size: 12px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    background: color-mix(in srgb, var(--rule) 35%, transparent);
+    border-radius: 6px;
   }
 </style>

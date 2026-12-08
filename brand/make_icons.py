@@ -161,6 +161,16 @@ GLYPHS: dict[str, tuple[str, str]] = {
 <circle cx="35" cy="13" r="3" fill="{A}"/>
 <circle cx="31" cy="30" r="2.5" fill="{SOFT}"/>
 <circle cx="19" cy="15" r="2.5" fill="{SOFT}"/>"""),
+    "ncbi-databases": ("NCBI databases", f"""
+<ellipse cx="20" cy="13" rx="10" ry="4.5" fill="{D}"/>
+<path d="M10 13 V33 C10 36 15 37.5 20 37.5 C25 37.5 30 36 30 33 V13 C30 16 25 17.5 20 17.5 C15 17.5 10 16 10 13 Z" fill="{T}"/>
+<path d="M10 20 C10 23 15 24.5 20 24.5 C25 24.5 30 23 30 20 M10 27 C10 30 15 31.5 20 31.5 C25 31.5 30 30 30 27" fill="none" stroke="{TILE}" stroke-width="2"/>
+<rect x="33" y="17" width="5" height="20" rx="2" fill="{A}"/>
+<rect x="33" y="26" width="5" height="11" rx="2" fill="{SOFT}"/>"""),
+    "species-genomes": ("Species genomes", f"""
+<path d="M15 9 C15 18 22 20 22 24 C22 28 15 30 15 39" fill="none" stroke="{T}" stroke-width="7" stroke-linecap="round"/>
+<path d="M33 9 C33 18 26 20 26 24 C26 28 33 30 33 39" fill="none" stroke="{D}" stroke-width="7" stroke-linecap="round"/>
+<circle cx="24" cy="24" r="3.5" fill="{A}"/>"""),
     "guides": ("Reading results", f"""
 <path d="M24 14 C19 10 13 10 8 11 V36 C13 35 19 35 24 39 Z" fill="{T}"/>
 <path d="M24 14 C29 10 35 10 40 11 V36 C35 35 29 35 24 39 Z" fill="{D}"/>

@@ -1,4 +1,18 @@
 import {
+  enaUrl,
+  parseElinkIds,
+  parseEna,
+  parseScanProsite,
+  parseUniprotEntry,
+  parseUniref,
+  proteinGeneUrl,
+  SCANPROSITE_MAX,
+  scanPrositeUrl,
+  uniprotEntryUrl,
+  unirefUrl,
+  type DetailSection,
+} from "./details";
+import {
   alphafoldUrl,
   efetchFastaUrl,
   ensemblLookupUrl,
@@ -424,4 +438,66 @@ export async function fetchSave(hit: Hit, opt: SaveOption, signal: AbortSignal):
       return fasta(await getText(ensemblSequenceUrl(hit.id, "genomic"), signal, ensembl));
     }
   }
+}
+
+/* ---------------- shared by the other Search tools ---------------- */
+
+/** NCBI E-utilities, spaced to stay under NCBI's limit of 3 calls a second. */
+export const ncbiJson = (url: string, signal: AbortSignal) => getJson(url, signal, undefined, ncbi);
+export const ncbiText = (url: string, signal: AbortSignal) => getText(url, signal, ncbi);
+/** Ensembl REST, spaced to stay under its limit. */
+export const ensemblJson = (url: string, signal: AbortSignal) => getJson(url, signal, { headers: { Accept: "application/json" } }, ensembl);
+/** Any other service that needs no spacing. */
+export const plainJson = (url: string, signal: AbortSignal, init?: RequestInit) => getJson(url, signal, init);
+export const plainText = (url: string, signal: AbortSignal) => getText(url, signal);
+
+/* ---------------- extra details for one result ---------------- */
+
+/**
+ * Loads the extra sections for an opened result. Each part loads on its own and is handed to `add`
+ * as soon as it arrives; a part that fails is left out.
+ */
+export async function loadDetails(hit: Hit, signal: AbortSignal, add: (s: DetailSection) => void): Promise<void> {
+  const tasks: Promise<unknown>[] = [];
+  const quiet = (p: Promise<unknown>) => tasks.push(p.catch(() => {}));
+  if (hit.source === "uniprot") {
+    quiet(
+      (async () => {
+        const res = await uniprotRequest(uniprotEntryUrl(hit.id), signal);
+        const d = parseUniprotEntry(await res.json());
+        for (const s of d.sections) add(s);
+        if (d.sequence && d.sequence.length <= SCANPROSITE_MAX) add(parseScanProsite(await plainJson(scanPrositeUrl(d.sequence), signal), d.prositeNames));
+      })(),
+    );
+    quiet(
+      (async () => {
+        const s = parseUniref(await plainJson(unirefUrl(hit.id), signal));
+        if (s) add(s);
+      })(),
+    );
+  }
+  if (hit.source === "ncbi-protein" && hit.extra.uid) {
+    quiet(
+      (async () => {
+        const ids = parseElinkIds(await ncbiJson(proteinGeneUrl(String(hit.extra.uid)), signal)).slice(0, 3);
+        if (!ids.length) return;
+        const genes = parseGeneSummary(await ncbiJson(esummaryUrl("ncbi-gene", ids), signal), ids);
+        for (const g of genes)
+          add({
+            title: `Gene: ${g.title}`,
+            note: "The gene that codes for this protein, from NCBI Gene.",
+            items: g.fields.filter((f) => f.value).map((f) => ({ label: f.label, value: f.value, href: f.href })),
+          });
+      })(),
+    );
+  }
+  if (hit.source === "ncbi-nucleotide" && hit.extra.insd) {
+    quiet(
+      (async () => {
+        const s = parseEna(await plainJson(enaUrl(hit.id), signal));
+        if (s) add(s);
+      })(),
+    );
+  }
+  await Promise.all(tasks);
 }
