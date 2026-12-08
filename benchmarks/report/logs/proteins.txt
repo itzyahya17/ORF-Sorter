@@ -1,0 +1,20 @@
+3994 sample genome proteins + 300 random proteins
+OK   mass (Da): largest difference 1.2e-08
+OK   monoisotopic mass (Da): largest difference 7.86e-09
+OK   pI: largest difference 0
+OK   charge at pH 7: largest difference 5.68e-14
+OK   instability index: largest difference 0
+OK   GRAVY: largest difference 5e-15
+OK   aromaticity: largest difference 2.78e-17
+OK   extinction coefficients: largest difference 0
+OK   hydropathy (window 9): largest difference 8.22e-15
+OK   pI to 2 decimals differs for 0 proteins
+
+Against the ExPASy ProtParam web server, 20 UniProt proteins:
+OK   mass: 0 of 20 identical to 0.01 Da, all 9.6 to 12.7 ppm apart (ExPASy uses slightly different atomic masses), 20 within 20 ppm
+OK   pI: 19 of 20 identical as shown, 20 within 0.05, largest difference 0.01
+OK   extinction coefficient, cystines: 20 of 20 identical as shown, 20 within 0, largest difference 0
+OK   extinction coefficient, reduced: 20 of 20 identical as shown, 20 within 0, largest difference 0
+OK   instability index: 17 of 20 identical as shown, 20 within 0.01, largest difference 0.01
+OK   aliphatic index: 20 of 20 identical as shown, 20 within 0.01, largest difference 0
+OK   GRAVY: 20 of 20 identical as shown, 20 within 0.001, largest difference 0

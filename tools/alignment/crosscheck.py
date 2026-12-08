@@ -11,6 +11,10 @@ What it checks:
   3. Distances (p, Jukes-Cantor, Kimura 2-parameter, Poisson, Kimura protein) against
      formulas written again here, and neighbour joining / UPGMA trees against Biopython.
   4. BLAST reply parsing against NCBI's own tabular output for the same search (saved files).
+With the Docker image bioloom-bench (benchmarks/Dockerfile) it also compares:
+  5. Pairwise scores against EMBOSS needle and water (what EBI's pairwise service runs).
+  6. Multiple alignments against Clustal Omega and MAFFT, and all of them against the true
+     alignment of the simulated sets.
 
 It runs frontend/tests/align-dump.ts with Node and prints one line per check.
 Exit code 1 means a check failed.
@@ -22,6 +26,7 @@ import itertools
 import json
 import math
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -33,6 +38,10 @@ from Bio.Phylo.TreeConstruction import DistanceMatrix, DistanceTreeConstructor
 import pyfamsa
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from benchmarks.record import biopython_version, record  # noqa: E402
+
+BENCH_IMAGE = "bioloom-bench"
 DATA = Path(__file__).resolve().parent / "testdata"
 FIXTURES = ROOT / "frontend" / "tests" / "fixtures"
 GENOME = ROOT / "sample_data" / "NZ_CP154657.1_Mycobacterium_tuberculosis_TDR188.fasta"
@@ -144,6 +153,48 @@ msa_sets = [
 ]
 origins_of = {"simulated DNA": sim_origin, "simulated DNA 2 (held out)": sim2_origin}
 
+
+def simulate_protein_tree(seed: int, depth: int, length: int, sub: float, indel: float):
+    """A protein family that evolves down a balanced tree (2**depth leaves).
+
+    Substitutions follow BLOSUM62's own target frequencies: from residue a, residue b is picked
+    with weight f(b) * 2 ** (S(a, b) / 2). Each residue remembers which root residue it came from
+    (None for inserted ones), which gives the true alignment. Its own random generator, so the
+    other test sets stay the same.
+    """
+    r = random.Random(seed)
+    aa = "ARNDCQEGHILKMFPSTWYV"
+    # Background frequencies (Robinson and Robinson 1991, as used by BLAST).
+    freq = [0.0787, 0.0512, 0.0448, 0.0536, 0.0193, 0.0426, 0.0629, 0.0738, 0.0219, 0.0514,
+            0.0901, 0.0574, 0.0224, 0.0385, 0.0520, 0.0712, 0.0584, 0.0132, 0.0321, 0.0644]
+    b62 = sm.load("BLOSUM62")
+    weights = {a: [f * 2 ** (b62[a][b] / 2) for b, f in zip(aa, freq)] for a in aa}
+    root = r.choices(aa, freq, k=length)
+    nodes = [(root, list(range(length)))]
+    for _ in range(depth):
+        nxt = []
+        for seq, org in nodes:
+            for _child in range(2):
+                s, o = [], []
+                for c, p in zip(seq, org):
+                    x = r.random()
+                    if x < indel / 2:
+                        continue
+                    if x < indel:
+                        for _ in range(r.randint(1, 4)):
+                            s.append(r.choices(aa, freq)[0])
+                            o.append(None)
+                    s.append(r.choices(aa, weights[c])[0] if r.random() < sub else c)
+                    o.append(p)
+                nxt.append((s, o))
+        nodes = nxt
+    return [(f"prot{k + 1}", "".join(s)) for k, (s, _) in enumerate(nodes)], [o for _, o in nodes]
+
+
+simp, simp_origin = simulate_protein_tree(77, 4, 250, 0.12, 0.015)
+msa_sets.append(("simulated protein (held out)", "protein", simp))
+origins_of["simulated protein (held out)"] = simp_origin
+
 # Trees: distances from the true simulated alignment (gaps where a root base was lost).
 true_rows = []
 for o, (_, s) in zip(sim_origin, sim):
@@ -254,8 +305,57 @@ for p, r in zip(pairs, out["pairs"]):
     if abs(rescore(r["a"], r["b"], p["opt"]) - r["score"]) > 1e-9:
         bad_rows += 1
 for key, diffs in groups.items():
-    report(max(diffs) < 1e-9, f"pairwise {key}: {len(diffs)} pairs, largest score difference from Biopython {max(diffs):.3g}")
+    ok = max(diffs) < 1e-9
+    report(ok, f"pairwise {key}: {len(diffs)} pairs, largest score difference from Biopython {max(diffs):.3g}")
+    kind = "DNA" if key.startswith(("NUC", "simple")) else "protein"
+    record("Pairwise alignment", f"score, {key}", f"{biopython_version()} PairwiseAligner",
+           f"{len(diffs)} {kind} pairs" + (" (globins, DnaA, RecA)" if kind == "protein" else " (M. tuberculosis, mutated)"),
+           ok=ok, items=len(diffs), exact=True, agree=100.0 * sum(d < 1e-9 for d in diffs) / len(diffs),
+           detail=f"largest score difference {max(diffs):.3g}")
 report(bad_rows == 0, f"pairwise: every returned alignment re-scores to its score ({len(pairs)} alignments, {bad_rows} off)")
+record("Pairwise alignment", "each alignment re-scores to its reported score", "Independent re-scoring",
+       "All pairs above", ok=bad_rows == 0, items=len(pairs), exact=True,
+       agree=100.0 * (len(pairs) - bad_rows) / len(pairs), detail=f"{bad_rows} of {len(pairs)} off")
+
+
+def docker_run(folder: Path, script: str) -> bool:
+    try:
+        subprocess.run(["docker", "run", "--rm", "-v", f"{folder}:/w", BENCH_IMAGE, "sh", "-c", script],
+                       check=True, capture_output=True, text=True)
+        return True
+    except (OSError, subprocess.CalledProcessError) as e:
+        print(f"SKIP Docker image {BENCH_IMAGE}: {getattr(e, 'stderr', e)}"[:300])
+        return False
+
+
+# EMBOSS needle (global, end gaps free) and water (local) on the BLOSUM62 and NUC.4.4 pairs.
+emboss_jobs = [(i, p) for i, p in enumerate(pairs)
+               if p["opt"]["matrix"] in ("BLOSUM62", "NUC.4.4") and not p["opt"]["endGaps"]]
+with tempfile.TemporaryDirectory() as tmp:
+    lines = []
+    for i, p in emboss_jobs:
+        (Path(tmp) / f"a{i}.fa").write_text(f">a\n{p['a']}\n", newline="\n")
+        (Path(tmp) / f"b{i}.fa").write_text(f">b\n{p['b']}\n", newline="\n")
+        prog = "needle" if p["opt"]["mode"] == "global" else "water"
+        mat = "EBLOSUM62" if p["opt"]["matrix"] == "BLOSUM62" else "EDNAFULL"
+        lines.append(f"{prog} -auto -asequence /w/a{i}.fa -bsequence /w/b{i}.fa -datafile {mat} "
+                     f"-gapopen 10 -gapextend 0.5 -aformat3 score -outfile /w/s{i}.txt")
+    (Path(tmp) / "run.sh").write_text("\n".join(lines) + "\n", newline="\n")
+    if docker_run(Path(tmp), "sh /w/run.sh"):
+        for prog, mode in (("needle", "global"), ("water", "local")):
+            for mat, kind in (("BLOSUM62", "protein"), ("NUC.4.4", "DNA")):
+                diffs = []
+                for i, p in emboss_jobs:
+                    if p["opt"]["mode"] != mode or p["opt"]["matrix"] != mat:
+                        continue
+                    text = (Path(tmp) / f"s{i}.txt").read_text()
+                    m = re.search(r"\((-?[\d.]+)\)", text)
+                    diffs.append(abs(round(out["pairs"][i]["score"], 1) - float(m.group(1))))
+                same = sum(d < 0.051 for d in diffs)
+                report(same == len(diffs), f"pairwise {mat} {mode} vs EMBOSS {prog}: {same} of {len(diffs)} scores equal (EMBOSS shows 1 decimal)")
+                record("Pairwise alignment", f"score, {mat} {mode}", f"EMBOSS {prog} 6.6.0",
+                       f"{len(diffs)} {kind} pairs", ok=same == len(diffs), items=len(diffs), exact=True,
+                       agree=100.0 * same / len(diffs), detail=f"{same} of {len(diffs)} scores equal (to 1 decimal)")
 
 # ---------- 2. Multiple alignment ----------
 
@@ -296,11 +396,62 @@ def famsa(recs) -> list[str]:
     return [by[n] for n, _ in recs]
 
 
-for (name, kind, recs), r in zip(msa_sets, out["msa"]):
+def read_rows(path: Path, recs) -> list[str] | None:
+    if not path.exists() or not path.stat().st_size:
+        return None
+    by = {}
+    for chunk in path.read_text().split(">")[1:]:
+        head, *lines = chunk.strip().split("\n")
+        by[head.split()[0]] = "".join(l.strip() for l in lines).upper()
+    return [by[n] for n, _ in recs]
+
+
+others: dict[str, list] = {"Clustal Omega": [None] * len(msa_sets), "MAFFT": [None] * len(msa_sets)}
+with tempfile.TemporaryDirectory() as tmp:
+    for k, (_, _, recs) in enumerate(msa_sets):
+        (Path(tmp) / f"m{k}.fa").write_text("".join(f">{n}\n{s}\n" for n, s in recs), newline="\n")
+    script = ("for f in /w/m*.fa; do b=${f%.fa}; clustalo -i $f -o $b.clu --force --threads=1; "
+              "mafft --auto --preservecase --quiet --thread 1 $f > $b.maf; done")
+    if docker_run(Path(tmp), script):
+        for k, (_, _, recs) in enumerate(msa_sets):
+            others["Clustal Omega"][k] = read_rows(Path(tmp) / f"m{k}.clu", recs)
+            others["MAFFT"][k] = read_rows(Path(tmp) / f"m{k}.maf", recs)
+
+MSA_REF = {"Clustal Omega": "Clustal Omega 1.2.4", "MAFFT": "MAFFT 7.505", "FAMSA": f"FAMSA (pyfamsa {pyfamsa.__version__})"}
+for k, ((name, kind, recs), r) in enumerate(zip(msa_sets, out["msa"])):
     ours = r["rows"]
     same_input = all(o.replace("-", "") == s for o, (_, s) in zip(ours, recs))
     ref = famsa(recs)
-    p_ours, p_ref = aligned_pairs(ours), aligned_pairs(ref)
+    p_ours = aligned_pairs(ours)
+    data = f"{name}, {len(recs)} {'proteins' if kind == 'protein' else 'DNA sequences'}"
+    refs = {"FAMSA": ref, **{t: others[t][k] for t in others}}
+    truth = true_pairs(origins_of[name]) if name in origins_of else None
+    vals = {"set": name, "seqs": len(recs), "ms": r["ms"]}
+    for tool, rows in refs.items():
+        if rows is None:
+            continue
+        pr = aligned_pairs(rows)
+        agree = 100 * len(p_ours & pr) / max(1, len(pr))
+        vals[f"vs {tool}"] = agree
+        if truth is not None:
+            vals[f"true {tool}"] = 100 * len(pr & truth) / len(truth)
+        if tool != "FAMSA":
+            print(f"INFO multiple align {name}: {agree:.1f}% of {tool}'s aligned pairs found")
+            record("Multiple alignment", f"{name}: pairs shared with {tool}", MSA_REF[tool], data,
+                   ok=True, items=len(pr), agree=agree,
+                   detail=f"{agree:.1f}% of {tool}'s aligned residue pairs are in BioLoom's alignment")
+    if truth is not None:
+        vals["true BioLoom"] = 100 * len(p_ours & truth) / len(truth)
+        best = vals["true FAMSA"]  # the same bar as the PASS line above
+        record("Multiple alignment", f"{name}: true pairs found", "True alignment (simulation)", data,
+               ok=vals["true BioLoom"] >= best - 8, items=len(truth), agree=vals["true BioLoom"],
+               detail=f"BioLoom {vals['true BioLoom']:.1f}%, " + ", ".join(
+                   f"{t} {vals['true ' + t]:.1f}%" for t in refs if "true " + t in vals),
+               values=vals)
+    else:
+        record("Multiple alignment", f"{name}: pairs shared with FAMSA", MSA_REF["FAMSA"], data, ok=vals["vs FAMSA"] >= 80,
+               items=None, agree=vals["vs FAMSA"], detail=f"{vals['vs FAMSA']:.1f}% of FAMSA's pairs found", values=vals)
+    p_ref = aligned_pairs(ref)
     q = len(p_ours & p_ref) / max(1, len(p_ref))
     line = f"multiple align {name} ({len(recs)} seqs, {r['ms']:.0f} ms): {100 * q:.1f}% of FAMSA's aligned pairs found"
     if name in origins_of:

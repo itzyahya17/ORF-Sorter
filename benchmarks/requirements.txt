@@ -1,0 +1,4 @@
+biopython==1.88
+primer3-py==2.4.0
+pyfamsa==0.7.0
+matplotlib==3.11.2

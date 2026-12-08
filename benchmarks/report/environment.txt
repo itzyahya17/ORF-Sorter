@@ -1,0 +1,18 @@
+Date: 2026-12-08
+Computer: Windows-11-10.0.26300-SP0
+Python: 3.15.2
+Node: v24.22.2
+Bio: 1.88
+primer3: 2.4.0
+pyfamsa: 0.7.0
+matplotlib: 3.11.2
+Docker image bioloom-bench (Ubuntu 24.04 packages): 1.2.4; v7.505 (2022/Apr/10); EMBOSS:6.6.0.0; Prodigal V2.6.3: February, 2016; ARAGORN v1.2.41 Dean Laslett
+Docker image ncbi/amr:4.2.7-2026-10-29.1 (AMRFinderPlus with its database)
+ExPASy ProtParam: replies saved in tools/proteins/testdata/expasy/
+
+Check scripts:
+  tools/sequences/crosscheck.py: exit 0, 21.2 s
+  tools/proteins/crosscheck.py: exit 0, 9.8 s
+  tools/alignment/crosscheck.py: exit 0, 67.9 s
+  tools/rna/crosscheck.py: exit 0, 9.2 s
+  tools/genomes/crosscheck.py: exit 0, 459.7 s

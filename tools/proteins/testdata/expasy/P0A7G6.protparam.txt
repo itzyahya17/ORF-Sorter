@@ -1,0 +1,88 @@
+Number of amino acids: 353
+Theoretical pI: 5.09
+Molecular weight: 37973.37
+
+Amino acid composition: 
+Ala (A)  38	 10.8%
+Arg (R)  14	  4.0%
+Asn (N)  15	  4.2%
+Asp (D)  20	  5.7%
+Cys (C)   3	  0.8%
+Gln (Q)  13	  3.7%
+Glu (E)  30	  8.5%
+Gly (G)  35	  9.9%
+His (H)   2	  0.6%
+Ile (I)  27	  7.6%
+Leu (L)  31	  8.8%
+Lys (K)  27	  7.6%
+Met (M)  10	  2.8%
+Phe (F)  10	  2.8%
+Pro (P)  10	  2.8%
+Ser (S)  20	  5.7%
+Thr (T)  17	  4.8%
+Trp (W)   2	  0.6%
+Tyr (Y)   7	  2.0%
+Val (V)  22	  6.2%
+Pyl (O)   0	  0.0%
+Sec (U)   0	  0.0%
+
+ (B)   0	  0.0%
+ (Z)   0	  0.0%
+ (X)   0	  0.0%
+
+Total number of negatively charged residues (Asp + Glu): 50
+Total number of positively charged residues (Arg + Lys): 41
+
+Atomic composition:
+Carbon      C	      1667
+Hydrogen    H	      2710
+Nitrogen    N	       456
+Oxygen      O	       526
+Sulfur      S	        13
+
+Formula: C1667H2710N456O526S13
+Total number of atoms: 5372
+
+Extinction coefficients:
+Extinction coefficients are in units of  M-1 cm-1, at 280 nm measured in water.
+Ext. coefficient    21555
+Abs 0.1% (=1 g/l)   0.568, assuming all pairs of Cys residues form cystines
+
+
+
+Ext. coefficient    21430
+Abs 0.1% (=1 g/l)   0.564, assuming all Cys residues are reduced
+
+Estimated half-life:
+The N-terminal of the sequence considered is M (Met).
+The estimated half-life is: 30 hours (mammalian reticulocytes, in vitro).
+                            >20 hours (yeast, in vivo).
+                            >10 hours (Escherichia coli, in vivo).
+
+Instability index:
+The instability index (II) is computed to be 28.15
+This classifies the protein as stable.
+
+Aliphatic index: 92.92
+Grand average of hydropathicity (GRAVY):-0.175
+
+    
+    
+    
+	    
+            
+		
+		
+           Expasy 
+		   is operated by the SIB Swiss Institute of Bioinformatics
+		   
+		   Terms of Use
+           |
+           Privacy policy
+	    
+	    
+	        Back to the top
+	    
+    
+    
+

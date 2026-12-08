@@ -1,0 +1,26 @@
+PASS  genome length: 4,431,121 bp
+PASS  reverse complement: 12 kb slice
+PASS  reverse complement IUPAC: 600 nt with R, Y, S, W, K, M, B, D, H, V, N
+PASS  translation: 6 frames x 13 genetic codes
+PASS  translation with IUPAC codes: 200 codons, 0 shown as X where Biopython gives B, Z or J
+PASS  GC of genome: 65.6275%
+PASS  GC with IUPAC codes: 48.7805%
+PASS  GC sliding windows: 50 windows of 10 kb, largest difference 0.00e+00
+PASS  GC skew windows: (G-C)/(G+C) per window
+PASS  DNA mass: 618911.19 Da
+PASS  dsDNA mass: 1236132.67 Da
+PASS  RNA mass: 645818.34 Da
+PASS  protein mass: 20 random proteins, largest difference 8.00e-11 Da
+PASS  codon counts: 4000 codons
+PASS  restriction sites, linear genome: 61 enzymes, 350,097 cuts
+PASS  restriction sites, circular 5 kb: all enzymes match
+PASS  ORFs, whole genome, bacterial code: 68,691 ORFs of 75 nt or more
+PASS  ORFs, ATG only: 48 ORFs
+PASS  ORFs, any sense codon: 131 ORFs
+PASS  annotated genes found as ORFs: 3,895 of 3,895 genes share a stop codon with an ORF
+PASS  ORF proteins: 200 plus strand ORFs translated as CDS by Biopython
+PASS  primer Tm: 300 oligos 15 to 35 nt, mean difference 0.000 °C, largest 0.000 °C
+PASS  hairpin warning agrees with Primer3: 95% of oligos
+PASS  self dimer warning agrees with Primer3: 94% of oligos, correlation of dG 0.79
+
+All checks passed.

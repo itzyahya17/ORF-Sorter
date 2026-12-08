@@ -1,0 +1,33 @@
+M. tuberculosis TDR188: NCBI 3914 genes, Prodigal 4102
+  same stop codon 3766 (96.2%), same start too 2981 (76.2% of NCBI, 79.2% of matched)
+  Prodigal genes with no NCBI gene at that stop: 336
+  Prodigal WebAssembly vs native 2.6.3: identical
+  tRNA: NCBI (tRNAscan-SE) 45, ARAGORN 52, NCBI tRNAs found 45 (100%)
+  ARAGORN WebAssembly vs native 1.2.41: identical
+  CRISPR: NCBI 2 regions, PILER-CR 3 arrays, NCBI regions found 2
+  Resistance: app 3, AMRFinderPlus 3, same 3, only in AMRFinderPlus none, only in app none
+Escherichia coli K-12 MG1655: NCBI 4300 genes, Prodigal 4319
+  same stop codon 4128 (96.0%), same start too 3889 (90.4% of NCBI, 94.2% of matched)
+  Prodigal genes with no NCBI gene at that stop: 191
+  Prodigal WebAssembly vs native 2.6.3: identical
+  tRNA: NCBI (tRNAscan-SE) 86, ARAGORN 88, NCBI tRNAs found 86 (100%)
+  ARAGORN WebAssembly vs native 1.2.41: identical
+  CRISPR: NCBI 0 regions, PILER-CR 2 arrays, NCBI regions found 0
+  Resistance: app 0, AMRFinderPlus 0, same 0, only in AMRFinderPlus none, only in app none
+Bacillus subtilis 168: NCBI 4237 genes, Prodigal 4226
+  same stop codon 4131 (97.5%), same start too 3744 (88.4% of NCBI, 90.6% of matched)
+  Prodigal genes with no NCBI gene at that stop: 95
+  Prodigal WebAssembly vs native 2.6.3: identical
+  tRNA: NCBI (tRNAscan-SE) 86, ARAGORN 87, NCBI tRNAs found 86 (100%)
+  ARAGORN WebAssembly vs native 1.2.41: identical
+  CRISPR: NCBI 0 regions, PILER-CR 0 arrays, NCBI regions found 0
+  Resistance: app 5, AMRFinderPlus 8, same 5, only in AMRFinderPlus ['bla', 'blaOXA', 'fosM'], only in app none
+Staphylococcus aureus NCTC 8325: NCBI 2767 genes, Prodigal 2631
+  same stop codon 2565 (92.7%), same start too 2274 (82.2% of NCBI, 88.7% of matched)
+  Prodigal genes with no NCBI gene at that stop: 66
+  Prodigal WebAssembly vs native 2.6.3: identical
+  tRNA: NCBI (tRNAscan-SE) 59, ARAGORN 62, NCBI tRNAs found 59 (100%)
+  ARAGORN WebAssembly vs native 1.2.41: identical
+  CRISPR: NCBI 0 regions, PILER-CR 0 arrays, NCBI regions found 0
+  Resistance: app 1, AMRFinderPlus 1, same 1, only in AMRFinderPlus none, only in app none
+All four: NCBI 15218 genes, same stop 95.9%, same start and stop 84.7%

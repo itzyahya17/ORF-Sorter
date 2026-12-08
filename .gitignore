@@ -41,3 +41,8 @@ web/icons/
 build/site/
 
 .wrangler/
+
+# accuracy checks: local venv and the raw rows (results.json has them all)
+.venv-bench/
+.venv-check/
+benchmarks/report/raw.jsonl

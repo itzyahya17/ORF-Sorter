@@ -25,17 +25,34 @@ from Bio.Seq import Seq
 from Bio.SeqUtils import gc_fraction, molecular_weight
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from benchmarks.record import biopython_version, record  # noqa: E402
+
 GENOME = ROOT / "sample_data" / "NZ_CP154657.1_Mycobacterium_tuberculosis_TDR188.fasta"
 GFF = ROOT / "sample_data" / "NZ_CP154657.1_GeneMarkS-2+_annotation (NCBI PGAP).gff3"
 
 failures = 0
 
 
-def report(name: str, ok: bool, detail: str) -> None:
+# Which section of the app each check belongs to, and what it is compared with.
+TOOL = {
+    "ORF": "Find ORFs", "reverse": "Reverse complement", "translation": "Translate", "GC": "GC content", "mass": "Sequence stats",
+    "codon": "Codon usage", "restriction": "Restriction sites", "ORF": "Find ORFs", "annotated": "Find ORFs",
+    "primer": "Primer design", "hairpin": "Primer design", "self": "Primer design", "genome": "Sequence stats",
+}
+DATA = "M. tuberculosis TDR188 genome (4.43 Mb)"
+
+
+def report(name: str, ok: bool, detail: str, *, ref: str | None = None, data: str = DATA,
+           items: int | None = None, agree: float | None = None, values: dict | None = None) -> None:
     global failures
     if not ok:
         failures += 1
     print(f"{'PASS' if ok else 'FAIL'}  {name}: {detail}")
+    tool = next((v for k, v in TOOL.items() if k in name), "Sequences")
+    exact = agree is None
+    record(tool, name, ref or biopython_version(), data, ok=ok, detail=detail, items=items,
+           agree=(100.0 if ok else 0.0) if exact else agree, exact=exact, values=values)
 
 
 def read_fasta(path: Path) -> str:
@@ -101,7 +118,7 @@ def main() -> int:
             part = part[: len(part) - len(part) % 3]
             if prot != str(Seq(part).translate(table=int(code))):
                 bad.append(f"code {code} frame {k}")
-    report("translation", not bad, f"6 frames x 13 genetic codes{'; differs: ' + ', '.join(bad) if bad else ''}")
+    report("translation", not bad, f"6 frames x 13 genetic codes{'; differs: ' + ', '.join(bad) if bad else ''}", items=6 * len(d["translations"]))
     iu = d["iupac"][: len(d["iupac"]) - len(d["iupac"]) % 3]
     bio = str(Seq(iu).translate())
     # Biopython gives B, Z or J for some two-way ambiguities; BioLoom gives X there.
@@ -149,7 +166,7 @@ def main() -> int:
         if cuts != expected:
             bad.append(f"{name} ({len(cuts)} vs {len(expected)})")
     total = sum(len(c) for c in d["cutsGenome"].values())
-    report("restriction sites, linear genome", not bad, f"{len(d['cutsGenome'])} enzymes, {total:,} cuts{'; differs: ' + ', '.join(bad) if bad else ''}")
+    report("restriction sites, linear genome", not bad, f"{len(d['cutsGenome'])} enzymes, {total:,} cuts{'; differs: ' + ', '.join(bad) if bad else ''}", items=total)
     bad = []
     circ = sl[:5000]
     for name, cuts in d["cutsCircular"].items():
@@ -162,9 +179,11 @@ def main() -> int:
     # ORFs: same as an independent finder, and every annotated gene's stop codon is found.
     py = orfs_python(genome, 11, 75, "alternative")
     app = [tuple(o[:3]) for o in d["orfs"]]
-    report("ORFs, whole genome, bacterial code", app == py, f"{len(app):,} ORFs of 75 nt or more")
-    report("ORFs, ATG only", [tuple(o) for o in d["orfsAtg"]] == orfs_python(sl, 1, 150, "atg"), f"{len(d['orfsAtg'])} ORFs")
-    report("ORFs, any sense codon", [tuple(o) for o in d["orfsAny"]] == orfs_python(sl, 1, 150, "any"), f"{len(d['orfsAny'])} ORFs")
+    report("ORFs, whole genome, bacterial code", app == py, f"{len(app):,} ORFs of 75 nt or more",
+           ref="Independent ORF finder on Biopython codon tables", items=len(app))
+    indep = "Independent ORF finder on Biopython codon tables"
+    report("ORFs, ATG only", [tuple(o) for o in d["orfsAtg"]] == orfs_python(sl, 1, 150, "atg"), f"{len(d['orfsAtg'])} ORFs", ref=indep)
+    report("ORFs, any sense codon", [tuple(o) for o in d["orfsAny"]] == orfs_python(sl, 1, 150, "any"), f"{len(d['orfsAny'])} ORFs", ref=indep)
     stops = {(o[0], o[2] if o[0] == 1 else o[1]) for o in d["orfs"]}
     genes = []
     for line in GFF.read_text().splitlines():
@@ -176,22 +195,29 @@ def main() -> int:
             continue
         genes.append((1, b) if p[6] == "+" else (-1, a))
     found = sum(1 for g in genes if g in stops)
-    report("annotated genes found as ORFs", found / len(genes) > 0.99, f"{found:,} of {len(genes):,} genes share a stop codon with an ORF")
+    report("annotated genes found as ORFs", found / len(genes) > 0.99, f"{found:,} of {len(genes):,} genes share a stop codon with an ORF",
+           ref="NCBI RefSeq annotation (PGAP)", items=len(genes), agree=100 * found / len(genes))
     sample = [o for o in d["orfs"] if o[0] == 1][:200]
     prot_ok = all(o[3] == str(Seq(genome[o[1] - 1 : o[2]]).translate(table=11, cds=True)) for o in sample)
     report("ORF proteins", prot_ok, "200 plus strand ORFs translated as CDS by Biopython")
 
     # Primer Tm against Primer3 defaults (50 mM Na+, 1.5 mM Mg2+, 0.6 mM dNTP, 50 nM primer).
     diffs = [abs(a - primer3.calc_tm(o)) for a, o in zip(d["tm"], d["oligos"])]
-    report("primer Tm", max(diffs) < 0.05, f"300 oligos 15 to 35 nt, mean difference {statistics.mean(diffs):.3f} °C, largest {max(diffs):.3f} °C")
+    p3 = f"Primer3 {primer3.__version__}"
+    oligo_data = "300 random oligos, 15 to 35 nt"
+    report("primer Tm", max(diffs) < 0.05, f"300 oligos 15 to 35 nt, mean difference {statistics.mean(diffs):.3f} °C, largest {max(diffs):.3f} °C",
+           ref=p3, data=oligo_data, items=len(diffs),
+           values={"app": d["tm"], "ref": [primer3.calc_tm(o) for o in d["oligos"]]})
     # Hairpin and dimer: BioLoom's are simpler estimates, so compare the warnings, not exact values.
     hp = [primer3.calc_hairpin(o).dg / 1000 for o in d["oligos"]]
     hd = [primer3.calc_homodimer(o).dg / 1000 for o in d["oligos"]]
     agree_h = sum((a < -2) == (b < -2) for a, b in zip(d["hairpin"], hp)) / len(hp)
     agree_d = sum((a < -8) == (b < -8) for a, b in zip(d["homodimer"], hd)) / len(hd)
     corr_d = statistics.correlation(d["homodimer"], hd)
-    report("hairpin warning agrees with Primer3", agree_h >= 0.85, f"{agree_h * 100:.0f}% of oligos")
-    report("self dimer warning agrees with Primer3", agree_d >= 0.85, f"{agree_d * 100:.0f}% of oligos, correlation of dG {corr_d:.2f}")
+    report("hairpin warning agrees with Primer3", agree_h >= 0.85, f"{agree_h * 100:.0f}% of oligos",
+           ref=p3, data=oligo_data, items=len(hp), agree=100 * agree_h)
+    report("self dimer warning agrees with Primer3", agree_d >= 0.85, f"{agree_d * 100:.0f}% of oligos, correlation of dG {corr_d:.2f}",
+           ref=p3, data=oligo_data, items=len(hd), agree=100 * agree_d, values={"app": d["homodimer"], "ref": hd})
 
     print(f"\n{'All checks passed.' if not failures else f'{failures} check(s) failed.'}")
     return 1 if failures else 0

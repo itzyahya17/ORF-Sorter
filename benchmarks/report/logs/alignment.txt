@@ -1,0 +1,49 @@
+PASS pairwise BLOSUM62 global: 86 pairs, largest score difference from Biopython 0
+PASS pairwise BLOSUM62 global end gaps counted: 86 pairs, largest score difference from Biopython 0
+PASS pairwise BLOSUM62 local: 86 pairs, largest score difference from Biopython 0
+PASS pairwise PAM250 global: 86 pairs, largest score difference from Biopython 0
+PASS pairwise PAM250 global end gaps counted: 86 pairs, largest score difference from Biopython 0
+PASS pairwise PAM250 local: 86 pairs, largest score difference from Biopython 0
+PASS pairwise BLOSUM45 global: 86 pairs, largest score difference from Biopython 0
+PASS pairwise BLOSUM45 global end gaps counted: 86 pairs, largest score difference from Biopython 0
+PASS pairwise BLOSUM45 local: 86 pairs, largest score difference from Biopython 0
+PASS pairwise NUC.4.4 global: 30 pairs, largest score difference from Biopython 0
+PASS pairwise NUC.4.4 global end gaps counted: 30 pairs, largest score difference from Biopython 0
+PASS pairwise NUC.4.4 local: 30 pairs, largest score difference from Biopython 0
+PASS pairwise simple global: 30 pairs, largest score difference from Biopython 0
+PASS pairwise simple global end gaps counted: 30 pairs, largest score difference from Biopython 0
+PASS pairwise simple local: 30 pairs, largest score difference from Biopython 0
+PASS pairwise: every returned alignment re-scores to its score (954 alignments, 0 off)
+PASS pairwise BLOSUM62 global vs EMBOSS needle: 86 of 86 scores equal (EMBOSS shows 1 decimal)
+PASS pairwise NUC.4.4 global vs EMBOSS needle: 30 of 30 scores equal (EMBOSS shows 1 decimal)
+PASS pairwise BLOSUM62 local vs EMBOSS water: 86 of 86 scores equal (EMBOSS shows 1 decimal)
+PASS pairwise NUC.4.4 local vs EMBOSS water: 30 of 30 scores equal (EMBOSS shows 1 decimal)
+INFO multiple align globins: 97.7% of Clustal Omega's aligned pairs found
+INFO multiple align globins: 98.7% of MAFFT's aligned pairs found
+PASS multiple align globins (12 seqs, 79 ms): 98.5% of FAMSA's aligned pairs found
+INFO multiple align DnaA: 86.3% of Clustal Omega's aligned pairs found
+INFO multiple align DnaA: 85.5% of MAFFT's aligned pairs found
+PASS multiple align DnaA (25 seqs, 689 ms): 84.4% of FAMSA's aligned pairs found
+INFO multiple align RecA: 95.8% of Clustal Omega's aligned pairs found
+INFO multiple align RecA: 95.3% of MAFFT's aligned pairs found
+PASS multiple align RecA (25 seqs, 509 ms): 93.9% of FAMSA's aligned pairs found
+INFO multiple align FtsZ (held out): 89.2% of Clustal Omega's aligned pairs found
+INFO multiple align FtsZ (held out): 88.4% of MAFFT's aligned pairs found
+PASS multiple align FtsZ (held out) (25 seqs, 539 ms): 87.2% of FAMSA's aligned pairs found
+INFO multiple align simulated DNA: 54.4% of Clustal Omega's aligned pairs found
+INFO multiple align simulated DNA: 78.4% of MAFFT's aligned pairs found
+PASS multiple align simulated DNA (12 seqs, 407 ms): 80.4% of FAMSA's aligned pairs found; true pairs found: BioLoom 82.8%, FAMSA 85.1% (gap 2.3 points)
+INFO multiple align simulated DNA 2 (held out): 55.4% of Clustal Omega's aligned pairs found
+INFO multiple align simulated DNA 2 (held out): 72.9% of MAFFT's aligned pairs found
+PASS multiple align simulated DNA 2 (held out) (20 seqs, 1708 ms): 73.3% of FAMSA's aligned pairs found; true pairs found: BioLoom 76.9%, FAMSA 83.4% (gap 6.5 points)
+INFO multiple align simulated protein (held out): 88.1% of Clustal Omega's aligned pairs found
+INFO multiple align simulated protein (held out): 87.5% of MAFFT's aligned pairs found
+PASS multiple align simulated protein (held out) (16 seqs, 121 ms): 86.1% of FAMSA's aligned pairs found; true pairs found: BioLoom 86.4%, FAMSA 88.9% (gap 2.5 points)
+PASS distances p on the simulated alignment: largest difference 0
+PASS distances jc69 on the simulated alignment: largest difference 1.11e-16
+PASS distances k2p on the simulated alignment: largest difference 5.55e-17
+PASS neighbour joining, 8 leaves: same groups as Biopython True, largest leaf branch difference 4.5e-07, total length 2.005218 vs 2.005218
+PASS neighbour joining, 15 leaves: same groups as Biopython True, largest leaf branch difference 4.7e-07, total length 5.155443 vs 5.155442
+PASS neighbour joining, 30 leaves: same groups as Biopython True, largest leaf branch difference 4.9e-07, total length 8.684762 vs 8.684763
+SKIP BLAST parsing: no saved NCBI replies in frontend/tests/fixtures/
+PASS BLAST blast_ebi_hba.json: 5 of 5 hits match EBI's table (order, accession, identity, E-value)

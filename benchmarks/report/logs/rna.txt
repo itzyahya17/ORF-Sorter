@@ -1,0 +1,2 @@
+PASS MFE structures: 42 of 42 identical, largest energy difference 0.00 kcal/mol
+PASS full output (MFE, ensemble, centroid, MEA, diversity): 42 of 42 identical

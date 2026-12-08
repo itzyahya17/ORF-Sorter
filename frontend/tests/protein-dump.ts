@@ -17,6 +17,7 @@ const out = seqs.map((s) => {
     charge7: p.chargeAt7,
     instability: p.instability,
     gravy: p.gravy,
+    aliphatic: p.aliphatic,
     aromaticity: p.aromaticity,
     ext: [p.extinctionReduced, p.extinctionCystines],
     hydro9: hydropathy(s, 9).map((h) => h.value),

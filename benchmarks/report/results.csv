@@ -1,0 +1,120 @@
+Tool,Check,Compared with,Test data,Items,Agreement (%),Expected identical,Passed,Result
+Gene prediction,NCBI genes found (same stop codon),NCBI RefSeq annotation (PGAP),M. tuberculosis TDR188 (NCBI RefSeq),3914,96.22,no,yes,"3,766 of 3,914 genes"
+Gene prediction,NCBI genes with the same start and stop,NCBI RefSeq annotation (PGAP),M. tuberculosis TDR188 (NCBI RefSeq),3914,76.16,no,yes,"2,981 of 3,914 genes (79.2% of those found)"
+Gene prediction,Predicted genes that are NCBI genes,NCBI RefSeq annotation (PGAP),M. tuberculosis TDR188 (NCBI RefSeq),4102,91.81,no,yes,"3,766 of 4,102 predicted genes end at an NCBI gene's stop"
+Gene prediction,WebAssembly Prodigal vs native Prodigal,Prodigal 2.6.3 (native Linux build),M. tuberculosis TDR188 (NCBI RefSeq),4102,100.0,yes,yes,"4,102 genes, same positions, strands and scores"
+Gene prediction,NCBI genes found (same stop codon),NCBI RefSeq annotation (PGAP),Escherichia coli K-12 MG1655 (NCBI RefSeq),4300,96.0,no,yes,"4,128 of 4,300 genes"
+Gene prediction,NCBI genes with the same start and stop,NCBI RefSeq annotation (PGAP),Escherichia coli K-12 MG1655 (NCBI RefSeq),4300,90.44,no,yes,"3,889 of 4,300 genes (94.2% of those found)"
+Gene prediction,Predicted genes that are NCBI genes,NCBI RefSeq annotation (PGAP),Escherichia coli K-12 MG1655 (NCBI RefSeq),4319,95.58,no,yes,"4,128 of 4,319 predicted genes end at an NCBI gene's stop"
+Gene prediction,WebAssembly Prodigal vs native Prodigal,Prodigal 2.6.3 (native Linux build),Escherichia coli K-12 MG1655 (NCBI RefSeq),4319,100.0,yes,yes,"4,319 genes, same positions, strands and scores"
+Gene prediction,NCBI genes found (same stop codon),NCBI RefSeq annotation (PGAP),Bacillus subtilis 168 (NCBI RefSeq),4237,97.5,no,yes,"4,131 of 4,237 genes"
+Gene prediction,NCBI genes with the same start and stop,NCBI RefSeq annotation (PGAP),Bacillus subtilis 168 (NCBI RefSeq),4237,88.36,no,yes,"3,744 of 4,237 genes (90.6% of those found)"
+Gene prediction,Predicted genes that are NCBI genes,NCBI RefSeq annotation (PGAP),Bacillus subtilis 168 (NCBI RefSeq),4226,97.75,no,yes,"4,131 of 4,226 predicted genes end at an NCBI gene's stop"
+Gene prediction,WebAssembly Prodigal vs native Prodigal,Prodigal 2.6.3 (native Linux build),Bacillus subtilis 168 (NCBI RefSeq),4226,100.0,yes,yes,"4,226 genes, same positions, strands and scores"
+Gene prediction,NCBI genes found (same stop codon),NCBI RefSeq annotation (PGAP),Staphylococcus aureus NCTC 8325 (NCBI RefSeq),2767,92.7,no,yes,"2,565 of 2,767 genes"
+Gene prediction,NCBI genes with the same start and stop,NCBI RefSeq annotation (PGAP),Staphylococcus aureus NCTC 8325 (NCBI RefSeq),2767,82.18,no,yes,"2,274 of 2,767 genes (88.7% of those found)"
+Gene prediction,Predicted genes that are NCBI genes,NCBI RefSeq annotation (PGAP),Staphylococcus aureus NCTC 8325 (NCBI RefSeq),2631,97.49,no,yes,"2,565 of 2,631 predicted genes end at an NCBI gene's stop"
+Gene prediction,WebAssembly Prodigal vs native Prodigal,Prodigal 2.6.3 (native Linux build),Staphylococcus aureus NCTC 8325 (NCBI RefSeq),2631,100.0,yes,yes,"2,631 genes, same positions, strands and scores"
+tRNA genes,NCBI tRNAs found by ARAGORN,tRNAscan-SE (in the NCBI annotation),M. tuberculosis TDR188 (NCBI RefSeq),45,100.0,no,yes,45 of 45 found; ARAGORN finds 52 in all
+tRNA genes,WebAssembly ARAGORN vs native ARAGORN,ARAGORN 1.2.41 (native Linux build),M. tuberculosis TDR188 (NCBI RefSeq),52,100.0,yes,yes,"52 tRNAs, identical output"
+tRNA genes,NCBI tRNAs found by ARAGORN,tRNAscan-SE (in the NCBI annotation),Escherichia coli K-12 MG1655 (NCBI RefSeq),86,100.0,no,yes,86 of 86 found; ARAGORN finds 88 in all
+tRNA genes,WebAssembly ARAGORN vs native ARAGORN,ARAGORN 1.2.41 (native Linux build),Escherichia coli K-12 MG1655 (NCBI RefSeq),88,100.0,yes,yes,"88 tRNAs, identical output"
+tRNA genes,NCBI tRNAs found by ARAGORN,tRNAscan-SE (in the NCBI annotation),Bacillus subtilis 168 (NCBI RefSeq),86,100.0,no,yes,86 of 86 found; ARAGORN finds 87 in all
+tRNA genes,WebAssembly ARAGORN vs native ARAGORN,ARAGORN 1.2.41 (native Linux build),Bacillus subtilis 168 (NCBI RefSeq),87,100.0,yes,yes,"87 tRNAs, identical output"
+tRNA genes,NCBI tRNAs found by ARAGORN,tRNAscan-SE (in the NCBI annotation),Staphylococcus aureus NCTC 8325 (NCBI RefSeq),59,100.0,no,yes,59 of 59 found; ARAGORN finds 62 in all
+tRNA genes,WebAssembly ARAGORN vs native ARAGORN,ARAGORN 1.2.41 (native Linux build),Staphylococcus aureus NCTC 8325 (NCBI RefSeq),62,100.0,yes,yes,"62 tRNAs, identical output"
+CRISPR finder,NCBI CRISPR regions found by PILER-CR,NCBI RefSeq annotation,M. tuberculosis TDR188 (NCBI RefSeq),2,100.0,no,yes,2 of 2 regions; PILER-CR finds 3 arrays
+Resistance genes,Genes called by full AMRFinderPlus,AMRFinderPlus 4.2.7 (with HMMs),M. tuberculosis TDR188 (NCBI RefSeq),3,100.0,no,yes,"app 3, AMRFinderPlus 3, same 3"
+Resistance genes,Genes called by full AMRFinderPlus,AMRFinderPlus 4.2.7 (with HMMs),Escherichia coli K-12 MG1655 (NCBI RefSeq),,,no,yes,"app 0, AMRFinderPlus 0, same 0"
+Resistance genes,Genes called by full AMRFinderPlus,AMRFinderPlus 4.2.7 (with HMMs),Bacillus subtilis 168 (NCBI RefSeq),8,62.5,no,yes,"app 5, AMRFinderPlus 8, same 5; HMM-only: bla, blaOXA, fosM"
+Resistance genes,Genes called by full AMRFinderPlus,AMRFinderPlus 4.2.7 (with HMMs),Staphylococcus aureus NCTC 8325 (NCBI RefSeq),1,100.0,no,yes,"app 1, AMRFinderPlus 1, same 1"
+Find ORFs,"ORFs, whole genome, bacterial code",Independent ORF finder on Biopython codon tables,M. tuberculosis TDR188 genome (4.43 Mb),68691,100.0,yes,yes,"68,691 ORFs of 75 nt or more"
+Find ORFs,"ORFs, ATG only",Independent ORF finder on Biopython codon tables,M. tuberculosis TDR188 genome (4.43 Mb),,100.0,yes,yes,48 ORFs
+Find ORFs,"ORFs, any sense codon",Independent ORF finder on Biopython codon tables,M. tuberculosis TDR188 genome (4.43 Mb),,100.0,yes,yes,131 ORFs
+Find ORFs,annotated genes found as ORFs,NCBI RefSeq annotation (PGAP),M. tuberculosis TDR188 genome (4.43 Mb),3895,100.0,no,yes,"3,895 of 3,895 genes share a stop codon with an ORF"
+Find ORFs,ORF proteins,Biopython 1.88,M. tuberculosis TDR188 genome (4.43 Mb),,100.0,yes,yes,200 plus strand ORFs translated as CDS by Biopython
+Translate,translation,Biopython 1.88,M. tuberculosis TDR188 genome (4.43 Mb),78,100.0,yes,yes,6 frames x 13 genetic codes
+Translate,translation with IUPAC codes,Biopython 1.88,M. tuberculosis TDR188 genome (4.43 Mb),,100.0,yes,yes,"200 codons, 0 shown as X where Biopython gives B, Z or J"
+Reverse complement,reverse complement,Biopython 1.88,M. tuberculosis TDR188 genome (4.43 Mb),,100.0,yes,yes,12 kb slice
+Reverse complement,reverse complement IUPAC,Biopython 1.88,M. tuberculosis TDR188 genome (4.43 Mb),,100.0,yes,yes,"600 nt with R, Y, S, W, K, M, B, D, H, V, N"
+GC content,GC of genome,Biopython 1.88,M. tuberculosis TDR188 genome (4.43 Mb),,100.0,yes,yes,65.6275%
+GC content,GC with IUPAC codes,Biopython 1.88,M. tuberculosis TDR188 genome (4.43 Mb),,100.0,yes,yes,48.7805%
+GC content,GC sliding windows,Biopython 1.88,M. tuberculosis TDR188 genome (4.43 Mb),,100.0,yes,yes,"50 windows of 10 kb, largest difference 0.00e+00"
+GC content,GC skew windows,Biopython 1.88,M. tuberculosis TDR188 genome (4.43 Mb),,100.0,yes,yes,(G-C)/(G+C) per window
+Codon usage,codon counts,Biopython 1.88,M. tuberculosis TDR188 genome (4.43 Mb),,100.0,yes,yes,4000 codons
+Restriction sites,"restriction sites, linear genome",Biopython 1.88,M. tuberculosis TDR188 genome (4.43 Mb),350097,100.0,yes,yes,"61 enzymes, 350,097 cuts"
+Restriction sites,"restriction sites, circular 5 kb",Biopython 1.88,M. tuberculosis TDR188 genome (4.43 Mb),,100.0,yes,yes,all enzymes match
+Sequence stats,genome length,Biopython 1.88,M. tuberculosis TDR188 genome (4.43 Mb),,100.0,yes,yes,"4,431,121 bp"
+Sequence stats,DNA mass,Biopython 1.88,M. tuberculosis TDR188 genome (4.43 Mb),,100.0,yes,yes,618911.19 Da
+Sequence stats,dsDNA mass,Biopython 1.88,M. tuberculosis TDR188 genome (4.43 Mb),,100.0,yes,yes,1236132.67 Da
+Sequence stats,RNA mass,Biopython 1.88,M. tuberculosis TDR188 genome (4.43 Mb),,100.0,yes,yes,645818.34 Da
+Sequence stats,protein mass,Biopython 1.88,M. tuberculosis TDR188 genome (4.43 Mb),,100.0,yes,yes,"20 random proteins, largest difference 8.00e-11 Da"
+Primer design,primer Tm,Primer3 2.4.0,"300 random oligos, 15 to 35 nt",300,100.0,yes,yes,"300 oligos 15 to 35 nt, mean difference 0.000 °C, largest 0.000 °C"
+Primer design,hairpin warning agrees with Primer3,Primer3 2.4.0,"300 random oligos, 15 to 35 nt",300,95.0,no,yes,95% of oligos
+Primer design,self dimer warning agrees with Primer3,Primer3 2.4.0,"300 random oligos, 15 to 35 nt",300,94.33,no,yes,"94% of oligos, correlation of dG 0.79"
+Pairwise alignment,"score, BLOSUM62 global",Biopython 1.88 PairwiseAligner,"86 protein pairs (globins, DnaA, RecA)",86,100.0,yes,yes,largest score difference 0
+Pairwise alignment,"score, BLOSUM62 global end gaps counted",Biopython 1.88 PairwiseAligner,"86 protein pairs (globins, DnaA, RecA)",86,100.0,yes,yes,largest score difference 0
+Pairwise alignment,"score, BLOSUM62 local",Biopython 1.88 PairwiseAligner,"86 protein pairs (globins, DnaA, RecA)",86,100.0,yes,yes,largest score difference 0
+Pairwise alignment,"score, PAM250 global",Biopython 1.88 PairwiseAligner,"86 protein pairs (globins, DnaA, RecA)",86,100.0,yes,yes,largest score difference 0
+Pairwise alignment,"score, PAM250 global end gaps counted",Biopython 1.88 PairwiseAligner,"86 protein pairs (globins, DnaA, RecA)",86,100.0,yes,yes,largest score difference 0
+Pairwise alignment,"score, PAM250 local",Biopython 1.88 PairwiseAligner,"86 protein pairs (globins, DnaA, RecA)",86,100.0,yes,yes,largest score difference 0
+Pairwise alignment,"score, BLOSUM45 global",Biopython 1.88 PairwiseAligner,"86 protein pairs (globins, DnaA, RecA)",86,100.0,yes,yes,largest score difference 0
+Pairwise alignment,"score, BLOSUM45 global end gaps counted",Biopython 1.88 PairwiseAligner,"86 protein pairs (globins, DnaA, RecA)",86,100.0,yes,yes,largest score difference 0
+Pairwise alignment,"score, BLOSUM45 local",Biopython 1.88 PairwiseAligner,"86 protein pairs (globins, DnaA, RecA)",86,100.0,yes,yes,largest score difference 0
+Pairwise alignment,"score, NUC.4.4 global",Biopython 1.88 PairwiseAligner,"30 DNA pairs (M. tuberculosis, mutated)",30,100.0,yes,yes,largest score difference 0
+Pairwise alignment,"score, NUC.4.4 global end gaps counted",Biopython 1.88 PairwiseAligner,"30 DNA pairs (M. tuberculosis, mutated)",30,100.0,yes,yes,largest score difference 0
+Pairwise alignment,"score, NUC.4.4 local",Biopython 1.88 PairwiseAligner,"30 DNA pairs (M. tuberculosis, mutated)",30,100.0,yes,yes,largest score difference 0
+Pairwise alignment,"score, simple global",Biopython 1.88 PairwiseAligner,"30 DNA pairs (M. tuberculosis, mutated)",30,100.0,yes,yes,largest score difference 0
+Pairwise alignment,"score, simple global end gaps counted",Biopython 1.88 PairwiseAligner,"30 DNA pairs (M. tuberculosis, mutated)",30,100.0,yes,yes,largest score difference 0
+Pairwise alignment,"score, simple local",Biopython 1.88 PairwiseAligner,"30 DNA pairs (M. tuberculosis, mutated)",30,100.0,yes,yes,largest score difference 0
+Pairwise alignment,each alignment re-scores to its reported score,Independent re-scoring,All pairs above,954,100.0,yes,yes,0 of 954 off
+Pairwise alignment,"score, BLOSUM62 global",EMBOSS needle 6.6.0,86 protein pairs,86,100.0,yes,yes,86 of 86 scores equal (to 1 decimal)
+Pairwise alignment,"score, NUC.4.4 global",EMBOSS needle 6.6.0,30 DNA pairs,30,100.0,yes,yes,30 of 30 scores equal (to 1 decimal)
+Pairwise alignment,"score, BLOSUM62 local",EMBOSS water 6.6.0,86 protein pairs,86,100.0,yes,yes,86 of 86 scores equal (to 1 decimal)
+Pairwise alignment,"score, NUC.4.4 local",EMBOSS water 6.6.0,30 DNA pairs,30,100.0,yes,yes,30 of 30 scores equal (to 1 decimal)
+Multiple alignment,globins: pairs shared with Clustal Omega,Clustal Omega 1.2.4,"globins, 12 proteins",9386,97.72,no,yes,97.7% of Clustal Omega's aligned residue pairs are in BioLoom's alignment
+Multiple alignment,globins: pairs shared with MAFFT,MAFFT 7.505,"globins, 12 proteins",9381,98.71,no,yes,98.7% of MAFFT's aligned residue pairs are in BioLoom's alignment
+Multiple alignment,globins: pairs shared with FAMSA,FAMSA (pyfamsa 0.7.0),"globins, 12 proteins",,98.48,no,yes,98.5% of FAMSA's pairs found
+Multiple alignment,DnaA: pairs shared with Clustal Omega,Clustal Omega 1.2.4,"DnaA, 25 proteins",132738,86.28,no,yes,86.3% of Clustal Omega's aligned residue pairs are in BioLoom's alignment
+Multiple alignment,DnaA: pairs shared with MAFFT,MAFFT 7.505,"DnaA, 25 proteins",135018,85.53,no,yes,85.5% of MAFFT's aligned residue pairs are in BioLoom's alignment
+Multiple alignment,DnaA: pairs shared with FAMSA,FAMSA (pyfamsa 0.7.0),"DnaA, 25 proteins",,84.43,no,yes,84.4% of FAMSA's pairs found
+Multiple alignment,RecA: pairs shared with Clustal Omega,Clustal Omega 1.2.4,"RecA, 25 proteins",104005,95.82,no,yes,95.8% of Clustal Omega's aligned residue pairs are in BioLoom's alignment
+Multiple alignment,RecA: pairs shared with MAFFT,MAFFT 7.505,"RecA, 25 proteins",104716,95.29,no,yes,95.3% of MAFFT's aligned residue pairs are in BioLoom's alignment
+Multiple alignment,RecA: pairs shared with FAMSA,FAMSA (pyfamsa 0.7.0),"RecA, 25 proteins",,93.88,no,yes,93.9% of FAMSA's pairs found
+Multiple alignment,FtsZ (held out): pairs shared with Clustal Omega,Clustal Omega 1.2.4,"FtsZ (held out), 25 proteins",110585,89.21,no,yes,89.2% of Clustal Omega's aligned residue pairs are in BioLoom's alignment
+Multiple alignment,FtsZ (held out): pairs shared with MAFFT,MAFFT 7.505,"FtsZ (held out), 25 proteins",111304,88.44,no,yes,88.4% of MAFFT's aligned residue pairs are in BioLoom's alignment
+Multiple alignment,FtsZ (held out): pairs shared with FAMSA,FAMSA (pyfamsa 0.7.0),"FtsZ (held out), 25 proteins",,87.24,no,yes,87.2% of FAMSA's pairs found
+Multiple alignment,simulated DNA: pairs shared with Clustal Omega,Clustal Omega 1.2.4,"simulated DNA, 12 DNA sequences",31956,54.37,no,yes,54.4% of Clustal Omega's aligned residue pairs are in BioLoom's alignment
+Multiple alignment,simulated DNA: pairs shared with MAFFT,MAFFT 7.505,"simulated DNA, 12 DNA sequences",32109,78.38,no,yes,78.4% of MAFFT's aligned residue pairs are in BioLoom's alignment
+Multiple alignment,simulated DNA: true pairs found,True alignment (simulation),"simulated DNA, 12 DNA sequences",31452,82.81,no,yes,"BioLoom 82.8%, FAMSA 85.1%, Clustal Omega 55.6%, MAFFT 82.1%"
+Multiple alignment,simulated DNA 2 (held out): pairs shared with Clustal Omega,Clustal Omega 1.2.4,"simulated DNA 2 (held out), 20 DNA sequences",148758,55.45,no,yes,55.4% of Clustal Omega's aligned residue pairs are in BioLoom's alignment
+Multiple alignment,simulated DNA 2 (held out): pairs shared with MAFFT,MAFFT 7.505,"simulated DNA 2 (held out), 20 DNA sequences",148441,72.94,no,yes,72.9% of MAFFT's aligned residue pairs are in BioLoom's alignment
+Multiple alignment,simulated DNA 2 (held out): true pairs found,True alignment (simulation),"simulated DNA 2 (held out), 20 DNA sequences",145897,76.92,no,yes,"BioLoom 76.9%, FAMSA 83.4%, Clustal Omega 60.7%, MAFFT 80.5%"
+Multiple alignment,simulated protein (held out): pairs shared with Clustal Omega,Clustal Omega 1.2.4,"simulated protein (held out), 16 proteins",28393,88.09,no,yes,88.1% of Clustal Omega's aligned residue pairs are in BioLoom's alignment
+Multiple alignment,simulated protein (held out): pairs shared with MAFFT,MAFFT 7.505,"simulated protein (held out), 16 proteins",29063,87.48,no,yes,87.5% of MAFFT's aligned residue pairs are in BioLoom's alignment
+Multiple alignment,simulated protein (held out): true pairs found,True alignment (simulation),"simulated protein (held out), 16 proteins",28371,86.41,no,yes,"BioLoom 86.4%, FAMSA 88.9%, Clustal Omega 83.9%, MAFFT 94.5%"
+Trees and distances,p-distance,Formula written again in Python,"Simulated DNA alignment, 12 sequences",66,100.0,yes,yes,largest difference 0
+Trees and distances,Jukes-Cantor distance,Formula written again in Python,"Simulated DNA alignment, 12 sequences",66,100.0,yes,yes,largest difference 1.11e-16
+Trees and distances,Kimura 2-parameter distance,Formula written again in Python,"Simulated DNA alignment, 12 sequences",66,100.0,yes,yes,largest difference 5.55e-17
+Trees and distances,"Neighbour joining, 8 leaves",Biopython 1.88 DistanceTreeConstructor,Distances from a random tree,8,100.0,yes,yes,"same groups as Biopython yes, largest leaf branch difference 4.5e-07, total length 2.005218 vs 2.005218"
+Trees and distances,"Neighbour joining, 15 leaves",Biopython 1.88 DistanceTreeConstructor,Distances from a random tree,15,100.0,yes,yes,"same groups as Biopython yes, largest leaf branch difference 4.7e-07, total length 5.155443 vs 5.155442"
+Trees and distances,"Neighbour joining, 30 leaves",Biopython 1.88 DistanceTreeConstructor,Distances from a random tree,30,100.0,yes,yes,"same groups as Biopython yes, largest leaf branch difference 4.9e-07, total length 8.684762 vs 8.684763"
+BLAST,Reading BLAST results,EBI BLAST's own table,Saved EBI BLAST reply (blast_ebi_hba.json),5,100.0,yes,yes,"5 of 5 hits match (EBI's table (order, accession, identity, E-value))"
+Protein properties,mass (Da),Biopython 1.88 ProteinAnalysis,"3,994 M. tuberculosis proteins + 300 random proteins",4294,100.0,yes,yes,largest difference 1.2e-08
+Protein properties,monoisotopic mass (Da),Biopython 1.88 ProteinAnalysis,"3,994 M. tuberculosis proteins + 300 random proteins",4294,100.0,yes,yes,largest difference 7.86e-09
+Protein properties,pI,Biopython 1.88 ProteinAnalysis,"3,994 M. tuberculosis proteins + 300 random proteins",4294,100.0,yes,yes,largest difference 0
+Protein properties,charge at pH 7,Biopython 1.88 ProteinAnalysis,"3,994 M. tuberculosis proteins + 300 random proteins",4294,100.0,yes,yes,largest difference 5.68e-14
+Protein properties,instability index,Biopython 1.88 ProteinAnalysis,"3,994 M. tuberculosis proteins + 300 random proteins",4294,100.0,yes,yes,largest difference 0
+Protein properties,GRAVY,Biopython 1.88 ProteinAnalysis,"3,994 M. tuberculosis proteins + 300 random proteins",4294,100.0,yes,yes,largest difference 5e-15
+Protein properties,aromaticity,Biopython 1.88 ProteinAnalysis,"3,994 M. tuberculosis proteins + 300 random proteins",4294,100.0,yes,yes,largest difference 2.78e-17
+Protein properties,extinction coefficients,Biopython 1.88 ProteinAnalysis,"3,994 M. tuberculosis proteins + 300 random proteins",4294,100.0,yes,yes,largest difference 0
+Protein properties,hydropathy (window 9),Biopython 1.88 ProteinAnalysis,"3,994 M. tuberculosis proteins + 300 random proteins",4294,100.0,yes,yes,largest difference 8.22e-15
+Protein properties,mass vs ExPASy ProtParam,ExPASy ProtParam (web server),"20 UniProt proteins, 51 to 2,386 aa",20,100.0,no,yes,"mass: 0 of 20 identical to 0.01 Da, all 9.6 to 12.7 ppm apart (ExPASy uses slightly different atomic masses), 20 within 20 ppm"
+Protein properties,pI vs ExPASy ProtParam,ExPASy ProtParam (web server),"20 UniProt proteins, 51 to 2,386 aa",20,100.0,no,yes,"pI: 19 of 20 identical as shown, 20 within 0.05, largest difference 0.01"
+Protein properties,"extinction coefficient, cystines vs ExPASy ProtParam",ExPASy ProtParam (web server),"20 UniProt proteins, 51 to 2,386 aa",20,100.0,no,yes,"extinction coefficient, cystines: 20 of 20 identical as shown, 20 within 0, largest difference 0"
+Protein properties,"extinction coefficient, reduced vs ExPASy ProtParam",ExPASy ProtParam (web server),"20 UniProt proteins, 51 to 2,386 aa",20,100.0,no,yes,"extinction coefficient, reduced: 20 of 20 identical as shown, 20 within 0, largest difference 0"
+Protein properties,instability index vs ExPASy ProtParam,ExPASy ProtParam (web server),"20 UniProt proteins, 51 to 2,386 aa",20,100.0,no,yes,"instability index: 17 of 20 identical as shown, 20 within 0.01, largest difference 0.01"
+Protein properties,aliphatic index vs ExPASy ProtParam,ExPASy ProtParam (web server),"20 UniProt proteins, 51 to 2,386 aa",20,100.0,no,yes,"aliphatic index: 20 of 20 identical as shown, 20 within 0.01, largest difference 0"
+Protein properties,GRAVY vs ExPASy ProtParam,ExPASy ProtParam (web server),"20 UniProt proteins, 51 to 2,386 aa",20,100.0,no,yes,"GRAVY: 20 of 20 identical as shown, 20 within 0.001, largest difference 0"
+RNA structure,MFE structure and energy,RNAfold 2.7.2 (native build),"42 RNAs: miR-21 hairpin, tRNA-Phe, 40 random (20 to 400 nt)",42,100.0,yes,yes,"42 of 42 identical, largest energy difference 0.00 kcal/mol"
+RNA structure,"Full output (ensemble, centroid, MEA)",RNAfold 2.7.2 (native build),"42 RNAs: miR-21 hairpin, tRNA-Phe, 40 random (20 to 400 nt)",42,100.0,yes,yes,42 of 42 outputs identical line by line

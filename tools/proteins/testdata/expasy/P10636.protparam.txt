@@ -1,0 +1,90 @@
+Number of amino acids: 758
+Theoretical pI: 6.25
+Molecular weight: 78927.57
+
+Amino acid composition: 
+Ala (A)  60	  7.9%
+Arg (R)  30	  4.0%
+Asn (N)  13	  1.7%
+Asp (D)  43	  5.7%
+Cys (C)   4	  0.5%
+Gln (Q)  33	  4.4%
+Glu (E)  59	  7.8%
+Gly (G)  82	 10.8%
+His (H)  20	  2.6%
+Ile (I)  20	  2.6%
+Leu (L)  43	  5.7%
+Lys (K)  64	  8.4%
+Met (M)   9	  1.2%
+Phe (F)   9	  1.2%
+Pro (P)  93	 12.3%
+Ser (S)  79	 10.4%
+Thr (T)  50	  6.6%
+Trp (W)   0	  0.0%
+Tyr (Y)   6	  0.8%
+Val (V)  41	  5.4%
+Pyl (O)   0	  0.0%
+Sec (U)   0	  0.0%
+
+ (B)   0	  0.0%
+ (Z)   0	  0.0%
+ (X)   0	  0.0%
+
+Total number of negatively charged residues (Asp + Glu): 102
+Total number of positively charged residues (Arg + Lys): 94
+
+Atomic composition:
+Carbon      C	      3389
+Hydrogen    H	      5480
+Nitrogen    N	       998
+Oxygen      O	      1144
+Sulfur      S	        13
+
+Formula: C3389H5480N998O1144S13
+Total number of atoms: 11024
+
+Extinction coefficients:
+This protein does not contain any Trp residues. Experience shows that
+this could result in more than 10% error in the computed extinction coefficient.
+Extinction coefficients are in units of  M-1 cm-1, at 280 nm measured in water.
+Ext. coefficient     9190
+Abs 0.1% (=1 g/l)   0.116, assuming all pairs of Cys residues form cystines
+
+
+
+Ext. coefficient     8940
+Abs 0.1% (=1 g/l)   0.113, assuming all Cys residues are reduced
+
+Estimated half-life:
+The N-terminal of the sequence considered is M (Met).
+The estimated half-life is: 30 hours (mammalian reticulocytes, in vitro).
+                            >20 hours (yeast, in vivo).
+                            >10 hours (Escherichia coli, in vivo).
+
+Instability index:
+The instability index (II) is computed to be 55.01
+This classifies the protein as unstable.
+
+Aliphatic index: 56.02
+Grand average of hydropathicity (GRAVY):-0.882
+
+    
+    
+    
+	    
+            
+		
+		
+           Expasy 
+		   is operated by the SIB Swiss Institute of Bioinformatics
+		   
+		   Terms of Use
+           |
+           Privacy policy
+	    
+	    
+	        Back to the top
+	    
+    
+    
+
