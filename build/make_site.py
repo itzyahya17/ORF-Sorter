@@ -102,6 +102,9 @@ def make_site() -> list[str]:
         "/ORF-Sorter-Setup.exe /" + SETUP + " 302\n",
         encoding="utf-8",
     )
+    # robots.txt, sitemap.xml and one page per tool with its own title and description, for Google.
+    run(["node", "build/seo.mjs", str(SITE)])
+
     if (SITE / "404.html").exists():
         warnings.append("404.html in the site turns off the single page fallback.")
     return warnings

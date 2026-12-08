@@ -48,10 +48,11 @@ export function goBack(): void {
 }
 
 export function routeTitle(route: Route): string {
-  if (route.name === "home") return "BioLoom";
+  if (route.name === "home") return "BioLoom · Free online bioinformatics tools";
   if (route.name === "settings") return "Settings · BioLoom";
   if (route.name === "projects") return "Projects · BioLoom";
   if (route.name === "privacy") return "Privacy · BioLoom";
-  if (route.name === "tool") return `${route.tool.name} · BioLoom`;
+  // Kept the same as the tool pages build/seo.mjs makes for Google.
+  if (route.name === "tool") return `${route.tool.name} · Free online tool · BioLoom`;
   return "BioLoom";
 }
