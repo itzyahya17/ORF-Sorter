@@ -62,7 +62,7 @@
   }
 
   function openProtein(g: EukGene) {
-    setHandoff({ kind: "protein", name: `${g.id.replace(/\s+/g, "_")}.faa`, text: `>${g.id.replace(/\s+/g, "_")}\n${g.protein}\n`, fromTool: "gene-reader" });
+    setHandoff({ kind: "protein", name: `${g.id.replace(/\s+/g, "_")}.faa`, text: `>${g.id.replace(/\s+/g, "_")}\n${g.protein}\n`, fromTool: "gene-reader", toTool: "protein-props" });
     navigate("/tools/protein-props");
   }
 
@@ -202,6 +202,7 @@
 
       <ResultActions
         toolId="gene-reader"
+        send={[{ kind: "protein", name: `${res.seqid}_proteins.faa`, label: "the proteins", text: proteinsFasta }]}
         outputs={[
           { label: "Genes (GFF3)", filename: `${res.seqid}_${res.program.toLowerCase()}.gff3`, mime: "text/plain", text: () => eukGff(res) },
           { label: "Proteins (FASTA)", filename: `${res.seqid}_${res.program.toLowerCase()}_proteins.faa`, text: proteinsFasta },

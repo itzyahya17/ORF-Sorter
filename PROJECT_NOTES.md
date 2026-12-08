@@ -5,6 +5,17 @@ Read this first before changing anything.
 ## Progress
 
 - Current chat step: Chat 12 (accuracy checks) is done, 2026-12-08. That was the last chat in "Cursor prompts - BioLoom.md". Open items: the LinkedIn post (user writes it later), the paper itself (the user writes it with their teacher, using `benchmarks/report/` and `benchmarks/RESULTS-explained.md`; say how AI tools were used). Possible next step if reviewers ask: a BAliBASE alignment benchmark, and a saved NCBI BLAST reply with its tabular output.
+- Design and ease of use pass (2026-12-08, after Chat 12). Not deployed yet; the Android app shows these changes as soon as the site is deployed (it opens bioloom.pages.dev).
+  - Sidebar: on a tool, a Back button, the current tool, then Next steps, Comes before and More in its section, each with the tool icons; a Still open list; All tools, Projects, Settings and Walkthrough at the bottom. On other pages: the main pages and a Sections list with section icons (a tap opens All tools at that section).
+  - Tools stay open in the background (up to 8, `frontend/src/lib/open-tools.svelte.ts`), so switching tools from the sidebar keeps typed text and results. The walkthrough's last button says "Start using {tool}".
+  - Next step buttons under every result (`ResultActions`, `send` items) pass the result on through `lib/handoff.ts` (with a gene file in `extra` and the second box in `second`), and the next tool runs at once when it can. Curated `next` lists in `lib/tools.ts`.
+  - ORF Sorter is now BioLoom's own tool (no iframe, no `/orf-embed/` in `build/site/`), split into ORF Sorter (sort genes by start codon, table, filters), Start and stop codons (codon use, group comparison, length chart), Genome map (genes coloured by start codon) and Sequence logo (Alignment section, like WebLogo; ORF Sorter sends the 20 bases before each alternative start). Shared code: `tools/genomes/startsort.ts`, `GenesInput.svelte`, `orfshare.ts`, `alignment/logo.ts`. orf-sorter.pages.dev itself is unchanged.
+  - Gene prediction, tRNA and CRISPR each find only their own kind (no "Also find" boxes); they link to each other with Next step buttons.
+  - Projects page rebuilt: New project form, cards, rename, drag and drop, file rows with type, size and source tool, and "Open in" buttons that send a file to a tool. Home: tool search box, Common paths, section icons on the headings.
+  - Logo redrawn (pointed petals, gradient tile, amber centre) and all PNG, ICO, Play and installer pictures remade. Icons: Genomes green is brighter, the ORF Sorter icon is in the set style, new icons for the new tools, the seven sections and the four main pages (`brand/make_icons.py`, 47 icons).
+  - Privacy: the site sets no cookies and has no analytics, so no cookie banner is needed. A small one-time notice was proposed to the user, not added.
+  - Checks: unit tests 88 passed (new `frontend/tests/orf-tools.test.ts`), svelte-check 0 errors, build OK, pytest 20 passed, Playwright 40 passed (ORF Sorter, projects, gene prediction, alignment and phone menu tests updated). Screens checked at 1366 and 360 wide, light and dark.
+  - Next: deploy the site (asks first), then rebuild the Android bundle only if the icon should change in the Play listing (`android/build_aab.py`, raise `appVersionCode`).
 - Chat 12 (accuracy checks for a paper, 2026-12-08):
   - New folder `benchmarks/`: `run_all.py` runs every `tools/*/crosscheck.py` and writes `benchmarks/report/` (`results.md`, `results.csv`, `results.json`, `figures/fig1` to `fig4` as PNG 300 dpi and SVG, `logs/`, `environment.txt`). `record.py` is the shared helper: a check calls `record(...)`, which writes a row only when `BIOLOOM_RESULTS` is set (run by hand, the checks print as before). `Dockerfile` (image `bioloom-bench`: Ubuntu 24.04 packages clustalo 1.2.4, mafft 7.505, EMBOSS 6.6.0, prodigal 2.6.3, aragorn 1.2.41), `requirements.txt` (biopython 1.88, primer3-py 2.4.0, pyfamsa 0.7.0, matplotlib 3.11.2), `README.md` (how to run, what is compared), `RESULTS-explained.md` (plain words). `--figures-only` redraws from the last run. Full run about 10 min, mostly the genomes.
   - New comparisons: ExPASy ProtParam web server on 20 UniProt proteins (replies saved in `tools/proteins/testdata/expasy/`, so reruns are offline); EMBOSS needle and water scores; Clustal Omega and MAFFT on all multiple alignment sets; a new simulated protein family that evolves down a tree with BLOSUM62 substitutions (true alignment known, own random seed so the old sets did not change); native Prodigal and ARAGORN against the WebAssembly builds; new `tools/rna/crosscheck.py` (+ `run_wasm.mjs`) against the saved native RNAfold 2.7.2 output. `frontend/tests/protein-dump.ts` now also writes the aliphatic index.
@@ -191,7 +202,7 @@ Read this first before changing anything.
 - Logo (chosen by the user on 2026-12-08): "Bloom", six white and mint petals around an amber centre on a teal `#0E7C74` tile, flat and bold like the ORF Sorter icon. `python brand/make_logo.py` writes the SVG masters (`bioloom-app.svg`, `bioloom-app-small.svg` for 16 to 32 px, `bioloom.svg` flower only for light backgrounds, `bioloom-maskable.svg` for Android) and renders every PNG (16 to 1024), `favicon.png`, `favicon.ico`, `bioloom.ico` and `app/icons/bioloom.ico` with Chromium (`brand/render_svg.mjs`). Then run `python play/make_graphics.py` (Play feature graphic) and `python build/make_installer_art.py` (installer bitmaps).
 - The Android app bundle still has the old icon until `android/BioLoom.aab` is rebuilt, which needs the new icons online first (bubblewrap reads `iconUrl` from the deployed site).
 - Tool icons: small tiles (48 viewBox, a gradient tile in the section colour, one bold white picture with a pale tint for second parts and one gold `#FFD15C` cue), made by `python brand/make_icons.py`. Section colours are in `SECTIONS` and the tool to section map in `TOOL_SECTION` there; a new tool must be added to both GLYPHS and TOOL_SECTION. ORF Sorter keeps a solid teal tile with its ring. Shown at 34 px on cards and tool headers, 64 px in walkthroughs. Check them with `node brand/icon_sheet.mjs brand/icons out.png`. See `brand/icons/ICON_STYLE.md`.
-- Sidebar icons (home, projects, settings, walkthrough) and coming-soon stay thin line icons from `python brand/make_brand.py`.
+- Sidebar icons (home, projects, settings, walkthrough) are tiles in the brand teal and the seven section icons (`section-*.svg`) tiles in their section colour, both from `python brand/make_icons.py`. Coming-soon stays a thin line icon.
 
 ## What it is
 
@@ -248,7 +259,7 @@ Website: the same science code runs inside the browser with Pyodide for ORF Sort
 
 Structure lookups: UniProt -> RCSB PDB first, then AlphaFold DB, then ESMFold prediction from the protein sequence.
 
-BioLoom shell: Svelte SPA at `/`. ORF Sorter tool page iframes `/orf-embed/`.
+BioLoom shell: Svelte SPA at `/`. ORF Sorter is a native BioLoom tool since 2026-12-08 (the `/orf-embed/` iframe is gone from the site build).
 
 ## Building the website
 

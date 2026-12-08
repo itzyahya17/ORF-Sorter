@@ -376,7 +376,7 @@
             { label: "Alignments (text)", filename: `${stem}_alignments.txt`, text: () => alignmentsText(report!) },
             { label: "Matching parts of hits (FASTA)", filename: `${stem}_hits.fasta`, text: () => hitsFasta(report!) },
           ]}
-          open={{ kind: prog.db === "protein" ? "protein" : "dna", name: `${stem}_hits.fasta`, text: () => hitsFasta(report!) }}
+          open={{ kind: prog.db === "protein" ? "protein" : "dna", label: "matching hits", name: `${stem}_hits.fasta`, text: () => hitsFasta(report!) }}
         />
       {/if}
     {/if}

@@ -142,6 +142,7 @@
           { label: "Per sequence (CSV)", filename: `${stem}_stats.csv`, mime: "text/csv", text: table },
           { label: "Composition (CSV)", filename: `${stem}_composition.csv`, mime: "text/csv", text: compCsv },
         ]}
+        send={[{ kind: summary?.kind === "protein" ? "protein" : "dna", name: `${stem}.fasta`, label: "same sequence", text: () => text }]}
       />
     {/if}
   {/snippet}

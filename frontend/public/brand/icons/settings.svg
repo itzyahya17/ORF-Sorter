@@ -1,7 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Settings">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Settings">
   <title>Settings</title>
-  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="12" cy="12" r="3"/>
-    <path d="M12 3.5 V6 M12 18 V20.5 M3.5 12 H6 M18 12 H20.5 M6.2 6.2 L7.9 7.9 M16.1 16.1 L17.8 17.8 M17.8 6.2 L16.1 7.9 M7.9 16.1 L6.2 17.8"/>
-  </g>
+  <defs><linearGradient id="bg-settings" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2BB8A8"/><stop offset="1" stop-color="#0E7C74"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-settings)"/>
+  <rect x="10" y="13.25" width="28" height="3.5" rx="1.75" fill="#D0EFEC"/>
+  <rect x="10" y="22.25" width="28" height="3.5" rx="1.75" fill="#D0EFEC"/>
+  <rect x="10" y="31.25" width="28" height="3.5" rx="1.75" fill="#D0EFEC"/>
+  <circle cx="30" cy="15" r="4.2" fill="#FFFFFF"/>
+  <circle cx="18" cy="24" r="4.2" fill="#FFD15C"/>
+  <circle cx="26" cy="33" r="4.2" fill="#FFFFFF"/>
 </svg>

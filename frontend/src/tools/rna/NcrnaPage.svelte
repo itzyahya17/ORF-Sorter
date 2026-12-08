@@ -71,7 +71,7 @@
     try {
       const seq = parseEnsemblRna(await ensemblJson(ensemblRnaUrl(h.ensemblGene), controller!.signal));
       if (!seq) throw new Error("Ensembl sent no sequence.");
-      setHandoff({ kind: "dna", name: `${h.genes[0] || h.urs}.fasta`, text: `>${h.genes[0] || h.urs} ${h.description}\n${seq}\n`, fromTool: "ncrna" });
+      setHandoff({ kind: "dna", name: `${h.genes[0] || h.urs}.fasta`, text: `>${h.genes[0] || h.urs} ${h.description}\n${seq}\n`, fromTool: "ncrna", toTool: "rna-structure" });
       navigate("/tools/rna-structure");
     } catch (err) {
       rowError = { ...rowError, [h.id]: err instanceof Error ? err.message : "Could not get the sequence." };

@@ -135,41 +135,6 @@ export const desktopAppWalkthrough: WalkStep[] = [
   },
 ];
 
-export const orfSorterWalkthrough: WalkStep[] = [
-  {
-    id: "welcome",
-    kind: "info",
-    title: "ORF Sorter",
-    body: "Takes the predicted genes of a bacterium (from Gene prediction, GeneMark or NCBI) and sorts every gene by its start codon (ATG vs GTG, TTG and others).",
-    bullets: [
-      { title: "Sort", text: "Standard and alternative starts go to separate FASTA files." },
-      { title: "Explore", text: "Genome map, gene table and start codon charts." },
-      { title: "3D", text: "Open any gene to see its real protein structure." },
-    ],
-  },
-  {
-    id: "tips",
-    kind: "tips",
-    title: "How to use ORF Sorter",
-    body: "A normal session:",
-    steps: [
-      {
-        title: "Load files",
-        text: "Drop GeneMark output with the genome FASTA, or try the sample E. coli genome. Nothing is uploaded to a server.",
-      },
-      {
-        title: "Explore",
-        text: "Overview, Genome Map, Genes and Start Codons. Click a gene for DNA, protein and structure.",
-      },
-      {
-        title: "Export and save",
-        text: "Download FASTA, proteins, table or ZIP, then use Save to project above the tool to keep copies in BioLoom.",
-      },
-    ],
-    note: "Change the theme in Settings. Heavy science loads only when this tool opens.",
-  },
-];
-
 export const searchWalkthrough: WalkStep[] = [
   {
     id: "welcome",
@@ -220,7 +185,7 @@ function seqTour(
   ];
 }
 
-const SAVE_TIP = { title: "Keep the result", text: "Copy, download or Save to project. Some results open straight in another tool." };
+const SAVE_TIP = { title: "Keep the result, then go on", text: "Copy, download or Save to project. The Next step buttons under the results open a related tool with your data already in it." };
 const LOCAL = "Everything runs on your device. Nothing is uploaded.";
 
 export const sequenceWalkthroughs: Record<string, WalkStep[]> = {
@@ -648,8 +613,51 @@ export const learnWalkthroughs: Record<string, WalkStep[]> = {
   ),
 };
 
+const GENES_IN = { title: "Genome and genes", text: "Open a genome (FASTA or GenBank). Genes are found with Prodigal, or come from your own GFF3 or GeneMark file." };
+
+export const orfWalkthroughs: Record<string, WalkStep[]> = {
+  "orf-sorter": learnTour(
+    "ORF Sorter",
+    "Sorts every gene of a bacterial genome by its start codon: ATG, or an alternative start such as GTG or TTG.",
+    [GENES_IN, { title: "One job", text: "This tool sorts and lists the genes. Codon numbers, the map, logos and 3D structures each have their own tool, one tap away." }],
+    [
+      { title: "Sort", text: "Press Sort genes, or try the example M. tuberculosis genome." },
+      { title: "Pick genes", text: "Tap ATG, GTG, TTG or Other to list those genes. Tap a gene to choose it." },
+      SAVE_TIP,
+    ],
+  ),
+  "start-codons": learnTour(
+    "Start and stop codons",
+    "Counts start and stop codons, and compares genes that start with ATG with genes that start another way.",
+    [GENES_IN],
+    [
+      { title: "Read the table", text: "Length, GC and stop codons side by side for the two groups." },
+      SAVE_TIP,
+    ],
+  ),
+  "genome-map": learnTour(
+    "Genome map",
+    "Draws every gene along the genome, coloured by its start codon.",
+    [GENES_IN],
+    [
+      { title: "Move around", text: "Drag to move, scroll or pinch to zoom, or use the arrow keys." },
+      { title: "Tap a gene", text: "See its name and codons, then send its protein to Structure." },
+      SAVE_TIP,
+    ],
+  ),
+  "sequence-logo": learnTour(
+    "Sequence logo",
+    "Shows which letters are kept at each position of aligned sequences, like WebLogo.",
+    [{ title: "Same length", text: "Use an alignment, or regions of the same size such as the 20 bases before each start codon." }],
+    [
+      { title: "Read it", text: "A tall stack is a position that hardly changes. The biggest letter is the most common one." },
+      SAVE_TIP,
+    ],
+  ),
+};
+
 const toolWalkthroughs: Record<string, WalkStep[]> = {
-  "orf-sorter": orfSorterWalkthrough,
+  ...orfWalkthroughs,
   search: searchWalkthrough,
   ...sequenceWalkthroughs,
   ...alignmentWalkthroughs,

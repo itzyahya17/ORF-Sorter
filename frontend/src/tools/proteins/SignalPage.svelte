@@ -129,6 +129,7 @@
 
       <ResultActions
         toolId="signal-peptide"
+        send={[{ kind: "protein", name: `${stem}.faa`, label: "same protein", text: () => text }]}
         outputs={[
           { label: "Summary (TSV)", filename: `${stem}_phobius.tsv`, mime: "text/tab-separated-values", text: () => topologyTsv(topo) },
           { label: "Regions (GFF3)", filename: `${stem}_phobius.gff3`, mime: "text/plain", text: () => topologyGff(topo) },

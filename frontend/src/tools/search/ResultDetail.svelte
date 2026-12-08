@@ -112,7 +112,7 @@
     busy = `open-${tool.id}`;
     try {
       const d = await get(opt);
-      setHandoff({ kind, name: opt.filename, text: d.text, fromTool: "search" });
+      setHandoff({ kind, name: opt.filename, text: d.text, fromTool: "search", toTool: tool.id });
       navigate(tool.route);
     } catch (e) {
       status = e instanceof Error ? e.message : "Could not open.";

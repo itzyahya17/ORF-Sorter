@@ -90,7 +90,7 @@
       <ResultActions
         toolId="translate"
         outputs={[{ label: "Protein FASTA", filename: `${stem}_${cds ? "protein" : "6frames"}.fasta`, text: () => res.fasta }]}
-        open={{ kind: "protein", name: `${stem}_protein.fasta`, text: () => res.fasta }}
+        open={{ kind: "protein", label: "the protein", name: `${stem}_protein.fasta`, text: () => res.fasta }}
       />
     {/if}
   {/snippet}

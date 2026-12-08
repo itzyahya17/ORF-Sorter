@@ -20,7 +20,7 @@ async function quiet(page: Page) {
 test.describe("BioLoom genome tools", () => {
   test.use({ baseURL: "http://127.0.0.1:5173" });
 
-  test("gene prediction finds genes, tRNAs and fills the map", async ({ page }) => {
+  test("gene prediction finds genes and fills the map", async ({ page }) => {
     await quiet(page);
     await page.goto("/tools/gene-predict");
     await page.getByPlaceholder(/Paste DNA/).fill(PIECE);
@@ -28,11 +28,10 @@ test.describe("BioLoom genome tools", () => {
     const genes = page.locator(".tile", { hasText: "Genes" }).locator(".v");
     await expect(genes).toHaveText(/^\d+$/, { timeout: 30_000 });
     expect(Number(await genes.textContent())).toBeGreaterThan(40);
-    await expect(page.locator(".tile", { hasText: "tRNA" }).locator(".v")).toHaveText("3");
     await expect(page.getByRole("application", { name: /Genome map/ })).toBeVisible();
     await page.getByRole("button", { name: "1_2", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Gene 1_2" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Open in ORF Sorter" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Next step" }).getByRole("button", { name: /^ORF Sorter/ })).toBeVisible();
   });
 
   test("CRISPR finds nothing in a piece without arrays and says so", async ({ page }) => {

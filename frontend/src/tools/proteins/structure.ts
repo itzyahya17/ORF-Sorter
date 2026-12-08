@@ -278,3 +278,49 @@ export function sourceText(m: Model): string {
   }
   return "Opened from your file.";
 }
+
+const THREE: Record<string, string> = {
+  ALA: "A", ARG: "R", ASN: "N", ASP: "D", CYS: "C", GLN: "Q", GLU: "E", GLY: "G", HIS: "H", ILE: "I",
+  LEU: "L", LYS: "K", MET: "M", PHE: "F", PRO: "P", SER: "S", THR: "T", TRP: "W", TYR: "Y", VAL: "V",
+  SEC: "U", PYL: "O", MSE: "M",
+};
+
+/** The protein sequence of the first chain, read from the alpha carbons (PDB or mmCIF). Empty when there is none. */
+export function firstChainSequence(text: string, format: "pdb" | "cif"): { chain: string; seq: string } {
+  const out: string[] = [];
+  let chain = "";
+  let last = "";
+  const add = (ch: string, res: string, num: string) => {
+    if (!chain) chain = ch;
+    if (ch !== chain) return false;
+    const key = `${ch}:${num}`;
+    if (key === last) return true;
+    last = key;
+    out.push(THREE[res] ?? "X");
+    return true;
+  };
+  if (format === "pdb") {
+    for (const line of text.split(/\r?\n/)) {
+      if (line.startsWith("ENDMDL")) break;
+      if (!line.startsWith("ATOM") || line.slice(12, 16).trim() !== "CA") continue;
+      if (!add(line[21] || "A", line.slice(17, 20).trim(), line.slice(22, 27).trim()) && out.length) break;
+    }
+  } else {
+    const lines = text.split(/\r?\n/);
+    const cols: string[] = [];
+    let i = lines.findIndex((l) => l.startsWith("_atom_site."));
+    if (i < 0) return { chain: "", seq: "" };
+    while (i < lines.length && lines[i].startsWith("_atom_site.")) cols.push(lines[i++].trim().slice("_atom_site.".length));
+    const c = (n: string) => cols.indexOf(n);
+    const [g, atom, res, ch, num, model] = [c("group_PDB"), c("label_atom_id"), c("label_comp_id"), c("auth_asym_id") >= 0 ? c("auth_asym_id") : c("label_asym_id"), c("label_seq_id"), c("pdbx_PDB_model_num")];
+    for (; i < lines.length; i++) {
+      const l = lines[i];
+      if (!l || l.startsWith("#") || l.startsWith("_") || l.startsWith("loop_")) break;
+      const f = l.trim().split(/\s+/);
+      if (f[g] !== "ATOM" || f[atom] !== "CA") continue;
+      if (model >= 0 && f[model] !== "1") break;
+      if (!add(f[ch], f[res], f[num]) && out.length) break;
+    }
+  }
+  return { chain, seq: out.join("") };
+}

@@ -1,7 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Home">
-  <title>Home</title>
-  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-<path d="M4 11 L12 4 L20 11"/>
-    <path d="M7 10.5 V19 H17 V10.5"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="All tools">
+  <title>All tools</title>
+  <defs><linearGradient id="bg-home" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2BB8A8"/><stop offset="1" stop-color="#0E7C74"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-home)"/>
+  <rect x="11" y="11" width="11.5" height="11.5" rx="3" fill="#FFFFFF"/>
+  <rect x="25.5" y="11" width="11.5" height="11.5" rx="3" fill="#FFD15C"/>
+  <rect x="11" y="25.5" width="11.5" height="11.5" rx="3" fill="#D0EFEC"/>
+  <rect x="25.5" y="25.5" width="11.5" height="11.5" rx="3" fill="#FFFFFF"/>
 </svg>

@@ -172,7 +172,7 @@
           { label: "PHYLIP", filename: `${stem}_aligned.phy`, text: () => toPhylip(res.records) },
           ...(res.tree ? [{ label: "Guide tree (Newick)", filename: `${stem}_guide_tree.nwk`, text: () => res.tree }] : []),
         ]}
-        open={{ kind: "alignment", name: `${stem}_aligned.fasta`, text: () => res.fasta }}
+        open={{ kind: "alignment", label: "the alignment", name: `${stem}_aligned.fasta`, text: () => res.fasta }}
       />
       {#if identityShown}
         <details class="panel">

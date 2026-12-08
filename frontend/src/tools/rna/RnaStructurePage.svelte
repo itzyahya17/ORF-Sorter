@@ -218,7 +218,7 @@
         </div>
       {/if}
       <p class="note">Folded {fmt(f.sequence.length)} bases at {temperature} °C in {(res.ms / 1000).toFixed(1)} s.</p>
-      <ResultActions toolId="rna-structure" {outputs} />
+      <ResultActions toolId="rna-structure" {outputs} send={[{ kind: "dna", name: `${stem}.fasta`, label: "this RNA", text: () => text }]} />
     {/if}
   {/snippet}
 </SeqTool>

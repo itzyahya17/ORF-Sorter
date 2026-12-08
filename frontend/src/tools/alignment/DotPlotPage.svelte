@@ -112,7 +112,7 @@
 <SeqTool toolId="dot-plot" busy={job.busy} progress={job.progress} error={job.error} onCancel={() => job.cancel()}>
   {#snippet controls()}
     <SequenceInput compact {runner} accept={["dna", "protein"]} bind:text={aText} bind:name={aName} bind:record={aRecord} bind:summary={aSum} pickRecord label="Sequence 1 (across the top)" />
-    <SequenceInput compact {runner} accept={["dna", "protein"]} bind:text={bText} bind:name={bName} bind:record={bRecord} bind:summary={bSum} pickRecord label="Sequence 2 (down the side)" />
+    <SequenceInput compact {runner} accept={["dna", "protein"]} bind:text={bText} bind:name={bName} bind:record={bRecord} bind:summary={bSum} pickRecord second label="Sequence 2 (down the side)" />
     <p class="note">Leave sequence 2 empty to compare sequence 1 with itself. That shows repeats.</p>
     <button type="button" class="btn small" onclick={example}>Example: Human haemoglobin alpha and beta</button>
     <div class="opts">
@@ -168,7 +168,9 @@
           <li>Short parallel lines next to the main one: Repeats. A square block of dots: A low complexity region.</li>
         </ul>
       </details>
-      <ResultActions toolId="dot-plot" outputs={[{ label: "Dot plot (PNG)", filename: `${baseName(aName, aSum)}_dotplot.png`, mime: "image/png", text: png }]} />
+      <ResultActions toolId="dot-plot" outputs={[{ label: "Dot plot (PNG)", filename: `${baseName(aName, aSum)}_dotplot.png`, mime: "image/png", text: png }]}
+        send={[{ kind: aSum?.kind === "protein" ? "protein" : "dna", name: aName || "Sequence 1", label: "both sequences", text: () => aText, second: () => (bText.trim() ? { name: bName || "Sequence 2", text: bText } : undefined) }]}
+      />
     {/if}
   {/snippet}
 </SeqTool>

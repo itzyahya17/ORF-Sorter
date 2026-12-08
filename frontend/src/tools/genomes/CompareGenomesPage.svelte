@@ -320,6 +320,7 @@
 
       <ResultActions
         toolId={TOOL}
+        send={[{ kind: "protein", name: "unique_genes.faa", label: "genes in one genome only", text: () => proteinsFasta((r) => (r.present === 1 ? r.genes.flat() : [])) }]}
         outputs={[
           { label: "Gene families (CSV)", filename: "gene_families.csv", mime: "text/csv", text: familiesCsv },
           { label: "Start codons (CSV)", filename: "start_codons.csv", mime: "text/csv", text: startsCsv },

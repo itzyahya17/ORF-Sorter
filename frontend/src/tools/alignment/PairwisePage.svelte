@@ -100,7 +100,7 @@
       <button type="button" class="btn small" onclick={example}>Example pair</button>
     </div>
     <SequenceInput compact {runner} accept={["dna", "protein"]} bind:text={aText} bind:name={aName} bind:record={aRecord} bind:summary={aSum} pickRecord label="Sequence A" />
-    <SequenceInput compact {runner} accept={["dna", "protein"]} bind:text={bText} bind:name={bName} bind:record={bRecord} bind:summary={bSum} pickRecord label="Sequence B" />
+    <SequenceInput compact {runner} accept={["dna", "protein"]} bind:text={bText} bind:name={bName} bind:record={bRecord} bind:summary={bSum} pickRecord second label="Sequence B" />
 
     <div class="field">
       <span>Alignment</span>
@@ -174,6 +174,10 @@
           outputs={[
             { label: "Alignment report", filename: `${baseName(aName, aSum)}_vs_${baseName(bName, bSum)}_${res.mode}.txt`, text: () => report(res) },
             { label: "Aligned FASTA", filename: `${baseName(aName, aSum)}_vs_${baseName(bName, bSum)}_${res.mode}.fasta`, text: () => `>${res.aId}\n${res.a}\n>${res.bId}\n${res.b}\n` },
+          ]}
+          send={[
+            { kind: "alignment", name: `${baseName(aName, aSum)}_vs_${baseName(bName, bSum)}.fasta`, label: "the aligned pair", text: () => `>${res.aId}\n${res.a}\n>${res.bId}\n${res.b}\n` },
+            { kind: aSum?.kind === "protein" ? "protein" : "dna", name: aName || "Sequence A", label: "both sequences", text: () => aText, second: () => ({ name: bName || "Sequence B", text: bText }) },
           ]}
         />
       {/if}

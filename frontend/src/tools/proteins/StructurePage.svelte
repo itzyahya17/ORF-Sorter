@@ -9,6 +9,7 @@
   import { fmt } from "../sequences/util";
   import StructureView, { type ViewApi } from "./StructureView.svelte";
   import {
+    firstChainSequence,
     BIG_ATOMS,
     esmFold,
     ESMFOLD_MAX,
@@ -152,6 +153,7 @@
     if (blob) openText(await blob.text(), f.name, `Opened ${f.name} from the project.`);
   }
 
+  const chainSeq = $derived(model ? firstChainSequence(model.text, model.format) : { chain: "", seq: "" });
   const stem = $derived(model ? (model.source === "file" ? model.id.replace(/\.[^.]+$/, "") : model.id).replace(/[^\w.-]+/g, "_") : "structure");
 </script>
 
@@ -253,6 +255,7 @@
           { label: model.format === "cif" ? "Structure (mmCIF)" : "Structure (PDB)", filename: `${stem}.${model.format}`, mime: model.format === "cif" ? "chemical/x-cif" : "chemical/x-pdb", text: () => model!.text },
           { label: "Picture (PNG)", filename: `${stem}_3d.png`, mime: "image/png", text: () => view!.picture() },
         ]}
+        send={chainSeq.seq ? [{ kind: "protein", name: `${stem}_${chainSeq.chain}.faa`, label: `chain ${chainSeq.chain} protein`, text: () => `>${stem}_${chainSeq.chain}\n${chainSeq.seq}\n` }] : []}
       />
       <p class="note muted">Structure files open in PyMOL, ChimeraX or molstar.org/viewer.</p>
     {:else if !busy && !ask}

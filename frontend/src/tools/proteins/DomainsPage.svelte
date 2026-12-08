@@ -184,6 +184,7 @@
 
         <ResultActions
           toolId="domains"
+          send={[{ kind: "protein", name: `${stem}.faa`, label: "same protein", text: () => text }]}
           outputs={[
             { label: "Matches (TSV)", filename: `${stem}_domains.tsv`, mime: "text/tab-separated-values", text: () => matchesTsv(report!, true) },
             { label: "Matches (GFF3)", filename: `${stem}_domains.gff3`, mime: "text/plain", text: () => matchesGff(report!, true) },

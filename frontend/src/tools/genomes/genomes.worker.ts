@@ -2,6 +2,7 @@
 import { guessKind, parseSequences, type SeqKind } from "../sequences/dna.ts";
 import { AMR_DB_FILES, MAX_SEQ, MIN_SINGLE, parseAmrReport, parseAragorn, parsePilercr, parseProdigalGff, type Feature, type ProdigalGene, type ProdigalModel } from "./features.ts";
 import { runProgram } from "./wasm.ts";
+import { genesFromFile, sortGenes, type SortResult } from "./startsort.ts";
 import { BLAST_ARGS, blocks, compareGenomes, genesFromGff, genesFromProdigal, startCounts, startMatrix, type Block, type CGenome, type Family, type FamilySummary, type PairSet, type StartMatrix } from "./compare.ts";
 
 type Msg = { id: number; op: string; payload: any };
@@ -238,7 +239,36 @@ async function compare(p: CompareInput, progress: Progress): Promise<CompareResu
   };
 }
 
+export type SortInput = { text: string; genes?: string; table: number };
+
+/** Genes of one genome with their start codons: from a gene file, or found with Prodigal. */
+async function sortStarts(p: SortInput, progress: Progress): Promise<SortResult> {
+  const { records } = parseSequences(p.text);
+  if (!records.length) throw new Error("No DNA sequence found.");
+  for (const r of records) r.seq = r.seq.toUpperCase().replace(/U/g, "T");
+  if (p.genes?.trim()) {
+    progress(0.2, "Reading the gene file");
+    let genes = genesFromFile(p.genes, records, p.table);
+    if (!genes.length) {
+      // A gene file made by BioLoom uses the cleaned sequence names (see plainFasta).
+      const names = plainFasta(p.text).names;
+      const renamed = records.map((rec, i) => ({ ...rec, id: names[i] ?? rec.id }));
+      genes = genesFromFile(p.genes, renamed, p.table);
+      if (genes.length) return sortGenes(genes, renamed, "file");
+    }
+    if (!genes.length) throw new Error("No protein-coding genes in the gene file match this genome. Check that the sequence names are the same in both files.");
+    progress(0.9, "Sorting the genes");
+    return sortGenes(genes, records, "file");
+  }
+  const r = await predict({ text: p.text, table: p.table, meta: false, closed: false, genes: true, trna: false, crispr: false, amr: false }, (f) => progress(f * 0.9, "Finding the genes with Prodigal"));
+  // Prodigal's names are cleaned for the programs; map them back to the records in order.
+  const renamed = records.map((rec, i) => ({ ...rec, id: r.names[i] ?? rec.id }));
+  progress(0.95, "Sorting the genes");
+  return sortGenes(genesFromGff(r.gff, renamed, 0, p.table), renamed, "prodigal");
+}
+
 const ops: Record<string, (payload: any, progress: Progress) => unknown> = {
+  sort: sortStarts,
   summary: (p) => summary(p.text),
   predict,
   compare,

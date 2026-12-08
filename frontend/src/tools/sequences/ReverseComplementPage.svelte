@@ -68,7 +68,7 @@
       <ResultActions
         toolId="reverse-complement"
         outputs={[{ label: "FASTA", filename: `${baseName(name, summary)}_${suffix}.fasta`, text: () => res.fasta }]}
-        open={{ kind: "dna", name: `${baseName(name, summary)}_${suffix}.fasta`, text: () => res.fasta }}
+        open={{ kind: "dna", label: "the result", name: `${baseName(name, summary)}_${suffix}.fasta`, text: () => res.fasta }}
       />
     {/if}
   {/snippet}

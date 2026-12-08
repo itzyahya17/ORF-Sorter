@@ -10,7 +10,13 @@ export type Lane = { id: string; name: string; test: (f: Feature) => boolean; co
 
 const cdsColor = (f: Feature) => (f.kind === "amr" ? KIND_INFO.amr.color : (f as any).partial && (f as any).partial !== "00" ? "#7FB8B3" : KIND_INFO.cds.color);
 
+/** Colours for genes by start codon (Genome map tool). The group is in attrs.group. */
+export const START_COLORS: Record<string, string> = { ATG: "#0E7C74", GTG: "#C9820A", TTG: "#8A5CC2", Other: "#D0533F", Unknown: "#9AA7B2" };
+const startColor = (f: Feature) => START_COLORS[f.attrs.group] ?? START_COLORS.Unknown;
+
 export const LANES: Lane[] = [
+  { id: "sfwd", name: "Genes, forward strand", test: (f) => f.kind === "cds" && f.strand === "+", color: startColor },
+  { id: "srev", name: "Genes, reverse strand", test: (f) => f.kind === "cds" && f.strand === "-", color: startColor },
   { id: "fwd", name: "Genes, forward strand", test: (f) => f.kind === "cds" && f.strand === "+", color: cdsColor },
   { id: "rev", name: "Genes, reverse strand", test: (f) => f.kind === "cds" && f.strand === "-", color: cdsColor },
   { id: "rna", name: "tRNA and tmRNA", test: (f) => f.kind === "trna" || f.kind === "tmrna", color: (f) => KIND_INFO[f.kind].color },

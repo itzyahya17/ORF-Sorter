@@ -36,10 +36,13 @@ test.describe("BioLoom phone layout", () => {
     await expect(page.getByRole("button", { name: "Settings" })).toBeHidden();
   });
 
-  test("ORF Sorter warns before the large download", async ({ page }) => {
+  test("an open tool's menu shows a Back button and related tools", async ({ page }) => {
     await page.goto("/tools/orf-sorter");
-    await expect(page.getByRole("heading", { name: "This download is large" })).toBeVisible();
-    await expect(page.locator('iframe[title="ORF Sorter"]')).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "ORF Sorter" })).toBeVisible();
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(page.getByRole("button", { name: "Back" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Next steps" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   });
 
   test("privacy policy is linked from settings", async ({ page }) => {

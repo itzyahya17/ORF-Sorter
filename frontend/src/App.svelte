@@ -9,8 +9,11 @@
   import Sidebar from "./components/Sidebar.svelte";
   import Walkthrough from "./components/Walkthrough.svelte";
   import { getEnv, startDesktopHeartbeat } from "./lib/desktop";
+  import { handoffTarget } from "./lib/handoff";
+  import { closeTool, keepOpen, openTools } from "./lib/open-tools.svelte";
   import { parsePath, routeTitle, type Route } from "./lib/router";
   import { toolPages } from "./lib/tool-pages";
+  import { getTool } from "./lib/tools";
   import { APP_TOUR_KEY, hasSeen, walkthroughFor } from "./lib/walkthrough";
   let route = $state<Route>(parsePath());
   let menuOpen = $state(false);
@@ -25,6 +28,10 @@
     // Keep the same route object for the same page, so an open tool is not rebuilt (and typed input kept).
     const parsed = parsePath();
     if (routeKey(parsed) !== routeKey(route)) route = parsed;
+    if (route.name === "tool" && route.tool.status === "ready" && toolPages[route.tool.id]) {
+      // A tool that is sent data opens fresh, so it reads the data; otherwise it keeps its state.
+      keepOpen(route.tool.id, handoffTarget() === route.tool.id);
+    }
     document.title = routeTitle(route);
     menuOpen = false;
     const next = walkthroughFor(
@@ -70,7 +77,7 @@
     <span></span><span></span><span></span>
   </button>
 
-  <Sidebar route={route} open={menuOpen} onWalkthrough={openWalkthrough} onClose={() => (menuOpen = false)} />
+  <Sidebar route={route} open={menuOpen} onCloseTool={(id) => closeTool(id)} onWalkthrough={openWalkthrough} onClose={() => (menuOpen = false)} />
 
   <main class:flush={route.name === "tool" && route.tool.status === "ready"}>
     {#if route.name === "home"}
@@ -82,15 +89,7 @@
     {:else if route.name === "privacy"}
       <Privacy />
     {:else if route.name === "tool" && route.tool.status === "ready" && toolPages[route.tool.id]}
-      {#key route.tool.id}
-        {#await toolPages[route.tool.id]()}
-          <p class="boot">Opening {route.tool.name}…</p>
-        {:then mod}
-          <mod.default />
-        {:catch}
-          <p class="boot">{route.tool.name} could not open. Check your connection and reload.</p>
-        {/await}
-      {/key}
+      <!-- The open tool is drawn below with the other open tools. -->
     {:else if route.name === "tool"}
       <ComingSoon tool={route.tool} />
     {:else}
@@ -99,6 +98,18 @@
         <p>That link is not part of BioLoom yet.</p>
       </div>
     {/if}
+    {#each openTools.list as t (t.key)}
+      {@const def = getTool(t.id)}
+      <div class="pane" hidden={!(route.name === "tool" && route.tool.id === t.id)}>
+        {#await toolPages[t.id]()}
+          <p class="boot">Opening {def?.name}…</p>
+        {:then mod}
+          <mod.default />
+        {:catch}
+          <p class="boot">{def?.name} could not open. Check your connection and reload.</p>
+        {/await}
+      </div>
+    {/each}
   </main>
 </div>
 
@@ -108,6 +119,7 @@
   storageKey={tour.key}
   desktop={desktop}
   icon={tour.key !== APP_TOUR_KEY && route.name === "tool" ? route.tool.icon : ""}
+  name={tour.key !== APP_TOUR_KEY && route.name === "tool" ? route.tool.name : "BioLoom"}
   onClose={() => (tourOpen = false)}
 />
 
@@ -130,6 +142,15 @@
     padding: 14px 16px 16px;
     display: flex;
     flex-direction: column;
+  }
+  .pane {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .pane[hidden] {
+    display: none;
   }
   .menu {
     display: none;

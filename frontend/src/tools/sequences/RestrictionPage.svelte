@@ -191,7 +191,7 @@
           <p class="note">The sizes add up to the whole {circular ? "circle" : "sequence"}, {fmt(res.length)} bp. Tick an enzyme in the table to see its working.</p>
         </details>
       {/if}
-      <ResultActions toolId="restriction-sites" outputs={[{ label: "Table (CSV)", filename: `${stem}_restriction_sites.csv`, mime: "text/csv", text: table }]} />
+      <ResultActions toolId="restriction-sites" outputs={[{ label: "Table (CSV)", filename: `${stem}_restriction_sites.csv`, mime: "text/csv", text: table }]} send={[{ kind: "dna", name: `${stem}.fasta`, label: "same sequence", text: () => text }]} />
     {/if}
   {/snippet}
 </SeqTool>

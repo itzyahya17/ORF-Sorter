@@ -33,14 +33,16 @@ test.describe("BioLoom alignment tools", () => {
     await page.getByRole("button", { name: "In this browser" }).click();
     await page.getByRole("button", { name: "Align", exact: true }).click();
     await expect(page.getByRole("region", { name: "Alignment" })).toContainText("GLB5_PETMA");
-    await page.getByLabel("Open the result in another tool").selectOption("tree");
+    await page.getByRole("group", { name: "Next step" }).getByRole("button", { name: /^Tree/ }).click();
     await expect(page).toHaveURL(/\/tools\/tree/);
     await expect(page.getByText("Opened from Multiple align.")).toBeVisible();
     const tree = page.getByRole("img", { name: "Tree" });
     await expect(tree.locator("text", { hasText: "MYG_PHYMC" })).toBeVisible();
-    await page.getByLabel("File to export").selectOption({ label: "PNG picture" });
+    // The alignment stays open in the background, so look only at the visible tool.
+    const shown = page.locator(".pane:not([hidden])");
+    await shown.getByLabel("File to export").selectOption({ label: "PNG picture" });
     const download = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Download" }).click();
+    await shown.getByRole("button", { name: "Download" }).click();
     expect((await download).suggestedFilename()).toMatch(/_tree\.png$/);
   });
 

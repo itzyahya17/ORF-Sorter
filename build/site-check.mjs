@@ -9,13 +9,11 @@ p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
 p.on("pageerror", (e) => errs.push(String(e)));
 await p.addInitScript(() => localStorage.setItem("bioloom-welcome-done", "1"));
 await p.goto(B + "/tools/orf-sorter");
-const load = p.getByRole("button", { name: "Load ORF Sorter" });
-if (await load.isVisible().catch(() => false)) await load.click();
-for (const btn of ["Skip"]) { const s = p.getByRole("button", { name: btn }); if (await s.isVisible().catch(() => false)) await s.click(); }
-const f = p.frameLocator("iframe");
-await f.locator("body").waitFor();
-await p.waitForTimeout(25000);
-console.log("embed text:", (await f.locator("body").innerText()).slice(0, 300).replace(/\s+/g, " "));
+await p.getByRole("button", { name: /Example genome/ }).click();
+await p.getByRole("button", { name: "Sort genes" }).click();
+const genes = p.locator(".tile", { hasText: "Genes" }).locator(".v");
+await genes.waitFor({ timeout: 90000 });
+console.log("ORF Sorter genes:", await genes.innerText());
 await p.screenshot({ path: out + "/orf.png" });
 await p.goto(B + "/tools/gene-predict");
 await p.waitForTimeout(2000);

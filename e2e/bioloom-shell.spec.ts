@@ -14,7 +14,7 @@ test.describe("BioLoom shell", () => {
     await page.goto("/");
     await expect(page).toHaveTitle(/BioLoom/i);
     await expect(page.getByRole("heading", { name: "BioLoom" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /ORF Sorter/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /ORF Sorter/i }).first()).toBeVisible();
     // Every tool is ready since Chat 9b, so no card says "Coming soon".
     await expect(page.getByRole("button", { name: /RNA structure/i })).toBeVisible();
     await expect(page.getByText("Coming soon")).toHaveCount(0);
@@ -30,17 +30,16 @@ test.describe("BioLoom shell", () => {
   test("projects page creates a project", async ({ page }) => {
     await page.goto("/projects");
     await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "+ New project" }).click();
     await page.getByLabel("New project name").fill("Shell test project");
     await page.getByRole("button", { name: "Create" }).click();
     await expect(page.getByRole("button", { name: /Shell test project/i })).toBeVisible();
   });
 
-  test("ORF Sorter tool route embeds legacy app", async ({ page }) => {
+  test("ORF Sorter sorts the example genome by start codon", async ({ page }) => {
     await page.goto("/tools/orf-sorter");
     await expect(page.getByRole("heading", { name: "ORF Sorter" })).toBeVisible();
-    const frame = page.frameLocator('iframe[title="ORF Sorter"]');
-    await expect(frame.getByText(/ORF Sorter|Starting ORF Sorter|Welcome/i).first()).toBeVisible({
-      timeout: 90_000,
-    });
+    await expect(page.locator("iframe")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Sort genes" })).toBeVisible();
   });
 });

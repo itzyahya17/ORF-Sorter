@@ -275,6 +275,7 @@
           ...(plot ? [{ label: "Chart (SVG)", filename: `${stem}_${metric}.svg`, mime: "image/svg+xml", text: chartSvg }] : []),
           ...(multi ? [{ label: "GC per sequence (CSV)", filename: `${stem}_gc_per_sequence.csv`, mime: "text/csv", text: recordsCsv }] : []),
         ]}
+        send={[{ kind: "dna", name: `${stem}.fasta`, label: "same sequence", text: () => text }]}
       />
     {/if}
   {/snippet}

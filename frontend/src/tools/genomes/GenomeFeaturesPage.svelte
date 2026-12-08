@@ -1,9 +1,7 @@
 <script lang="ts">
   import { onDestroy, untrack } from "svelte";
   import { setHandoff } from "../../lib/handoff";
-  import { addFile, ensureDefaultProject, getActiveProjectId } from "../../lib/projects";
   import { navigate } from "../../lib/router";
-  import { ORF_OPEN_KEY } from "../../lib/orf-legacy";
   import { needsMobileDataWarning } from "../../lib/network";
   import { svgToPng } from "../alignment/treedraw";
   import ResultActions from "../sequences/ResultActions.svelte";
@@ -30,11 +28,10 @@
   let text = $state("");
   let name = $state("");
   let summary = $state<InputSummary | null>(null);
-  // What to look for. The page's own kind is always on.
-  let wantGenes = $state(FOCUS === "genes" || FOCUS === "amr");
-  let wantTrna = $state(FOCUS === "genes" || FOCUS === "trna");
-  let wantCrispr = $state(FOCUS === "genes" || FOCUS === "crispr");
-  let wantAmr = $state(FOCUS === "amr");
+  // Each page finds one kind of feature. Resistance also needs the genes, to compare their proteins.
+  const wantGenes = FOCUS === "genes" || FOCUS === "amr";
+  const wantTrna = FOCUS === "trna";
+  const wantCrispr = FOCUS === "crispr";
   let askDownload = $state(false);
   let table = $state(11);
   let meta = $state(false);
@@ -53,7 +50,6 @@
   let map: GenomeMap | undefined = $state();
   let kindFilter = $state("all");
   let page = $state(0);
-  let orfNote = $state("");
 
   const total = $derived(summary?.total || 0);
   const isDna = $derived(!!summary && summary.kind !== "protein" && total > 0);
@@ -81,7 +77,7 @@
     }
   }
 
-  const amrOn = () => focus === "amr" || wantAmr;
+  const amrOn = () => FOCUS === "amr";
 
   async function run(confirmed = false) {
     if (amrOn() && !confirmed && !localStorage.getItem(AMR_FETCHED_KEY) && needsMobileDataWarning()) {
@@ -93,12 +89,11 @@
     progress = 0;
     phase = "Starting";
     error = "";
-    orfNote = "";
     try {
       const r = await runner.run<PredictResult>(
         "predict",
         "predict",
-        { text, table, meta, closed, genes: focus === "genes" || wantGenes, trna: focus === "trna" || wantTrna, crispr: focus === "crispr" || wantCrispr, amr: amrOn() },
+        { text, table, meta, closed, genes: wantGenes, trna: wantTrna, crispr: wantCrispr, amr: amrOn() },
         (f, note) => {
           progress = f;
           if (note) phase = note;
@@ -167,7 +162,7 @@
 
   function sendProtein(tool: string) {
     if (!selected || !pickedProtein) return;
-    setHandoff({ kind: "protein", name: `${selected.seqid}_${pickedGeneId}`, text: `>${selected.seqid}_${pickedGeneId}\n${pickedProtein}\n`, fromTool: TOOL });
+    setHandoff({ kind: "protein", name: `${selected.seqid}_${pickedGeneId}`, text: `>${selected.seqid}_${pickedGeneId}\n${pickedProtein}\n`, fromTool: TOOL, toTool: tool });
     navigate(`/tools/${tool}`);
   }
 
@@ -200,20 +195,36 @@
   const exportMap = () =>
     genomeMapSvg({ features: all.filter((f) => f.seqid === seq), view, width: 1200, lanes, colors: MAP_PRINT, caption: `${seq}: ${bp(view.from)} to ${bp(view.to)}` });
 
-  async function openInOrfSorter() {
-    if (!result) return;
-    orfNote = "Saving the genome and genes to the project…";
-    try {
-      const pid = getActiveProjectId() || (await ensureDefaultProject()).id;
-      const fasta = await runner.run<string>("fasta", "fasta", { text });
-      const a = await addFile(pid, new Blob([fasta], { type: "text/plain" }), `${stem}.fasta`, TOOL);
-      const b = await addFile(pid, new Blob([result.gff], { type: "text/plain" }), `${stem}_prodigal.gff3`, TOOL);
-      sessionStorage.setItem(ORF_OPEN_KEY, JSON.stringify([a.id, b.id]));
-      navigate("/tools/orf-sorter");
-    } catch (e) {
-      orfNote = `Could not save the files: ${e instanceof Error ? e.message : e}`;
-    }
+  /** Proteins of the resistance genes found, for the next tool. */
+  function amrProteins(): string {
+    if (!result) return "";
+    return result.amr
+      .map((f) => {
+        const p = proteinOf.get(f.attrs.gene);
+        return p ? `>${f.attrs.gene}_${f.label.replace(/\s+/g, "_")}\n${p}\n` : "";
+      })
+      .join("");
   }
+
+  /** What the results can pass on: the genome (with the genes as GFF3 for ORF Sorter), then proteins. */
+  const send = $derived(
+    result
+      ? [
+          {
+            kind: "dna" as const,
+            name: `${stem}.fasta`,
+            label: "this genome",
+            text: () => text,
+            extra: () => (result?.ran.genes ? { name: `${stem}_prodigal.gff3`, text: result.gff } : undefined),
+          },
+          ...(FOCUS === "amr" && result.amr.length
+            ? [{ kind: "protein" as const, name: `${stem}_resistance.faa`, label: "resistance proteins", text: amrProteins }]
+            : result.ran.genes && FOCUS === "genes"
+              ? [{ kind: "protein" as const, name: `${stem}_proteins.faa`, label: "all proteins", text: () => result!.proteins }]
+              : []),
+        ]
+      : [],
+  );
 </script>
 
 <SeqTool toolId={TOOL} {busy} {progress} {error} onCancel={cancel}>
@@ -238,13 +249,6 @@
       <label class="check"><input type="checkbox" bind:checked={meta} /> Short or mixed sequences (contigs from many species)</label>
       <label class="check"><input type="checkbox" bind:checked={closed} /> No genes running off the sequence ends</label>
     {/if}
-    <fieldset class="also">
-      <legend>Also find</legend>
-      {#if focus === "trna" || focus === "crispr"}<label class="check"><input type="checkbox" bind:checked={wantGenes} /> Protein-coding genes (Prodigal)</label>{/if}
-      {#if focus !== "trna"}<label class="check"><input type="checkbox" bind:checked={wantTrna} /> tRNA and tmRNA genes (ARAGORN)</label>{/if}
-      {#if focus !== "crispr"}<label class="check"><input type="checkbox" bind:checked={wantCrispr} /> CRISPR arrays (PILER-CR)</label>{/if}
-      {#if focus === "genes"}<label class="check"><input type="checkbox" bind:checked={wantAmr} /> Resistance genes (AMRFinderPlus)</label>{/if}
-    </fieldset>
     {#if short && focus === "genes" && !meta}
       <p class="note">Under {fmt(MIN_SINGLE)} bp, so Prodigal will use its mode for short sequences, which uses ready-made models instead of training on this genome.</p>
     {/if}
@@ -357,17 +361,6 @@
         </div>
       {/if}
 
-      {#if result.ran.genes && focus === "genes"}
-        <div class="panel orf">
-          <div>
-            <h2>Sort these genes by start codon</h2>
-            <p class="note">Opens ORF Sorter with this genome and these genes. No GeneMark file needed.</p>
-          </div>
-          <button type="button" class="btn" onclick={openInOrfSorter}>Open in ORF Sorter</button>
-          {#if orfNote}<p class="note" role="status">{orfNote}</p>{/if}
-        </div>
-      {/if}
-
       <ResultActions
         toolId={TOOL}
         outputs={[
@@ -384,7 +377,7 @@
           { label: "Map picture (SVG)", filename: `${stem}_map.svg`, mime: "image/svg+xml", text: () => exportMap().svg },
           { label: "Map picture (PNG)", filename: `${stem}_map.png`, mime: "image/png", text: () => { const p = exportMap(); return svgToPng(p.svg, 1200, p.height); } },
         ]}
-        open={result.ran.genes ? { kind: "protein", name: `${stem}_proteins.faa`, text: () => result!.proteins } : undefined}
+        {send}
       />
 
       <div class="panel">
@@ -465,20 +458,6 @@
     margin: 4px 0 0;
     padding-left: 20px;
   }
-  .also {
-    border: 0;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .also legend {
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 4px;
-    padding: 0;
-  }
   .phase {
     margin: 0 0 8px;
     font-size: 13px;
@@ -524,16 +503,6 @@
     border-radius: 2px;
     margin-right: 6px;
     vertical-align: -1px;
-  }
-  .orf {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-  }
-  .orf .note {
-    margin: 0;
   }
   .head {
     display: flex;

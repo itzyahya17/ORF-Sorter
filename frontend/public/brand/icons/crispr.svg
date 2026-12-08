@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="CRISPR">
   <title>CRISPR</title>
-  <defs><linearGradient id="bg-crispr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22A355"/><stop offset="1" stop-color="#166534"/></linearGradient></defs>
+  <defs><linearGradient id="bg-crispr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34C26C"/><stop offset="1" stop-color="#178A45"/></linearGradient></defs>
   <rect width="48" height="48" rx="12" fill="url(#bg-crispr)"/>
   <path d="M17 27 L33 9 M31 27 L15 9" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
   <circle cx="15.5" cy="33.5" r="5.5" fill="none" stroke="#FFD15C" stroke-width="4"/>

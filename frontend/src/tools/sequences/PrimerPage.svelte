@@ -228,6 +228,7 @@
               { label: "Pairs (CSV)", filename: `${stem}_primers.csv`, mime: "text/csv", text: pairsCsv },
               { label: "Primers (FASTA)", filename: `${stem}_primers.fasta`, text: pairsFasta },
             ]}
+            send={[{ kind: "dna", name: `${stem}_primers.fasta`, label: "the primers", text: pairsFasta }]}
           />
         {:else}
           <p class="empty">{res.note || "No primer pairs found."}</p>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="RNA">
+  <title>RNA</title>
+  <defs><linearGradient id="bg-section-rna" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C93FD8"/><stop offset="1" stop-color="#86198F"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-section-rna)"/>
+  <circle cx="24" cy="15" r="7" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+  <path d="M19 20 V39 M29 20 V39" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M21.5 27 H26.5" stroke="#FFD15C" stroke-width="3" stroke-linecap="round"/>
+  <path d="M21.5 33.5 H26.5" stroke="#E49FEC" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Eukaryote genes">
   <title>Eukaryote genes</title>
-  <defs><linearGradient id="bg-gene-reader" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22A355"/><stop offset="1" stop-color="#166534"/></linearGradient></defs>
+  <defs><linearGradient id="bg-gene-reader" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34C26C"/><stop offset="1" stop-color="#178A45"/></linearGradient></defs>
   <rect width="48" height="48" rx="12" fill="url(#bg-gene-reader)"/>
-  <path d="M7 30 H41" stroke="#90D1AA" stroke-width="3" stroke-linecap="round"/>
+  <path d="M7 30 H41" stroke="#9AE0B6" stroke-width="3" stroke-linecap="round"/>
   <rect x="8" y="24" width="8" height="12" rx="2.5" fill="#FFFFFF"/>
-  <path d="M16 24 L20 18 L24 24" fill="none" stroke="#CEEBDA" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M16 24 L20 18 L24 24" fill="none" stroke="#D2F2DF" stroke-width="2.5" stroke-linejoin="round"/>
   <rect x="24" y="24" width="7" height="12" rx="2.5" fill="#FFFFFF"/>
-  <path d="M31 24 L34 19 L37 24" fill="none" stroke="#CEEBDA" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M31 24 L34 19 L37 24" fill="none" stroke="#D2F2DF" stroke-width="2.5" stroke-linejoin="round"/>
   <rect x="37" y="24" width="4" height="12" rx="2" fill="#FFFFFF"/>
   <rect x="9" y="8" width="16" height="4" rx="2" fill="#FFD15C"/>
 </svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Genome map">
+  <title>Genome map</title>
+  <defs><linearGradient id="bg-genome-map" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34C26C"/><stop offset="1" stop-color="#178A45"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-genome-map)"/>
+  <circle cx="24" cy="24" r="13" fill="none" stroke="#9AE0B6" stroke-width="3"/>
+  <path d="M24 11 A13 13 0 0 1 36.4 20" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="butt"/>
+  <path d="M35.3 30.5 A13 13 0 0 1 26 36.8" fill="none" stroke="#FFD15C" stroke-width="7"/>
+  <path d="M14 33 A13 13 0 0 1 12.3 18.5" fill="none" stroke="#D2F2DF" stroke-width="7"/>
+</svg>

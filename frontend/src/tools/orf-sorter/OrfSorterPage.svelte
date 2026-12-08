@@ -1,375 +1,293 @@
 <script lang="ts">
-  import { onMount } from "svelte";
-  import {
-    addFile,
-    ensureDefaultProject,
-    formatBytes,
-    getActiveProjectId,
-    listFiles,
-    onProjectsChange,
-    type ProjectFile,
-  } from "../../lib/projects";
-  import { getEnv } from "../../lib/desktop";
-  import { needsMobileDataWarning } from "../../lib/network";
-  import { navigate } from "../../lib/router";
-  import { ORF_EMBED_PATH, ORF_OPEN_KEY } from "../../lib/orf-legacy";
-  import { getFileBlob } from "../../lib/projects";
+  import { onDestroy } from "svelte";
+  import GenesInput from "../genomes/GenesInput.svelte";
+  import { START_COLORS } from "../genomes/map";
+  import { genomeItem, pctOf, proteinItem, upstreamItem } from "../genomes/orfshare";
+  import { createGenomeRunner } from "../genomes/runner";
+  import { sortedGff, START_GROUPS, type SortedGene, type SortResult } from "../genomes/startsort";
+  import ResultActions from "../sequences/ResultActions.svelte";
+  import SeqTool from "../sequences/SeqTool.svelte";
+  import { csv, fmt, PAGE } from "../sequences/util";
 
-  const LOAD_KEY = "bioloom-orf-load";
+  const runner = createGenomeRunner();
+  onDestroy(() => runner.destroy());
 
-  let files = $state<ProjectFile[]>([]);
-  let projectId = $state<string | null>(null);
-  let status = $state("");
-  let panelOpen = $state(true);
-  let iframeReady = $state(false);
-  let gateReady = $state(false);
-  let allowHeavy = $state(false);
-  let frame: HTMLIFrameElement | undefined = $state();
-  /** Set when the project files cannot be listed, for example before a projects folder is chosen. */
-  let filesNote = $state("");
+  let text = $state("");
+  let name = $state("");
+  let result = $state.raw<SortResult | null>(null);
+  let busy = $state(false);
+  let progress = $state(0);
+  let error = $state("");
 
-  /** Files sent by another tool (Gene prediction): analyse them as soon as ORF Sorter is up. */
-  async function sendPending() {
-    // The key stays until ORF Sorter confirms, so a page that is rebuilt before then still gets the files.
-    const raw = sessionStorage.getItem(ORF_OPEN_KEY);
-    if (!raw || !frame?.contentWindow) return;
-    try {
-      const ids = JSON.parse(raw) as string[];
-      const all = await listFiles(projectId || (await ensureDefaultProject()).id);
-      const files = [];
-      for (const id of ids) {
-        const blob = await getFileBlob(id);
-        const meta = all.find((f) => f.id === id);
-        if (blob && meta) files.push({ name: meta.name, text: await blob.text() });
-      }
-      if (!files.length) return;
-      status = `Analysing ${files.map((f) => f.name).join(" and ")}…`;
-      frame.contentWindow.postMessage({ type: "bioloom-analyse", files }, location.origin);
-    } catch (e) {
-      status = `Could not open the files: ${e instanceof Error ? e.message : e}`;
-    }
-  }
+  type Filter = "all" | "ATG" | "GTG" | "TTG" | "Other" | "alt" | "named";
+  let filter = $state<Filter>("alt");
+  let query = $state("");
+  let page = $state(0);
+  let picked = $state.raw<SortedGene | null>(null);
 
-  async function refresh() {
-    try {
-      projectId = getActiveProjectId();
-      if (!projectId) {
-        const p = await ensureDefaultProject();
-        projectId = p.id;
-      }
-      files = projectId ? await listFiles(projectId) : [];
-      filesNote = "";
-    } catch (e) {
-      files = [];
-      filesNote = e instanceof Error ? e.message : String(e);
-    }
-  }
+  const stem = $derived((name || "genome").replace(/\.[^.]+$/, "").replace(/[^\w.-]+/g, "_").slice(0, 60));
+  const genes = $derived(result?.genes ?? []);
+  const known = $derived(genes.filter((g) => g.group !== "Unknown").length);
+  const alt = $derived(result ? result.counts.GTG + result.counts.TTG + result.counts.Other : 0);
+  const named = $derived(genes.filter((g) => g.name && g.group !== "ATG" && g.group !== "Unknown"));
 
-  onMount(() => {
-    const onMessage = (e: MessageEvent) => {
-      if (e.origin !== location.origin || e.data?.type !== "bioloom-received") return;
-      sessionStorage.removeItem(ORF_OPEN_KEY);
-      setTimeout(() => (status = ""), 6000);
-    };
-    window.addEventListener("message", onMessage);
-    const stop = () => window.removeEventListener("message", onMessage);
-    void (async () => {
-      const env = await getEnv();
-      const agreed = sessionStorage.getItem(LOAD_KEY) === "1";
-      allowHeavy = env.desktop || agreed || !needsMobileDataWarning();
-      gateReady = true;
-      if (allowHeavy) await refresh();
-    })();
-    const off = onProjectsChange(() => {
-      if (allowHeavy) void refresh();
+  const shown = $derived.by(() => {
+    const q = query.trim().toLowerCase();
+    return genes.filter((g) => {
+      if (filter === "alt" && !(g.group === "GTG" || g.group === "TTG" || g.group === "Other")) return false;
+      if (filter === "named" && !(g.name && g.group !== "ATG" && g.group !== "Unknown")) return false;
+      if (filter !== "all" && filter !== "alt" && filter !== "named" && g.group !== filter) return false;
+      return !q || g.id.toLowerCase().includes(q) || g.name.toLowerCase().includes(q) || g.product.toLowerCase().includes(q);
     });
-    return () => {
-      off();
-      stop();
-    };
+  });
+  const pages = $derived(Math.max(1, Math.ceil(shown.length / PAGE)));
+  const rows = $derived(shown.slice(page * PAGE, (page + 1) * PAGE));
+  const filterName = $derived(
+    { all: "all genes", ATG: "ATG genes", GTG: "GTG genes", TTG: "TTG genes", Other: "genes with other starts", alt: "alternative start genes", named: "named alternative start genes" }[filter],
+  );
+
+  $effect(() => {
+    void result;
+    picked = null;
+    page = 0;
+    filter = "alt";
   });
 
-  function loadHeavy() {
-    sessionStorage.setItem(LOAD_KEY, "1");
-    allowHeavy = true;
-    void refresh();
+  function setFilter(f: Filter) {
+    filter = f;
+    page = 0;
   }
 
-  async function onSaveToProject(ev: Event) {
-    const input = ev.currentTarget as HTMLInputElement;
-    if (!projectId || !input.files?.length) return;
-    status = "Saving…";
-    try {
-      for (const file of Array.from(input.files)) {
-        await addFile(projectId, file, file.name, "orf-sorter");
-      }
-      status = `Saved ${input.files.length} file${input.files.length === 1 ? "" : "s"} to the project.`;
-      await refresh();
-    } catch (e) {
-      status = e instanceof Error ? e.message : String(e);
-    } finally {
-      input.value = "";
-    }
+  const loc = (g: SortedGene) => `${g.seqid}:${fmt(g.start)}-${fmt(g.end)}`;
+
+  function tableCsv(): string {
+    return csv([
+      ["gene", "name", "product", "sequence", "start", "end", "strand", "start_codon", "group", "stop_codon", "length_bp", "gc_percent", "protein_aa"],
+      ...shown.map((g) => [g.id, g.name, g.product, g.seqid, g.start, g.end, g.strand, g.startCodon, g.group, g.stopCodon, g.length, (g.gc * 100).toFixed(1), g.protein.length]),
+    ]);
   }
+  const proteins = (list: SortedGene[]) => list.filter((g) => g.protein).map((g) => `>${g.id}${g.name ? ` ${g.name}` : ""} start=${g.startCodon || "unknown"}\n${g.protein.replace(/(.{60})/g, "$1\n")}\n`).join("");
+
+  const send = $derived(
+    result
+      ? [
+          ...(picked?.protein ? [proteinItem(`${picked.id}.faa`, `${picked.id} protein`, () => proteins([picked!]))] : [{ ...proteinItem(`${stem}_${filter}.faa`, `proteins of ${filterName}`, () => proteins(shown)), for: ["protein-props", "domains", "signal-peptide"] }]),
+          genomeItem(stem, () => text, result),
+          upstreamItem(stem, shown, filterName),
+        ]
+      : [],
+  );
 </script>
 
-<div class="tool" class:panel-open={panelOpen}>
-  <header>
-    <div>
-      <h1>ORF Sorter</h1>
-      <p>Sort bacterial genes by start codon. No gene file? Find genes first with <a href="/tools/gene-predict" onclick={(e) => { e.preventDefault(); navigate("/tools/gene-predict"); }}>Gene prediction</a>.</p>
-    </div>
-    <div class="actions">
-      <label class="primary">
-        Save to project
-        <input type="file" multiple hidden onchange={onSaveToProject} />
-      </label>
-      <a class="ghost" href={ORF_EMBED_PATH} target="_blank" rel="noopener">Open full page</a>
-      <button type="button" class="ghost" onclick={() => (panelOpen = !panelOpen)}>
-        {panelOpen ? "Hide project files" : "Show project files"}
-      </button>
-    </div>
-  </header>
+<SeqTool toolId="orf-sorter" {busy} {progress} {error} onCancel={() => { runner.cancel(); busy = false; }}>
+  {#snippet controls()}
+    <GenesInput {runner} action="Sort genes" bind:text bind:name bind:result bind:busy bind:progress bind:error />
+  {/snippet}
 
-  {#if status}
-    <p class="status" role="status">{status}</p>
-  {/if}
-
-  <div class="body">
-    {#if !gateReady}
-      <div class="frame-wrap">
-        <div class="boot">
-          <p>Opening ORF Sorter…</p>
-        </div>
-      </div>
-    {:else if !allowHeavy}
-      <div class="warn" role="region" aria-label="Large download">
-        <h2>This download is large</h2>
-        <p>
-          ORF Sorter downloads about 12 MB the first time so the science can run on this device. Later visits reuse the
-          saved copy. On mobile data that can take a while.
-        </p>
-        <div class="warn-actions">
-          <button type="button" class="primary" onclick={loadHeavy}>Load ORF Sorter</button>
-          <button type="button" class="ghost" onclick={() => navigate("/")}>Not now</button>
-        </div>
-      </div>
-    {:else}
-    <div class="frame-wrap">
-      {#if !iframeReady}
-        <div class="boot">
-          <img src="/brand/logos/bioloom-app.svg" width="48" height="48" alt="" />
-          <p>Opening ORF Sorter…</p>
+  {#snippet results()}
+    {#if !result}
+      {#if !busy}
+        <div class="empty-card">
+          <img src="/brand/icons/orf-sorter.svg" width="56" height="56" alt="" />
+          <h2>Sort a genome's genes by start codon</h2>
+          <p>Most bacterial genes start with ATG. Some start with GTG, TTG or another codon. Open a genome on the left (or try the example), then press Sort genes.</p>
+          <ol>
+            <li>Genes come from Prodigal, or from your own gene file (NCBI, GeneMark, Prodigal).</li>
+            <li>See how many genes use each start codon, and list the alternative ones.</li>
+            <li>Go on to start and stop codon numbers, the genome map, a sequence logo or a 3D structure.</li>
+          </ol>
         </div>
       {/if}
-      <iframe
-        bind:this={frame}
-        title="ORF Sorter"
-        src={ORF_EMBED_PATH}
-        onload={() => {
-          iframeReady = true;
-          void sendPending();
-        }}
-      ></iframe>
-    </div>
-    {/if}
+    {:else}
+      <div class="tiles">
+        <div class="tile"><span class="k">Genes</span><span class="v">{fmt(genes.length)}</span></div>
+        <div class="tile"><span class="k">ATG starts</span><span class="v">{pctOf(result.counts.ATG, known)}</span><span class="s">{fmt(result.counts.ATG)} genes</span></div>
+        <div class="tile alt"><span class="k">Alternative starts</span><span class="v">{pctOf(alt, known)}</span><span class="s">{fmt(alt)} genes</span></div>
+        {#if named.length}<div class="tile"><span class="k">Named alternative genes</span><span class="v">{fmt(named.length)}</span></div>{/if}
+      </div>
 
-    {#if panelOpen}
-      <aside class="files" aria-label="Project files">
-        <h2>Project files</h2>
-        <p class="hint">Export from ORF Sorter, then Save to project to keep copies here.</p>
-        {#if filesNote}
-          <p class="empty">{filesNote} <a href="/settings" onclick={(e) => { e.preventDefault(); navigate("/settings"); }}>Open Settings</a></p>
-        {:else if files.length === 0}
-          <p class="empty">No files in the current project yet.</p>
-        {:else}
-          <ul>
-            {#each files as f}
-              <li>
-                <b>{f.name}</b>
-                <span>{formatBytes(f.size)}</span>
-              </li>
-            {/each}
-          </ul>
+      <div class="panel">
+        <h2>Start codons</h2>
+        <div class="bar" role="img" aria-label={START_GROUPS.map((s) => `${s} ${result!.counts[s]}`).join(", ")}>
+          {#each START_GROUPS as s}
+            {#if result.counts[s]}<span style:flex={result.counts[s]} style:background={START_COLORS[s]}></span>{/if}
+          {/each}
+        </div>
+        <div class="legend">
+          {#each START_GROUPS as s}
+            <button type="button" class="lg" class:on={filter === s} onclick={() => setFilter(s)}>
+              <i style:background={START_COLORS[s]}></i><b>{s}</b> {fmt(result.counts[s])} <span class="muted">({pctOf(result.counts[s], known)})</span>
+            </button>
+          {/each}
+          {#if result.counts.Unknown}<span class="note">{result.counts.Unknown === 1 ? "1 gene runs" : `${fmt(result.counts.Unknown)} genes run`} off a sequence end, so their start is not known.</span>{/if}
+        </div>
+      </div>
+
+      <ResultActions
+        toolId="orf-sorter"
+        outputs={[
+          { label: `Table of ${filterName} (CSV)`, filename: `${stem}_${filter}_genes.csv`, mime: "text/csv", text: tableCsv },
+          { label: `Proteins of ${filterName} (FASTA)`, filename: `${stem}_${filter}_proteins.faa`, text: () => proteins(shown) },
+          { label: "All genes (GFF3)", filename: `${stem}_genes.gff3`, text: () => sortedGff(result!) },
+        ]}
+        {send}
+      />
+
+      <div class="panel">
+        <div class="head">
+          <div class="seg" role="group" aria-label="Which genes">
+            <button type="button" aria-pressed={filter === "alt"} onclick={() => setFilter("alt")}>Alternative</button>
+            <button type="button" aria-pressed={filter === "ATG"} onclick={() => setFilter("ATG")}>ATG</button>
+            {#if named.length}<button type="button" aria-pressed={filter === "named"} onclick={() => setFilter("named")}>Named alternative</button>{/if}
+            <button type="button" aria-pressed={filter === "all"} onclick={() => setFilter("all")}>All</button>
+          </div>
+          <label class="search"><span class="sr-only">Find a gene</span><input type="search" placeholder="Find a gene, name or product" bind:value={query} oninput={() => (page = 0)} /></label>
+        </div>
+        <p class="note">{fmt(shown.length)} {filterName}{query ? ` matching "${query}"` : ""}. Tap a gene to pick it for the next step.</p>
+        <div class="scroll-x tablebox">
+          <table class="data">
+            <thead><tr><th>Gene</th><th>Name and product</th><th>Location</th><th>Start</th><th>Stop</th><th class="num">Length</th><th class="num">GC</th></tr></thead>
+            <tbody>
+              {#each rows as g (g.seqid + g.id + g.start)}
+                <tr class="click" class:sel={picked === g} onclick={() => (picked = picked === g ? null : g)}>
+                  <td>{g.id}</td>
+                  <td class="prod">{#if g.name}<b>{g.name}</b> {/if}<span class="muted">{g.product}</span></td>
+                  <td>{loc(g)} ({g.strand})</td>
+                  <td><i class="dot" style:background={START_COLORS[g.group]}></i>{g.startCodon || "?"}</td>
+                  <td>{g.stopCodon}</td>
+                  <td class="num">{fmt(g.length)}</td>
+                  <td class="num">{(g.gc * 100).toFixed(1)}%</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        {#if pages > 1}
+          <div class="pager">
+            <button type="button" class="btn small" disabled={page === 0} onclick={() => page--}>Previous</button>
+            <span class="note">Page {page + 1} of {pages}</span>
+            <button type="button" class="btn small" disabled={page >= pages - 1} onclick={() => page++}>Next</button>
+          </div>
         {/if}
-      </aside>
+      </div>
+      {#if picked}
+        <div class="panel">
+          <h2>{picked.id}{picked.name ? ` (${picked.name})` : ""}</h2>
+          <p class="note">{picked.product || "No product name"} · {loc(picked)} on the {picked.strand === "+" ? "forward" : "reverse"} strand · starts with {picked.startCodon || "an unknown codon"}, ends with {picked.stopCodon} · {fmt(picked.protein.length)} amino acids</p>
+          {#if picked.upstream}<p class="mono up"><span class="muted">{picked.upstream.slice(0, -3)}</span><b>{picked.upstream.slice(-3)}</b></p>{/if}
+          <p class="note">The Next step buttons above now send this gene's protein. Tap the gene again to go back to the list.</p>
+        </div>
+      {/if}
     {/if}
-  </div>
-</div>
+  {/snippet}
+</SeqTool>
 
 <style>
-  .tool {
-    height: 100%;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+  .empty-card {
+    margin: auto;
+    max-width: 520px;
+    text-align: left;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 22px 24px;
   }
-  header {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    align-items: flex-start;
-    flex-wrap: wrap;
+  .empty-card h2 {
+    margin: 10px 0 6px;
+    font-size: 18px;
   }
-  h1 {
-    margin: 0;
-    font-family: var(--disp);
-    font-size: 22px;
-  }
-  header p {
-    margin: 4px 0 0;
+  .empty-card p,
+  .empty-card li {
     color: var(--ink2);
     font-size: 14px;
   }
-  .actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .primary,
-  .ghost {
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-weight: 650;
-    text-decoration: none;
-  }
-  .primary {
-    background: var(--std);
-    color: var(--on-std);
-    border: 0;
-    display: inline-flex;
-    align-items: center;
-  }
-  .ghost {
-    background: var(--panel);
-    border: 1px solid var(--rule);
-    color: inherit;
-    display: inline-flex;
-    align-items: center;
-  }
-  .status {
-    margin: 0;
-    color: var(--std);
-    font-size: 13px;
-  }
-  .body {
-    flex: 1;
-    min-height: 0;
+  .empty-card ol {
+    padding-left: 20px;
+    margin: 8px 0 0;
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 4px;
   }
-  .tool.panel-open .body {
-    grid-template-columns: 1fr minmax(200px, 260px);
+  .tile .s {
+    font-size: 12px;
+    color: var(--ink2);
   }
-  .frame-wrap {
-    position: relative;
-    min-height: 0;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
+  .tile.alt .v {
+    color: var(--alt);
+  }
+  .bar {
+    display: flex;
+    height: 16px;
+    border-radius: 8px;
     overflow: hidden;
-    background: var(--panel);
+    gap: 2px;
   }
-  iframe {
-    width: 100%;
-    height: 100%;
-    min-height: 70vh;
-    border: 0;
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-top: 10px;
+    align-items: center;
+  }
+  .lg {
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 3px 8px;
+    color: var(--ink);
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .lg.on,
+  .lg:hover {
+    border-color: var(--rule);
     background: var(--bg);
   }
-  .boot {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 10px;
-    color: var(--ink2);
-    background: var(--panel);
-    z-index: 1;
+  i {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
   }
-  .files {
-    background: var(--panel);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-    padding: 12px;
-    overflow: auto;
+  .dot {
+    margin-right: 6px;
+    vertical-align: -1px;
   }
-  .files h2 {
-    margin: 0 0 6px;
-    font-size: 14px;
-  }
-  .hint,
-  .empty {
-    color: var(--ink3);
-    font-size: 13px;
-    margin: 0 0 10px;
-  }
-  ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 8px;
-  }
-  li {
-    display: grid;
-    gap: 2px;
-    padding-top: 8px;
-    border-top: 1px solid var(--rule);
-  }
-  li:first-child {
-    border-top: 0;
-    padding-top: 0;
-  }
-  li span {
-    color: var(--ink3);
-    font-size: 12px;
-  }
-
-  .warn {
-    background: var(--panel);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
-    padding: 16px;
-    display: grid;
-    gap: 8px;
-    align-content: start;
-  }
-  .warn h2 {
-    margin: 0;
-    font-size: 16px;
-  }
-  .warn p {
-    margin: 0;
-    color: var(--ink2);
-    font-size: 14px;
-  }
-  .warn-actions {
+  .head {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 4px;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
   }
-
-  @media (max-width: 900px) {
-    .tool.panel-open .body {
-      grid-template-columns: 1fr;
-    }
-    iframe {
-      min-height: 65vh;
-    }
+  .search input {
+    min-width: 220px;
   }
-
-  @media (max-width: 640px) {
-    .actions {
+  .tablebox {
+    max-height: 420px;
+    overflow: auto;
+    margin-top: 6px;
+  }
+  .prod {
+    max-width: 340px;
+  }
+  .pager {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8px;
+  }
+  .up {
+    letter-spacing: 0.06em;
+  }
+  @media (max-width: 600px) {
+    .search,
+    .search input {
       width: 100%;
-    }
-    .actions > * {
-      flex: 1 1 auto;
-      justify-content: center;
-      min-height: 44px;
+      min-width: 0;
     }
   }
 </style>

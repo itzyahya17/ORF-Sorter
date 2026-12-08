@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Genomes">
+  <title>Genomes</title>
+  <defs><linearGradient id="bg-section-genomes" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34C26C"/><stop offset="1" stop-color="#178A45"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-section-genomes)"/>
+  <rect x="8" y="23" width="32" height="2.5" rx="1.25" fill="#9AE0B6"/>
+  <path d="M9 13 H21 L25 17 L21 21 H9 Z" fill="#FFFFFF"/>
+  <path d="M28 13 H35 L39 17 L35 21 H28 Z" fill="#FFD15C"/>
+  <path d="M39 27 H26 L22 31 L26 35 H39 Z" fill="#D2F2DF"/>
+  <path d="M19 27 H13 L9 31 L13 35 H19 Z" fill="#FFFFFF"/>
+</svg>

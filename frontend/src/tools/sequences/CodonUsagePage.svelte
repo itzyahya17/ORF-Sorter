@@ -117,7 +117,7 @@
         </div>
         <p class="note">Rows: First and third base. Columns: Second base. RSCU is 1 when all codons for an amino acid are used equally.</p>
       </div>
-      <ResultActions toolId="codon-usage" outputs={[{ label: "Table (CSV)", filename: `${stem}_codon_usage.csv`, mime: "text/csv", text: table }]} />
+      <ResultActions toolId="codon-usage" outputs={[{ label: "Table (CSV)", filename: `${stem}_codon_usage.csv`, mime: "text/csv", text: table }]} send={[{ kind: "dna", name: `${stem}.fasta`, label: "same sequence", text: () => text }]} />
     {/if}
   {/snippet}
 </SeqTool>

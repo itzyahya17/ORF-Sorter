@@ -11,6 +11,7 @@
     storageKey,
     desktop = false,
     icon = "",
+    name = "BioLoom",
     onClose,
   }: {
     open?: boolean;
@@ -18,6 +19,8 @@
     storageKey: string;
     desktop?: boolean;
     icon?: string;
+    /** What the last button starts: the open tool's name, or BioLoom for the welcome tour. */
+    name?: string;
     onClose: () => void;
   } = $props();
 
@@ -208,7 +211,7 @@
         <span class="grow"></span>
         <button type="button" class="btn" hidden={step === 0} onclick={back}>Back</button>
         <button type="button" class="btn primary" disabled={busy} onclick={next}>
-          {last ? "Start using BioLoom" : step === 0 ? "Let's go" : "Continue"}
+          {last ? `Start using ${name}` : step === 0 ? "Let's go" : "Continue"}
         </button>
       </div>
     </div>

@@ -35,9 +35,16 @@ export function navigate(path: string, replace = false): void {
     window.dispatchEvent(new PopStateEvent("popstate"));
     return;
   }
-  if (replace) history.replaceState({}, "", url);
-  else history.pushState({}, "", url);
+  // inApp marks a page reached from inside BioLoom, so the sidebar's Back button can return to it.
+  if (replace) history.replaceState(history.state, "", url);
+  else history.pushState({ inApp: true }, "", url);
   window.dispatchEvent(new PopStateEvent("popstate"));
+}
+
+/** Back to the page before, or Home when the tool was opened from a link. */
+export function goBack(): void {
+  if (history.state?.inApp) history.back();
+  else navigate("/");
 }
 
 export function routeTitle(route: Route): string {

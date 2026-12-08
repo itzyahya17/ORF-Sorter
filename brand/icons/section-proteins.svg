@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Proteins">
+  <title>Proteins</title>
+  <defs><linearGradient id="bg-section-proteins" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8395F"/><stop offset="1" stop-color="#9F1239"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-section-proteins)"/>
+  <path d="M11 33 L19 17 L28 31 L37 15" fill="none" stroke="#FAD3DC" stroke-width="3.5" stroke-linejoin="round"/>
+  <circle cx="11" cy="33" r="5" fill="#FFFFFF"/>
+  <circle cx="19" cy="17" r="5" fill="#FFFFFF"/>
+  <circle cx="28" cy="31" r="5" fill="#FFD15C"/>
+  <circle cx="37" cy="15" r="5" fill="#FFFFFF"/>
+</svg>

@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" role="img" aria-label="Walkthrough">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Walkthrough">
   <title>Walkthrough</title>
-  <g stroke="#0E7C74" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="12" cy="12" r="8.5"/>
-    <path d="M10 9.5 L10 14.5 L15.5 12 Z" fill="#0E7C74" stroke="none"/>
-  </g>
+  <defs><linearGradient id="bg-walkthrough" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2BB8A8"/><stop offset="1" stop-color="#0E7C74"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-walkthrough)"/>
+  <circle cx="24" cy="24" r="14" fill="#FFFFFF"/>
+  <path d="M20.5 16.5 L32 24 L20.5 31.5 Z" fill="#1A9489"/>
+  <circle cx="35" cy="13" r="3.2" fill="#FFD15C"/>
 </svg>

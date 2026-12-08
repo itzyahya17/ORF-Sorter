@@ -255,7 +255,7 @@
           <ResultActions
             toolId="find-orfs"
             outputs={[{ label: "Protein", filename: `${orfId(selected, i)}.faa`, text: () => toFasta([{ id: orfId(selected!, i), seq: selected!.protein }]) }]}
-            open={{ kind: "protein", name: `${orfId(selected, i)}.faa`, text: () => toFasta([{ id: orfId(selected!, i), seq: selected!.protein }]) }}
+            open={{ kind: "protein", label: "this ORF's protein", name: `${orfId(selected, i)}.faa`, text: () => toFasta([{ id: orfId(selected!, i), seq: selected!.protein }]) }}
           />
         </div>
       {/if}
@@ -302,6 +302,10 @@
             { label: "Proteins (FASTA)", filename: `${stem}_orfs.faa`, text: proteinsFasta },
             { label: "ORF DNA (FASTA)", filename: `${stem}_orfs.fna`, text: dnaFasta },
             { label: "Table (CSV)", filename: `${stem}_orfs.csv`, mime: "text/csv", text: table },
+          ]}
+          send={[
+            { kind: "dna", name: `${stem}_orfs.fna`, label: "ORF DNA", text: dnaFasta },
+            { kind: "protein", name: `${stem}_orfs.faa`, label: "ORF proteins", text: proteinsFasta },
           ]}
         />
       {:else}

@@ -9,11 +9,13 @@
 
   /** Each input box has its own job channel, so two boxes on one page do not cancel each other. */
   let boxes = 0;
+  /** The second sequence of a handoff, kept for the page's second box. */
+  let stash: { name: string; text: string; from: string } | null = null;
 </script>
 
 <script lang="ts">
   import { onMount, untrack } from "svelte";
-  import { takeHandoff } from "../../lib/handoff";
+  import { takeHandoff, type Handoff } from "../../lib/handoff";
   import { formatBytes, getActiveProjectId, getFileBlob, listFiles, ensureDefaultProject, type ProjectFile } from "../../lib/projects";
   import { getTool, type DataKind } from "../../lib/tools";
   import { Cancelled, type Runner } from "./runner";
@@ -29,6 +31,8 @@
     example,
     label = "Sequence",
     compact = false,
+    second = false,
+    onHandoff,
   }: {
     runner: Runner;
     accept?: DataKind[];
@@ -41,6 +45,10 @@
     label?: string;
     /** Shorter text box, for pages with two or more inputs. */
     compact?: boolean;
+    /** The second box on a page: it gets the second sequence a tool passes on. */
+    second?: boolean;
+    /** Called with the whole item when this box opens data from another tool. */
+    onHandoff?: (h: Handoff) => void;
   } = $props();
 
   /** Above this size the text box is replaced by a file card, so the page stays fast. */
@@ -77,8 +85,17 @@
   }
 
   onMount(() => {
+    if (second) {
+      if (stash) setText(stash.text, stash.name, stash.from);
+      stash = null;
+      return;
+    }
     const h = takeHandoff(accept);
-    if (h) setText(h.text, h.name, `Opened from ${getTool(h.fromTool)?.name ?? "another tool"}.`);
+    if (!h) return;
+    const from = `Opened from ${getTool(h.fromTool)?.name ?? (h.fromTool === "projects" ? "Projects" : "another tool")}.`;
+    setText(h.text, h.name, from);
+    stash = h.second ? { ...h.second, from } : null;
+    onHandoff?.(h);
   });
 
   // Text set from outside (an example button on the page) shows in the box too.

@@ -1,17 +1,17 @@
 """
 Make the folder that goes to Cloudflare Pages for a BioLoom release.
 
-  build/site/             The BioLoom site (new Pages project). The built shell from
-                          frontend/dist, plus ORF Sorter's web build at /orf-embed/ and
-                          the files it asks for at the site root, the sample genome,
-                          the product reports and the Windows setup.
+  build/site/             The BioLoom site (Pages project bioloom). The built shell from
+                          frontend/dist, the sample genome, the product reports and the
+                          Windows setup. ORF Sorter is no longer embedded (since 2026-12-08
+                          its parts are BioLoom's own Genomes tools), so web/ is not copied.
 
 orf-sorter.pages.dev stays ORF Sorter's own site (the user's decision, 2026-12-08): it is
 deployed from web/ as before and is not redirected to BioLoom.
 
 Usage, from the repo root:
-  python build/make_site.py                    build the frontend and web/ first
-  python build/make_site.py --no-build         use the current frontend/dist and web/
+  python build/make_site.py                    build the frontend first
+  python build/make_site.py --no-build         use the current frontend/dist
 
 Deploy (asks for a Cloudflare login the first time):
   npx wrangler pages deploy build/site --project-name bioloom --branch main
@@ -19,14 +19,12 @@ Deploy (asks for a Cloudflare login the first time):
 from __future__ import annotations
 
 import argparse
-import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-WEB = ROOT / "web"
 DIST = ROOT / "frontend" / "dist"
 SITE = ROOT / "build" / "site"
 
@@ -34,10 +32,6 @@ SITE = ROOT / "build" / "site"
 MAX_FILE = 25 * 1024 * 1024
 MAX_FILES = 20000
 
-# Files and folders ORF Sorter's page asks for at the site root (see frontend/src/lib/orf-legacy.ts).
-ORF_FILES = ["sw.js", "py-worker.js", "web_glue.py", "orf_sorter.py", "py-packages.json",
-             "structure_map.json", "3Dmol-min.js", "preview.png"]
-ORF_DIRS = ["icons", "core", "api", "desktop"]
 SAMPLE = "NZ_CP154657.1_Mycobacterium_tuberculosis_TDR188.fasta"
 
 SETUP = "BioLoom-Setup.exe"
@@ -50,36 +44,9 @@ def run(cmd: list[str]) -> None:
     subprocess.check_call(cmd, cwd=ROOT, shell=sys.platform == "win32")
 
 
-def orf_headers() -> str:
-    """ORF Sorter's own CSP rules from web/_headers, moved to /orf-embed/ and allowed in a BioLoom frame."""
-    text = (WEB / "_headers").read_text(encoding="utf-8")
-    blocks = re.split(r"\n(?=\S)", text.strip())
-    rules = {b.splitlines()[0].strip(): b.splitlines()[1:] for b in blocks}
-
-    def csp(path: str) -> str:
-        line = next(l for l in rules[path] if "Content-Security-Policy" in l)
-        return line.replace("frame-ancestors 'none'", "frame-ancestors 'self'")
-
-    page = csp("/")
+def extra_headers() -> str:
+    """Cache and CSP rules for files outside the app shell."""
     out = [
-        "",
-        "# ORF Sorter (web build of the desktop app), shown inside BioLoom at /orf-embed/.",
-        "/orf-embed/*",
-        page,
-        "  Cache-Control: no-cache",
-        "/py-worker.js",
-        csp("/py-worker.js"),
-        "  Cache-Control: no-cache",
-        "/sw.js",
-        "  Cache-Control: no-cache",
-        "/py-packages.json",
-        "  Cache-Control: no-cache",
-    ]
-    for d in ("core", "api", "desktop"):
-        out += [f"/{d}/*", "  Cache-Control: no-cache"]
-    out += [
-        "/*.py",
-        "  Cache-Control: no-cache",
         "",
         "# Hashed build files never change.",
         "/assets/*",
@@ -99,15 +66,6 @@ def make_site() -> list[str]:
     if SITE.exists():
         shutil.rmtree(SITE)
     shutil.copytree(DIST, SITE)
-
-    # ORF Sorter: the page at /orf-embed/, its files at the root.
-    (SITE / "orf-embed").mkdir()
-    shutil.copy2(WEB / "index.html", SITE / "orf-embed" / "index.html")
-    for name in ORF_FILES:
-        shutil.copy2(WEB / name, SITE / name)
-    for name in ORF_DIRS:
-        shutil.copytree(WEB / name, SITE / name,
-                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache"))
 
     # The Example genome button in the Genomes tools fetches this file.
     (SITE / "sample_data").mkdir()
@@ -132,8 +90,8 @@ def make_site() -> list[str]:
         warnings.append(f"Missing build/{SETUP}: the Download button will not work until it is built.")
     page.write_text(page.read_text(encoding="utf-8").replace("__SETUP_SIZE__", size), encoding="utf-8")
 
-    # Headers: BioLoom's own, then ORF Sorter's.
-    headers = (DIST / "_headers").read_text(encoding="utf-8").rstrip() + "\n" + orf_headers()
+    # Headers: BioLoom's own, then the extra rules.
+    headers = (DIST / "_headers").read_text(encoding="utf-8").rstrip() + "\n" + extra_headers()
     (SITE / "_headers").write_text(headers, encoding="utf-8")
 
     # Redirects. No "/* /index.html 200" line: Pages already sends unknown paths to
@@ -164,11 +122,10 @@ def check(folder: Path) -> list[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--no-build", action="store_true", help="use the current frontend/dist and web/")
+    ap.add_argument("--no-build", action="store_true", help="use the current frontend/dist")
     args = ap.parse_args()
 
     if not args.no_build:
-        run([sys.executable, "build/build.py"])
         run(["npm", "--prefix", "frontend", "run", "build"])
     if not (DIST / "index.html").is_file():
         print("frontend/dist is missing. Run without --no-build.")

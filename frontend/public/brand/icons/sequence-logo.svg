@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Sequence logo">
+  <title>Sequence logo</title>
+  <defs><linearGradient id="bg-sequence-logo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#3730A3"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-sequence-logo)"/>
+  <path d="M8 40 H40" stroke="#B1B2F8" stroke-width="3" stroke-linecap="round"/>
+  <rect x="9" y="24" width="8" height="12" rx="2" fill="#FFFFFF"/>
+  <rect x="9" y="18" width="8" height="4" rx="1.5" fill="#B1B2F8"/>
+  <rect x="20" y="9" width="8" height="27" rx="2" fill="#FFD15C"/>
+  <rect x="31" y="28" width="8" height="8" rx="2" fill="#DDDDFC"/>
+  <rect x="31" y="21" width="8" height="5" rx="1.5" fill="#FFFFFF"/>
+</svg>

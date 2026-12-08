@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Learn">
+  <title>Learn</title>
+  <defs><linearGradient id="bg-section-learn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6B7A90"/><stop offset="1" stop-color="#334155"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-section-learn)"/>
+  <path d="M24 14 C20 11 14 11 9 12 V36 C14 35 20 35 24 38 Z" fill="#FFFFFF"/>
+  <path d="M24 14 C28 11 34 11 39 12 V36 C34 35 28 35 24 38 Z" fill="#DEE2E7"/>
+  <path d="M31 12 V21 L33.5 19 L36 21 V12 Z" fill="#FFD15C"/>
+</svg>

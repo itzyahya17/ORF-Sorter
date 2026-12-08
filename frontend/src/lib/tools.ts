@@ -17,6 +17,8 @@ export type ToolDef = {
   blurb: string;
   /** Data this tool can open from another tool (see lib/handoff.ts). */
   accepts?: DataKind[];
+  /** Tools that usually come next, offered under the results with the data passed on. */
+  next?: string[];
   /** Well-known tools that do the same job, shown under the tool's name. */
   like?: { name: string; url: string }[];
 };
@@ -74,6 +76,7 @@ export const tools: ToolDef[] = [
     route: "/tools/reverse-complement",
     accepts: ["dna"],
     blurb: "Flip and complement a DNA sequence.",
+    next: ["find-orfs", "translate", "gc-content"],
     like: [{ name: "SMS Reverse Complement", url: "https://www.bioinformatics.org/sms2/rev_comp.html" }],
   },
   {
@@ -85,6 +88,7 @@ export const tools: ToolDef[] = [
     route: "/tools/translate",
     accepts: ["dna"],
     blurb: "All six frames with a genetic code picker.",
+    next: ["protein-props", "blast", "domains", "structure"],
     like: [{ name: "Expasy Translate", url: "https://web.expasy.org/translate/" }],
   },
   {
@@ -96,6 +100,7 @@ export const tools: ToolDef[] = [
     route: "/tools/find-orfs",
     accepts: ["dna"],
     blurb: "Open reading frames in a sequence you paste or open.",
+    next: ["translate", "protein-props", "blast", "domains"],
     like: [{ name: "NCBI ORFfinder", url: "https://www.ncbi.nlm.nih.gov/orffinder/" }],
   },
   {
@@ -107,6 +112,7 @@ export const tools: ToolDef[] = [
     route: "/tools/gc-content",
     accepts: ["dna"],
     blurb: "Overall GC and a sliding window chart.",
+    next: ["find-orfs", "gene-predict"],
     like: [{ name: "EMBOSS geecee", url: "https://www.bioinformatics.nl/cgi-bin/emboss/geecee" }],
   },
   {
@@ -118,6 +124,7 @@ export const tools: ToolDef[] = [
     route: "/tools/codon-usage",
     accepts: ["dna"],
     blurb: "Codon table for one or many coding sequences.",
+    next: ["translate", "gc-content"],
     like: [{ name: "SMS Codon Usage", url: "https://www.bioinformatics.org/sms2/codon_usage.html" }],
   },
   {
@@ -129,6 +136,7 @@ export const tools: ToolDef[] = [
     route: "/tools/restriction-sites",
     accepts: ["dna"],
     blurb: "Common cutters on a sequence map.",
+    next: ["primer-design"],
     like: [{ name: "NEBcutter", url: "https://nc3.neb.com/NEBcutter/" }],
   },
   {
@@ -140,6 +148,7 @@ export const tools: ToolDef[] = [
     route: "/tools/primer-design",
     accepts: ["dna"],
     blurb: "Primers for a region, with Tm and dimer checks.",
+    next: ["blast"],
     like: [{ name: "Primer3", url: "https://primer3.ut.ee/" }, { name: "Primer-BLAST", url: "https://www.ncbi.nlm.nih.gov/tools/primer-blast/" }],
   },
   {
@@ -151,6 +160,7 @@ export const tools: ToolDef[] = [
     route: "/tools/sequence-stats",
     accepts: ["dna", "protein"],
     blurb: "Length, composition and simple summaries.",
+    next: ["gc-content", "find-orfs", "protein-props"],
     like: [{ name: "SMS DNA Stats", url: "https://www.bioinformatics.org/sms2/dna_stats.html" }, { name: "Expasy ProtParam", url: "https://web.expasy.org/protparam/" }],
   },
   {
@@ -162,6 +172,7 @@ export const tools: ToolDef[] = [
     route: "/tools/pairwise-align",
     accepts: ["dna", "protein"],
     blurb: "Global or local alignment of two sequences.",
+    next: ["dot-plot", "multiple-align"],
     like: [{ name: "EMBOSS Needle", url: "https://www.ebi.ac.uk/jdispatcher/psa/emboss_needle" }, { name: "EMBOSS Water", url: "https://www.ebi.ac.uk/jdispatcher/psa/emboss_water" }],
   },
   {
@@ -173,6 +184,7 @@ export const tools: ToolDef[] = [
     route: "/tools/multiple-align",
     accepts: ["dna", "protein", "alignment"],
     blurb: "Clustal Omega, MUSCLE, T-Coffee or a quick aligner in the browser.",
+    next: ["tree", "sequence-logo"],
     like: [{ name: "Clustal Omega", url: "https://www.ebi.ac.uk/jdispatcher/msa/clustalo" }, { name: "MUSCLE", url: "https://www.ebi.ac.uk/jdispatcher/msa/muscle" }, { name: "T-Coffee", url: "https://www.ebi.ac.uk/jdispatcher/msa/tcoffee" }],
   },
   {
@@ -184,6 +196,7 @@ export const tools: ToolDef[] = [
     route: "/tools/blast",
     accepts: ["dna", "protein"],
     blurb: "Search NCBI or EBI databases with your sequence.",
+    next: ["multiple-align", "tree"],
     like: [{ name: "NCBI BLAST", url: "https://blast.ncbi.nlm.nih.gov/Blast.cgi" }],
   },
   {
@@ -206,7 +219,19 @@ export const tools: ToolDef[] = [
     route: "/tools/dot-plot",
     accepts: ["dna", "protein"],
     blurb: "Compare two sequences, or one with itself, as a picture.",
+    next: ["pairwise-align"],
     like: [{ name: "EMBOSS dotmatcher", url: "https://www.bioinformatics.nl/cgi-bin/emboss/dotmatcher" }],
+  },
+  {
+    id: "sequence-logo",
+    name: "Sequence logo",
+    section: "Alignment",
+    icon: "/brand/icons/sequence-logo.svg",
+    status: "ready",
+    route: "/tools/sequence-logo",
+    accepts: ["alignment", "dna", "protein"],
+    blurb: "Which letters are kept at each position of aligned sequences.",
+    like: [{ name: "WebLogo", url: "https://weblogo.threeplusone.com/" }],
   },
   {
     id: "structure",
@@ -217,6 +242,7 @@ export const tools: ToolDef[] = [
     route: "/tools/structure",
     accepts: ["structure", "protein"],
     blurb: "3D structures from PDB, AlphaFold or ESMFold, or your own file.",
+    next: ["protein-props", "domains"],
     like: [{ name: "AlphaFold DB", url: "https://alphafold.ebi.ac.uk/" }, { name: "ESMFold", url: "https://esmatlas.com/resources?action=fold" }, { name: "AlphaFold Server", url: "https://alphafoldserver.com/" }],
   },
   {
@@ -228,6 +254,7 @@ export const tools: ToolDef[] = [
     route: "/tools/protein-props",
     accepts: ["protein"],
     blurb: "Mass, pI, composition and a hydropathy plot.",
+    next: ["domains", "signal-peptide", "structure", "blast"],
     like: [{ name: "Expasy ProtParam", url: "https://web.expasy.org/protparam/" }],
   },
   {
@@ -239,6 +266,7 @@ export const tools: ToolDef[] = [
     route: "/tools/domains",
     accepts: ["protein"],
     blurb: "Domains and families from InterPro, drawn along the protein.",
+    next: ["structure", "signal-peptide"],
     like: [{ name: "InterProScan", url: "https://www.ebi.ac.uk/interpro/search/sequence/" }, { name: "Pfam", url: "https://www.ebi.ac.uk/interpro/entry/pfam/" }, { name: "SMART", url: "https://smart.embl.de/" }, { name: "ScanProsite", url: "https://prosite.expasy.org/scanprosite/" }],
   },
   {
@@ -250,6 +278,7 @@ export const tools: ToolDef[] = [
     route: "/tools/signal-peptide",
     accepts: ["protein"],
     blurb: "Signal peptides and membrane helices, with Phobius.",
+    next: ["domains", "structure"],
     like: [{ name: "Phobius", url: "https://phobius.sbc.su.se/" }, { name: "SignalP", url: "https://services.healthtech.dtu.dk/services/SignalP-6.0/" }],
   },
   {
@@ -259,7 +288,34 @@ export const tools: ToolDef[] = [
     icon: "/brand/icons/orf-sorter.svg",
     status: "ready",
     route: "/tools/orf-sorter",
-    blurb: "Sort genes by start codon and explore structures. Takes Prodigal, GeneMark or NCBI files.",
+    accepts: ["dna"],
+    next: ["start-codons", "genome-map", "sequence-logo", "structure", "protein-props"],
+    blurb: "Sort a genome's genes by start codon: ATG, GTG, TTG and others.",
+    like: [{ name: "ORF Sorter app", url: "https://orf-sorter.pages.dev" }],
+  },
+  {
+    id: "start-codons",
+    name: "Start and stop codons",
+    section: "Genomes",
+    icon: "/brand/icons/start-codons.svg",
+    status: "ready",
+    route: "/tools/start-codons",
+    accepts: ["dna"],
+    next: ["orf-sorter", "genome-map", "sequence-logo"],
+    blurb: "Start and stop codon use, and how ATG and alternative start genes differ.",
+    like: [{ name: "ORF Sorter app", url: "https://orf-sorter.pages.dev" }],
+  },
+  {
+    id: "genome-map",
+    name: "Genome map",
+    section: "Genomes",
+    icon: "/brand/icons/genome-map.svg",
+    status: "ready",
+    route: "/tools/genome-map",
+    accepts: ["dna"],
+    next: ["orf-sorter", "structure", "protein-props"],
+    blurb: "A zoomable map of a genome's genes, coloured by start codon.",
+    like: [{ name: "NCBI Genome Data Viewer", url: "https://www.ncbi.nlm.nih.gov/gdv/" }, { name: "DNA Features Viewer", url: "https://github.com/Edinburgh-Genome-Foundry/DnaFeaturesViewer" }],
   },
   {
     id: "gene-predict",
@@ -270,6 +326,7 @@ export const tools: ToolDef[] = [
     route: "/tools/gene-predict",
     accepts: ["dna"],
     blurb: "Protein-coding genes in a bacterial genome, with Prodigal.",
+    next: ["orf-sorter", "genome-map", "protein-props", "resistance", "trna", "crispr", "compare-genomes"],
     like: [{ name: "Prodigal", url: "https://github.com/hyattpd/Prodigal" }, { name: "GeneMark", url: "http://exon.gatech.edu/GeneMark/" }],
   },
   {
@@ -280,6 +337,7 @@ export const tools: ToolDef[] = [
     status: "ready",
     route: "/tools/gene-reader",
     blurb: "Read and explain GENSCAN or AUGUSTUS output: Genes, exons, introns and proteins.",
+    next: ["protein-props", "domains"],
     like: [{ name: "GENSCAN", url: "http://hollywood.mit.edu/GENSCAN.html" }, { name: "AUGUSTUS", url: "https://bioinf.uni-greifswald.de/augustus/" }],
   },
   {
@@ -291,6 +349,7 @@ export const tools: ToolDef[] = [
     route: "/tools/trna",
     accepts: ["dna"],
     blurb: "tRNA and tmRNA genes, with ARAGORN.",
+    next: ["gene-predict", "crispr"],
     like: [{ name: "ARAGORN", url: "https://www.trna.se/ARAGORN/" }, { name: "tRNAscan-SE", url: "https://lowelab.ucsc.edu/tRNAscan-SE/" }],
   },
   {
@@ -302,6 +361,7 @@ export const tools: ToolDef[] = [
     route: "/tools/crispr",
     accepts: ["dna"],
     blurb: "CRISPR arrays and their repeats, with PILER-CR.",
+    next: ["gene-predict", "trna"],
     like: [{ name: "PILER-CR", url: "https://www.drive5.com/pilercr/" }, { name: "CRISPRCasFinder", url: "https://crisprcas.i2bc.paris-saclay.fr/" }],
   },
   {
@@ -313,6 +373,7 @@ export const tools: ToolDef[] = [
     route: "/tools/resistance",
     accepts: ["dna"],
     blurb: "Known antibiotic resistance genes, with AMRFinderPlus.",
+    next: ["protein-props", "blast"],
     like: [{ name: "AMRFinderPlus", url: "https://github.com/ncbi/amr" }, { name: "CARD RGI", url: "https://card.mcmaster.ca/analyze/rgi" }],
   },
   {
@@ -324,6 +385,7 @@ export const tools: ToolDef[] = [
     route: "/tools/compare-genomes",
     accepts: ["dna"],
     blurb: "Shared and unique genes and start codons of two to six genomes.",
+    next: ["protein-props", "domains"],
     like: [{ name: "Roary", url: "https://sanger-pathogens.github.io/Roary/" }, { name: "OrthoVenn", url: "https://orthovenn3.bioinfotoolkits.net/" }],
   },
   {
@@ -335,6 +397,7 @@ export const tools: ToolDef[] = [
     route: "/tools/rna-structure",
     accepts: ["dna"],
     blurb: "Fold an RNA with ViennaRNA RNAfold and see its structure and pair probabilities.",
+    next: ["blast"],
     like: [{ name: "RNAfold web server", url: "http://rna.tbi.univie.ac.at/cgi-bin/RNAWebSuite/RNAfold.cgi" }, { name: "mfold", url: "http://www.unafold.org/mfold/applications/rna-folding-form.php" }],
   },
   {
@@ -378,6 +441,11 @@ export const tools: ToolDef[] = [
   },
 ];
 
+/** The section's own icon (a tile in the section colour), made by brand/make_icons.py. */
+export function sectionIcon(section: ToolSection): string {
+  return `/brand/icons/section-${section.toLowerCase()}.svg`;
+}
+
 export const SECTION_ORDER: ToolSection[] = [
   "Search",
   "Sequences",
@@ -405,6 +473,22 @@ export function toolFromPath(pathname: string): ToolDef | undefined {
   const m = pathname.match(/^\/tools\/([^/]+)/);
   if (!m) return undefined;
   return getTool(m[1]);
+}
+
+/** The ready tools that usually follow this one. */
+export function nextTools(id: string): ToolDef[] {
+  return (getTool(id)?.next ?? []).map(getTool).filter((t): t is ToolDef => !!t && t.status === "ready");
+}
+
+/** Tools linked to this one, for the sidebar: where it leads, what leads to it, and the rest of its section. */
+export function relatedTools(id: string): { next: ToolDef[]; before: ToolDef[]; section: ToolDef[] } {
+  const me = getTool(id);
+  const next = nextTools(id);
+  const seen = new Set([id, ...next.map((t) => t.id)]);
+  const before = tools.filter((t) => t.status === "ready" && t.next?.includes(id) && !seen.has(t.id));
+  for (const t of before) seen.add(t.id);
+  const section = tools.filter((t) => t.status === "ready" && t.section === me?.section && !seen.has(t.id));
+  return { next, before, section };
 }
 
 export function toolsAccepting(kind: DataKind): ToolDef[] {

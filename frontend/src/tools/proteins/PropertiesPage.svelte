@@ -227,6 +227,7 @@
 
       <ResultActions
         toolId="protein-props"
+        send={[{ kind: "protein", name: `${stem}.faa`, label: "same protein", text: () => text }]}
         outputs={[
           { label: "Properties (CSV)", filename: `${stem}_properties.csv`, mime: "text/csv", text: propsCsv },
           { label: "Composition (CSV)", filename: `${stem}_composition.csv`, mime: "text/csv", text: compCsv },
