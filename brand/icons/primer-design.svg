@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Primer design">
   <title>Primer design</title>
-  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
-  <rect x="8" y="28" width="32" height="8" rx="4" fill="#0E7C74"/>
-  <path d="M10 18 H29" stroke="#D98E0F" stroke-width="5" stroke-linecap="round"/>
-  <path d="M28 11 L38 18 L28 25 Z" fill="#D98E0F" stroke="#D98E0F" stroke-width="2" stroke-linejoin="round"/>
+  <defs><linearGradient id="bg-primer-design" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14A397"/><stop offset="1" stop-color="#0F5E58"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-primer-design)"/>
+  <rect x="8" y="28" width="32" height="8" rx="4" fill="#FFFFFF"/>
+  <path d="M10 18 H29" stroke="#FFD15C" stroke-width="5" stroke-linecap="round"/>
+  <path d="M28 11 L38 18 L28 25 Z" fill="#FFD15C" stroke="#FFD15C" stroke-width="2" stroke-linejoin="round"/>
 </svg>

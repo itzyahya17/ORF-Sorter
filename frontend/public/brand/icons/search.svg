@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Search">
   <title>Search</title>
-  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
-  <circle cx="21" cy="21" r="9.5" fill="none" stroke="#0E7C74" stroke-width="5"/>
-  <path d="M28.5 28.5 L37 37" stroke="#D98E0F" stroke-width="5.5" stroke-linecap="round"/>
+  <defs><linearGradient id="bg-search" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1E40AF"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-search)"/>
+  <circle cx="21" cy="21" r="9.5" fill="none" stroke="#FFFFFF" stroke-width="5"/>
+  <path d="M28.5 28.5 L37 37" stroke="#FFD15C" stroke-width="5.5" stroke-linecap="round"/>
 </svg>

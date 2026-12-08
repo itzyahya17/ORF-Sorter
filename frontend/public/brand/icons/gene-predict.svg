@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Gene prediction">
   <title>Gene prediction</title>
-  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
-  <path d="M7 28 H41" stroke="#9FD3CB" stroke-width="3.5" stroke-linecap="round"/>
-  <rect x="9" y="22" width="9" height="12" rx="2.5" fill="#0E7C74"/>
-  <rect x="22" y="22" width="6" height="12" rx="2.5" fill="#0E7C74"/>
-  <rect x="32" y="22" width="8" height="12" rx="2.5" fill="#0E7C74"/>
-  <path d="M9 14 H19 M16 10 L20 14 L16 18" fill="none" stroke="#D98E0F" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs><linearGradient id="bg-gene-predict" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22A355"/><stop offset="1" stop-color="#166534"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-gene-predict)"/>
+  <path d="M7 28 H41" stroke="#90D1AA" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="9" y="22" width="9" height="12" rx="2.5" fill="#FFFFFF"/>
+  <rect x="22" y="22" width="6" height="12" rx="2.5" fill="#FFFFFF"/>
+  <rect x="32" y="22" width="8" height="12" rx="2.5" fill="#FFFFFF"/>
+  <path d="M9 14 H19 M16 10 L20 14 L16 18" fill="none" stroke="#FFD15C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

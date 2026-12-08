@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Compare genomes">
   <title>Compare genomes</title>
-  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
-  <path d="M14 18 H21 L34 30 H27 Z" fill="#D98E0F" fill-opacity="0.8"/>
-  <rect x="8" y="11" width="32" height="7" rx="3.5" fill="#0E7C74"/>
-  <rect x="8" y="30" width="32" height="7" rx="3.5" fill="#085E57"/>
+  <defs><linearGradient id="bg-compare-genomes" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22A355"/><stop offset="1" stop-color="#166534"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-compare-genomes)"/>
+  <path d="M14 18 H21 L34 30 H27 Z" fill="#FFD15C" fill-opacity="0.8"/>
+  <rect x="8" y="11" width="32" height="7" rx="3.5" fill="#FFFFFF"/>
+  <rect x="8" y="30" width="32" height="7" rx="3.5" fill="#CEEBDA"/>
 </svg>

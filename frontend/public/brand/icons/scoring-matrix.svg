@@ -1,13 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Scoring matrices">
   <title>Scoring matrices</title>
-  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
-  <rect x="9" y="9" width="8" height="8" rx="2" fill="#D98E0F"/>
-  <rect x="20" y="9" width="8" height="8" rx="2" fill="#9FD3CB"/>
-  <rect x="31" y="9" width="8" height="8" rx="2" fill="#0E7C74"/>
-  <rect x="9" y="20" width="8" height="8" rx="2" fill="#9FD3CB"/>
-  <rect x="20" y="20" width="8" height="8" rx="2" fill="#D98E0F"/>
-  <rect x="31" y="20" width="8" height="8" rx="2" fill="#9FD3CB"/>
-  <rect x="9" y="31" width="8" height="8" rx="2" fill="#0E7C74"/>
-  <rect x="20" y="31" width="8" height="8" rx="2" fill="#9FD3CB"/>
-  <rect x="31" y="31" width="8" height="8" rx="2" fill="#D98E0F"/>
+  <defs><linearGradient id="bg-scoring-matrix" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6B7A90"/><stop offset="1" stop-color="#334155"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-scoring-matrix)"/>
+  <rect x="9" y="9" width="8" height="8" rx="2" fill="#FFD15C"/>
+  <rect x="20" y="9" width="8" height="8" rx="2" fill="#B5BCC8"/>
+  <rect x="31" y="9" width="8" height="8" rx="2" fill="#FFFFFF"/>
+  <rect x="9" y="20" width="8" height="8" rx="2" fill="#B5BCC8"/>
+  <rect x="20" y="20" width="8" height="8" rx="2" fill="#FFD15C"/>
+  <rect x="31" y="20" width="8" height="8" rx="2" fill="#B5BCC8"/>
+  <rect x="9" y="31" width="8" height="8" rx="2" fill="#FFFFFF"/>
+  <rect x="20" y="31" width="8" height="8" rx="2" fill="#B5BCC8"/>
+  <rect x="31" y="31" width="8" height="8" rx="2" fill="#FFD15C"/>
 </svg>

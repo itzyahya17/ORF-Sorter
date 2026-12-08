@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="tRNA">
   <title>tRNA</title>
-  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
-  <circle cx="13" cy="20" r="5.5" fill="none" stroke="#0E7C74" stroke-width="4"/>
-  <circle cx="24" cy="11" r="5.5" fill="none" stroke="#0E7C74" stroke-width="4"/>
-  <circle cx="35" cy="20" r="5.5" fill="none" stroke="#0E7C74" stroke-width="4"/>
-  <path d="M18.5 22 L24 26 L29.5 22 M24 26 V33" fill="none" stroke="#0E7C74" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="24" cy="38" r="4.5" fill="#D98E0F"/>
+  <defs><linearGradient id="bg-trna" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22A355"/><stop offset="1" stop-color="#166534"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-trna)"/>
+  <circle cx="13" cy="20" r="5.5" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+  <circle cx="24" cy="11" r="5.5" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+  <circle cx="35" cy="20" r="5.5" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+  <path d="M18.5 22 L24 26 L29.5 22 M24 26 V33" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="24" cy="38" r="4.5" fill="#FFD15C"/>
 </svg>

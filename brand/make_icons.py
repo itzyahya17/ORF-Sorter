@@ -12,21 +12,57 @@ ROOT = Path(__file__).resolve().parents[1]
 ICONS = ROOT / "brand" / "icons"
 COPY = ROOT / "frontend" / "public" / "brand" / "icons"
 
-TILE = "#E3F4F1"
-T = "#0E7C74"  # teal: the main shape
-D = "#085E57"  # deep teal: a second teal tone
-A = "#D98E0F"  # amber: one cue per icon
-SOFT = "#9FD3CB"  # pale teal for background parts
+# Glyphs are written with placeholders; tile() swaps in the colours of the tool's section.
+T = "@T@"  # main shape: white
+D = "@D@"  # second tone: white with a little of the section colour
+SOFT = "@S@"  # background parts: a pale tint of the section colour
+A = "@A@"  # gold: one cue per icon
+TILE = "@CUT@"  # cut-outs inside a shape: the dark end of the tile
+
+GOLD = "#FFD15C"
+
+# Section: (top colour, bottom colour) of the tile gradient.
+SECTIONS: dict[str, tuple[str, str]] = {
+    "Search": ("#3B82F6", "#1E40AF"),
+    "Sequences": ("#14A397", "#0F5E58"),
+    "Alignment": ("#6366F1", "#3730A3"),
+    "Proteins": ("#E8395F", "#9F1239"),
+    "Genomes": ("#22A355", "#166534"),
+    "RNA": ("#C93FD8", "#86198F"),
+    "Learn": ("#6B7A90", "#334155"),
+}
+
+TOOL_SECTION = {
+    "search": "Search", "ncbi-databases": "Search", "pubmed": "Search", "species-genomes": "Search",
+    "reverse-complement": "Sequences", "translate": "Sequences", "find-orfs": "Sequences",
+    "gc-content": "Sequences", "codon-usage": "Sequences", "restriction-sites": "Sequences",
+    "primer-design": "Sequences", "sequence-stats": "Sequences",
+    "pairwise-align": "Alignment", "multiple-align": "Alignment", "blast": "Alignment",
+    "tree": "Alignment", "dot-plot": "Alignment",
+    "structure": "Proteins", "protein-props": "Proteins", "domains": "Proteins", "signal-peptide": "Proteins",
+    "gene-predict": "Genomes", "gene-reader": "Genomes", "trna": "Genomes", "crispr": "Genomes",
+    "resistance": "Genomes", "compare-genomes": "Genomes",
+    "rna-structure": "RNA", "ncrna": "RNA",
+    "scoring-matrix": "Learn", "align-algorithms": "Learn", "guides": "Learn",
+}
+
+
+def mix(a: str, b: str, t: float) -> str:
+    """Blend colour a towards colour b by t (0 to 1)."""
+    pa = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
+    pb = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x + (y - x) * t):02X}" for x, y in zip(pa, pb))
+
 
 STYLE = """# BioLoom tool icon style
 
 Made by `brand/make_icons.py`. Edit the glyphs there, not the SVG files.
 
-- Canvas: 48x48, a rounded tile (rx 12) in pale mint `#E3F4F1`.
+- Canvas: 48x48, a rounded tile (rx 12) filled with a soft top to bottom gradient in the colour of the tool's section.
+- Section colours: Search blue, Sequences teal, Alignment indigo, Proteins rose, Genomes green, RNA magenta, Learn slate.
 - One bold picture per tool, about 30 px across, drawn with fills or 4 to 5 px strokes.
-- Colours: teal `#0E7C74` for the main shape, deep teal `#085E57` or pale teal `#9FD3CB` for a second part,
-  amber `#D98E0F` for one cue.
-- ORF Sorter, the flagship tool, uses a solid teal tile like the app logo.
+- The picture is white, with a pale tint of the section colour for a second part and gold `#FFD15C` for one cue.
+- ORF Sorter, the flagship tool, keeps its own solid teal tile like the app logo.
 - Shown at 34 px on cards and page headers; must still read at 18 px.
 - No letters inside icons.
 """
@@ -192,7 +228,25 @@ GLYPHS: dict[str, tuple[str, str]] = {
 }
 
 
-def tile(label: str, body: str, bg: str = TILE) -> str:
+def tile(name: str, label: str, body: str) -> str:
+    top, bottom = SECTIONS[TOOL_SECTION[name]]
+    colours = {"@T@": "#FFFFFF", "@D@": mix("#FFFFFF", top, 0.22), "@S@": mix("#FFFFFF", top, 0.5),
+               "@A@": GOLD, "@CUT@": mix(top, bottom, 0.6)}
+    for key, value in colours.items():
+        body = body.replace(key, value)
+    gid = f"bg-{name}"
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="{label}">\n'
+        f"  <title>{label}</title>\n"
+        f'  <defs><linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0" stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient></defs>\n'
+        f'  <rect width="48" height="48" rx="12" fill="url(#{gid})"/>\n'
+        + "".join(f"  {line}\n" for line in body.strip().splitlines())
+        + "</svg>\n"
+    )
+
+
+def plain_tile(label: str, body: str, bg: str) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="{label}">\n'
         f"  <title>{label}</title>\n"
@@ -208,12 +262,12 @@ def orf_sorter() -> str:
 <circle cx="24" cy="24" r="11.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="7"/>
 <path d="M24 12.5 A11.5 11.5 0 0 1 33.3 30.8" fill="none" stroke="#FFFFFF" stroke-width="7"/>
 <path d="M33.3 30.8 A11.5 11.5 0 0 1 20.4 34.9" fill="none" stroke="#F2B53B" stroke-width="7"/>"""
-    return tile("ORF Sorter", body, bg=T)
+    return plain_tile("ORF Sorter", body, bg="#0E7C74")
 
 
 def main() -> None:
     ICONS.mkdir(parents=True, exist_ok=True)
-    out = {name: tile(label, body) for name, (label, body) in GLYPHS.items()}
+    out = {name: tile(name, label, body) for name, (label, body) in GLYPHS.items()}
     out["orf-sorter"] = orf_sorter()
     for name, text in out.items():
         (ICONS / f"{name}.svg").write_text(text, encoding="utf-8", newline="\n")

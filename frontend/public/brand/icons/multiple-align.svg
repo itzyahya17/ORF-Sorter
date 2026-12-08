@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Multiple align">
   <title>Multiple align</title>
-  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
-  <rect x="20" y="8" width="9" height="32" rx="3.5" fill="#D98E0F" fill-opacity="0.35"/>
-  <rect x="8" y="11" width="32" height="6" rx="3" fill="#0E7C74"/>
-  <rect x="13" y="21" width="27" height="6" rx="3" fill="#085E57"/>
-  <rect x="8" y="31" width="25" height="6" rx="3" fill="#0E7C74"/>
+  <defs><linearGradient id="bg-multiple-align" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#3730A3"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-multiple-align)"/>
+  <rect x="20" y="8" width="9" height="32" rx="3.5" fill="#FFD15C" fill-opacity="0.35"/>
+  <rect x="8" y="11" width="32" height="6" rx="3" fill="#FFFFFF"/>
+  <rect x="13" y="21" width="27" height="6" rx="3" fill="#DDDDFC"/>
+  <rect x="8" y="31" width="25" height="6" rx="3" fill="#FFFFFF"/>
 </svg>

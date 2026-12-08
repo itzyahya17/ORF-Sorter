@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Find ORFs">
   <title>Find ORFs</title>
-  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
-  <rect x="8" y="21" width="32" height="6" rx="3" fill="#9FD3CB"/>
-  <rect x="13" y="19" width="22" height="10" rx="3" fill="#0E7C74"/>
-  <rect x="10" y="14" width="5.5" height="20" rx="2.5" fill="#D98E0F"/>
-  <rect x="33" y="14" width="5.5" height="20" rx="2.5" fill="#085E57"/>
+  <defs><linearGradient id="bg-find-orfs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14A397"/><stop offset="1" stop-color="#0F5E58"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-find-orfs)"/>
+  <rect x="8" y="21" width="32" height="6" rx="3" fill="#8AD1CB"/>
+  <rect x="13" y="19" width="22" height="10" rx="3" fill="#FFFFFF"/>
+  <rect x="10" y="14" width="5.5" height="20" rx="2.5" fill="#FFD15C"/>
+  <rect x="33" y="14" width="5.5" height="20" rx="2.5" fill="#CBEBE8"/>
 </svg>

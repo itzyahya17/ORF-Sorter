@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Sequence stats">
   <title>Sequence stats</title>
-  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
-  <circle cx="24" cy="24" r="14" fill="#0E7C74"/>
-  <path d="M24 24 L24 10 A14 14 0 0 1 37.3 19.7 Z" fill="#D98E0F"/>
-  <path d="M24 24 L37.3 19.7 A14 14 0 0 1 33.9 33.9 Z" fill="#9FD3CB"/>
+  <defs><linearGradient id="bg-sequence-stats" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14A397"/><stop offset="1" stop-color="#0F5E58"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-sequence-stats)"/>
+  <circle cx="24" cy="24" r="14" fill="#FFFFFF"/>
+  <path d="M24 24 L24 10 A14 14 0 0 1 37.3 19.7 Z" fill="#FFD15C"/>
+  <path d="M24 24 L37.3 19.7 A14 14 0 0 1 33.9 33.9 Z" fill="#8AD1CB"/>
 </svg>

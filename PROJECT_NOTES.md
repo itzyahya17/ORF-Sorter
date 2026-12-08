@@ -4,7 +4,7 @@ Read this first before changing anything.
 
 ## Progress
 
-- Current chat step: Chat 9b in progress (all 4 parts done; the coverage table is below). Next: new icons, then Chat 10. After Chat 9b: new icons, asked by the user on 2026-12-08 (each section gets its own background colour, like the ORF Sorter logo, with a clear glyph on top that stands out; one style for all). The signed Play bundle `android/BioLoom.aab` is built (1.1 MB, version 1.0.0, code 1). The user accepted the Android SDK licence on 2026-12-07.
+- Current chat step: Chat 9b done (coverage table below), and the new tool icons are done. Next: Chat 10. New icons (asked by the user on 2026-12-08): each section has its own tile colour with a soft gradient (Search blue, Sequences teal, Alignment indigo, Proteins rose, Genomes green, RNA magenta, Learn slate) and a white picture with one gold cue on top. RNA is magenta, not orange, so the gold cue stands out on every tile. Checked on the contact sheet and on Home in light and dark mode. The signed Play bundle `android/BioLoom.aab` is built (1.1 MB, version 1.0.0, code 1). The user accepted the Android SDK licence on 2026-12-07.
 - Done: Chat 0, Chat 1, Chat 1b, Chat 2 (shell), Chat 3 (Windows desktop app and installer), Chat 3b (mobile + Play prep), Chat 4 (Search), Chat 5 (Sequences), Chat 6 (Alignment), Chat 7 (Proteins), Chat 8 (Genomes: gene prediction, tRNA, CRISPR, resistance), Chat 9 (Compare genomes).
 - Chat order ahead: **9b** → 10…12.
 - Chat 9b part 4 (smaller items):
@@ -154,7 +154,7 @@ Read this first before changing anything.
 - Colours: teal `#0E7C74`, amber `#C9820A`, sidebar `#0F3B39` (same family as ORF Sorter).
 - Logo (chosen by the user on 2026-12-08): "Bloom", six white and mint petals around an amber centre on a teal `#0E7C74` tile, flat and bold like the ORF Sorter icon. `python brand/make_logo.py` writes the SVG masters (`bioloom-app.svg`, `bioloom-app-small.svg` for 16 to 32 px, `bioloom.svg` flower only for light backgrounds, `bioloom-maskable.svg` for Android) and renders every PNG (16 to 1024), `favicon.png`, `favicon.ico`, `bioloom.ico` and `app/icons/bioloom.ico` with Chromium (`brand/render_svg.mjs`). Then run `python play/make_graphics.py` (Play feature graphic) and `python build/make_installer_art.py` (installer bitmaps).
 - The Android app bundle still has the old icon until `android/BioLoom.aab` is rebuilt, which needs the new icons online first (bubblewrap reads `iconUrl` from the deployed site).
-- Tool icons: small tiles (48 viewBox, pale mint tile, one bold teal picture with one amber cue), made by `python brand/make_icons.py`. ORF Sorter keeps a solid teal tile with its ring. Shown at 34 px on cards and tool headers, 64 px in walkthroughs. Check them with `node brand/icon_sheet.mjs brand/icons out.png`. See `brand/icons/ICON_STYLE.md`.
+- Tool icons: small tiles (48 viewBox, a gradient tile in the section colour, one bold white picture with a pale tint for second parts and one gold `#FFD15C` cue), made by `python brand/make_icons.py`. Section colours are in `SECTIONS` and the tool to section map in `TOOL_SECTION` there; a new tool must be added to both GLYPHS and TOOL_SECTION. ORF Sorter keeps a solid teal tile with its ring. Shown at 34 px on cards and tool headers, 64 px in walkthroughs. Check them with `node brand/icon_sheet.mjs brand/icons out.png`. See `brand/icons/ICON_STYLE.md`.
 - Sidebar icons (home, projects, settings, walkthrough) and coming-soon stay thin line icons from `python brand/make_brand.py`.
 
 ## What it is

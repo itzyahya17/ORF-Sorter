@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Reading results">
   <title>Reading results</title>
-  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
-  <path d="M24 14 C19 10 13 10 8 11 V36 C13 35 19 35 24 39 Z" fill="#0E7C74"/>
-  <path d="M24 14 C29 10 35 10 40 11 V36 C35 35 29 35 24 39 Z" fill="#085E57"/>
-  <path d="M29 10.5 V20 L32 17.5 L35 20 V10.2" fill="#D98E0F"/>
+  <defs><linearGradient id="bg-guides" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6B7A90"/><stop offset="1" stop-color="#334155"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-guides)"/>
+  <path d="M24 14 C19 10 13 10 8 11 V36 C13 35 19 35 24 39 Z" fill="#FFFFFF"/>
+  <path d="M24 14 C29 10 35 10 40 11 V36 C35 35 29 35 24 39 Z" fill="#DEE2E7"/>
+  <path d="M29 10.5 V20 L32 17.5 L35 20 V10.2" fill="#FFD15C"/>
 </svg>

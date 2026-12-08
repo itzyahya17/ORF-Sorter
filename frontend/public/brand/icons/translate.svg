@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Translate">
   <title>Translate</title>
-  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
-  <rect x="8" y="9" width="9" height="9" rx="2.5" fill="#0E7C74"/>
-  <rect x="19.5" y="9" width="9" height="9" rx="2.5" fill="#085E57"/>
-  <rect x="31" y="9" width="9" height="9" rx="2.5" fill="#0E7C74"/>
-  <path d="M24 22 V29" stroke="#9FD3CB" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="24" cy="35" r="5.5" fill="#D98E0F"/>
+  <defs><linearGradient id="bg-translate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14A397"/><stop offset="1" stop-color="#0F5E58"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-translate)"/>
+  <rect x="8" y="9" width="9" height="9" rx="2.5" fill="#FFFFFF"/>
+  <rect x="19.5" y="9" width="9" height="9" rx="2.5" fill="#CBEBE8"/>
+  <rect x="31" y="9" width="9" height="9" rx="2.5" fill="#FFFFFF"/>
+  <path d="M24 22 V29" stroke="#8AD1CB" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="24" cy="35" r="5.5" fill="#FFD15C"/>
 </svg>

@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Species genomes">
   <title>Species genomes</title>
-  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
-  <path d="M15 9 C15 18 22 20 22 24 C22 28 15 30 15 39" fill="none" stroke="#0E7C74" stroke-width="7" stroke-linecap="round"/>
-  <path d="M33 9 C33 18 26 20 26 24 C26 28 33 30 33 39" fill="none" stroke="#085E57" stroke-width="7" stroke-linecap="round"/>
-  <circle cx="24" cy="24" r="3.5" fill="#D98E0F"/>
+  <defs><linearGradient id="bg-species-genomes" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1E40AF"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-species-genomes)"/>
+  <path d="M15 9 C15 18 22 20 22 24 C22 28 15 30 15 39" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+  <path d="M33 9 C33 18 26 20 26 24 C26 28 33 30 33 39" fill="none" stroke="#D4E4FD" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="24" cy="24" r="3.5" fill="#FFD15C"/>
 </svg>

@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Dot plots">
   <title>Dot plots</title>
-  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
-  <path d="M11 9 V37 H39" fill="none" stroke="#0E7C74" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="17" cy="31" r="3" fill="#D98E0F"/>
-  <circle cx="23" cy="25" r="3" fill="#D98E0F"/>
-  <circle cx="29" cy="19" r="3" fill="#D98E0F"/>
-  <circle cx="35" cy="13" r="3" fill="#D98E0F"/>
-  <circle cx="31" cy="30" r="2.5" fill="#9FD3CB"/>
-  <circle cx="19" cy="15" r="2.5" fill="#9FD3CB"/>
+  <defs><linearGradient id="bg-dot-plot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#3730A3"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-dot-plot)"/>
+  <path d="M11 9 V37 H39" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="17" cy="31" r="3" fill="#FFD15C"/>
+  <circle cx="23" cy="25" r="3" fill="#FFD15C"/>
+  <circle cx="29" cy="19" r="3" fill="#FFD15C"/>
+  <circle cx="35" cy="13" r="3" fill="#FFD15C"/>
+  <circle cx="31" cy="30" r="2.5" fill="#B1B2F8"/>
+  <circle cx="19" cy="15" r="2.5" fill="#B1B2F8"/>
 </svg>

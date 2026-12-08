@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Tree">
   <title>Tree</title>
-  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
-  <path d="M9 24 H18 M18 13 V35 M18 13 H31 M18 35 H25 M25 29 V40 M25 29 H34 M25 40 H34" fill="none" stroke="#0E7C74" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="34" cy="13" r="4.5" fill="#D98E0F"/>
+  <defs><linearGradient id="bg-tree" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#3730A3"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-tree)"/>
+  <path d="M9 24 H18 M18 13 V35 M18 13 H31 M18 35 H25 M25 29 V40 M25 29 H34 M25 40 H34" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="34" cy="13" r="4.5" fill="#FFD15C"/>
 </svg>

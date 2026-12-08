@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Alignment algorithms">
   <title>Alignment algorithms</title>
-  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
-  <path d="M9 9 H39 V39 H9 Z M19 9 V39 M29 9 V39 M9 19 H39 M9 29 H39" fill="none" stroke="#9FD3CB" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M14 14 L24 24 H34 V34" fill="none" stroke="#0E7C74" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="34" cy="34" r="4.5" fill="#D98E0F"/>
+  <defs><linearGradient id="bg-align-algorithms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6B7A90"/><stop offset="1" stop-color="#334155"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-align-algorithms)"/>
+  <path d="M9 9 H39 V39 H9 Z M19 9 V39 M29 9 V39 M9 19 H39 M9 29 H39" fill="none" stroke="#B5BCC8" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M14 14 L24 24 H34 V34" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="34" cy="34" r="4.5" fill="#FFD15C"/>
 </svg>

@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Restriction sites">
   <title>Restriction sites</title>
-  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
-  <rect x="7" y="16" width="16" height="9" rx="3" fill="#0E7C74"/>
-  <rect x="25" y="23" width="16" height="9" rx="3" fill="#0E7C74"/>
-  <rect x="7" y="27" width="12" height="5" rx="2.5" fill="#9FD3CB"/>
-  <rect x="29" y="16" width="12" height="5" rx="2.5" fill="#9FD3CB"/>
-  <path d="M24 9 V39" stroke="#D98E0F" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="4 4"/>
+  <defs><linearGradient id="bg-restriction-sites" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14A397"/><stop offset="1" stop-color="#0F5E58"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-restriction-sites)"/>
+  <rect x="7" y="16" width="16" height="9" rx="3" fill="#FFFFFF"/>
+  <rect x="25" y="23" width="16" height="9" rx="3" fill="#FFFFFF"/>
+  <rect x="7" y="27" width="12" height="5" rx="2.5" fill="#8AD1CB"/>
+  <rect x="29" y="16" width="12" height="5" rx="2.5" fill="#8AD1CB"/>
+  <path d="M24 9 V39" stroke="#FFD15C" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="4 4"/>
 </svg>

@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="NCBI databases">
   <title>NCBI databases</title>
-  <rect width="48" height="48" rx="12" fill="#E3F4F1"/>
-  <ellipse cx="20" cy="13" rx="10" ry="4.5" fill="#085E57"/>
-  <path d="M10 13 V33 C10 36 15 37.5 20 37.5 C25 37.5 30 36 30 33 V13 C30 16 25 17.5 20 17.5 C15 17.5 10 16 10 13 Z" fill="#0E7C74"/>
-  <path d="M10 20 C10 23 15 24.5 20 24.5 C25 24.5 30 23 30 20 M10 27 C10 30 15 31.5 20 31.5 C25 31.5 30 30 30 27" fill="none" stroke="#E3F4F1" stroke-width="2"/>
-  <rect x="33" y="17" width="5" height="20" rx="2" fill="#D98E0F"/>
-  <rect x="33" y="26" width="5" height="11" rx="2" fill="#9FD3CB"/>
+  <defs><linearGradient id="bg-ncbi-databases" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1E40AF"/></linearGradient></defs>
+  <rect width="48" height="48" rx="12" fill="url(#bg-ncbi-databases)"/>
+  <ellipse cx="20" cy="13" rx="10" ry="4.5" fill="#D4E4FD"/>
+  <path d="M10 13 V33 C10 36 15 37.5 20 37.5 C25 37.5 30 36 30 33 V13 C30 16 25 17.5 20 17.5 C15 17.5 10 16 10 13 Z" fill="#FFFFFF"/>
+  <path d="M10 20 C10 23 15 24.5 20 24.5 C25 24.5 30 23 30 20 M10 27 C10 30 15 31.5 20 31.5 C25 31.5 30 30 30 27" fill="none" stroke="#2A5ACB" stroke-width="2"/>
+  <rect x="33" y="17" width="5" height="20" rx="2" fill="#FFD15C"/>
+  <rect x="33" y="26" width="5" height="11" rx="2" fill="#9DC0FA"/>
 </svg>
