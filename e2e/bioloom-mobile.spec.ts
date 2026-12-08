@@ -30,17 +30,21 @@ test.describe("BioLoom phone layout", () => {
     );
     expect(widePhone).toBe(false);
     await page.goto("/");
-    await page.getByRole("button", { name: "Open menu" }).click();
+    // The sidebar stays as a strip of icons; the arrow widens it over the page and shrinks it again.
     await expect(page.getByRole("button", { name: "Settings" })).toBeVisible();
-    await page.getByRole("button", { name: "Close", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Settings" })).toBeHidden();
+    await expect(page.getByText("Settings", { exact: true })).toBeHidden();
+    await page.getByRole("button", { name: "Widen the sidebar" }).click();
+    await expect(page.getByText("Settings", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Shrink the sidebar" }).click();
+    await expect(page.getByText("Settings", { exact: true })).toBeHidden();
   });
 
-  test("an open tool's menu shows a Back button and related tools", async ({ page }) => {
+  test("an open tool's sidebar shows Back, Home and related tools", async ({ page }) => {
     await page.goto("/tools/orf-sorter");
     await expect(page.getByRole("heading", { name: "ORF Sorter" })).toBeVisible();
-    await page.getByRole("button", { name: "Open menu" }).click();
-    await expect(page.getByRole("button", { name: "Back" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Back", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Home", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Widen the sidebar" }).click();
     await expect(page.getByRole("navigation", { name: "Next steps" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   });
@@ -67,7 +71,7 @@ test.describe("BioLoom tablet layout", () => {
 
   test("home fits a tablet", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Widen the sidebar" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "BioLoom" })).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,

@@ -383,7 +383,8 @@
     .detail {
       position: fixed;
       inset: 0;
-      z-index: 40;
+      /* Above the sidebar's icon strip (50): details cover the whole phone screen. */
+      z-index: 60;
       border-radius: 0;
       border: 0;
       padding-top: env(safe-area-inset-top);

@@ -14,6 +14,7 @@
   import { parsePath, routeTitle, type Route } from "./lib/router";
   import { toolPages } from "./lib/tool-pages";
   import { getTool } from "./lib/tools";
+  import { autoTour } from "./lib/experience";
   import { APP_TOUR_KEY, hasSeen, walkthroughFor } from "./lib/walkthrough";
   let route = $state<Route>(parsePath());
   let menuOpen = $state(false);
@@ -51,7 +52,7 @@
       desktop,
     );
     tour = next;
-    if (route.name === "tool" && route.tool.status === "ready" && !hasSeen(next.key)) {
+    if (route.name === "tool" && route.tool.status === "ready" && !hasSeen(next.key) && hasSeen(APP_TOUR_KEY) && autoTour(route.tool.id)) {
       tourOpen = true;
     }
   }
@@ -84,11 +85,8 @@
 </script>
 
 <div class="shell" class:nav-open={menuOpen} class:install={installOn} class:slim>
-  <button type="button" class="menu" aria-label="Open menu" aria-expanded={menuOpen} onclick={() => (menuOpen = true)}>
-    <span></span><span></span><span></span>
-  </button>
 
-  <Sidebar route={route} open={menuOpen} {slim} onToggleSlim={toggleSlim} onCloseTool={(id) => closeTool(id)} onWalkthrough={openWalkthrough} onClose={() => (menuOpen = false)} />
+  <Sidebar route={route} open={menuOpen} {slim} onToggleSlim={toggleSlim} onOpen={() => (menuOpen = true)} onCloseTool={(id) => closeTool(id)} onWalkthrough={openWalkthrough} onClose={() => (menuOpen = false)} />
 
   <main class:flush={route.name === "tool" && route.tool.status === "ready"}>
     {#if route.name === "home"}
@@ -169,9 +167,6 @@
   .pane[hidden] {
     display: none;
   }
-  .menu {
-    display: none;
-  }
   .missing h1 {
     margin: 0 0 8px;
     font-family: var(--disp);
@@ -191,33 +186,12 @@
     .shell {
       grid-template-columns: 1fr;
     }
-    .menu {
-      display: grid;
-      gap: 5px;
-      position: fixed;
-      top: calc(12px + env(safe-area-inset-top));
-      left: calc(12px + env(safe-area-inset-left));
-      z-index: 30;
-      width: 44px;
-      height: 44px;
-      place-content: center;
-      border: 1px solid var(--rule);
-      border-radius: 10px;
-      background: var(--panel);
-      padding: 10px;
-    }
-    .menu span {
-      display: block;
-      width: 18px;
-      height: 2px;
-      background: var(--ink);
-      border-radius: 1px;
-    }
+    /* Room on the left for the sidebar's icon strip. */
     main {
-      padding: calc(64px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+      padding: calc(16px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom)) 74px;
     }
     main.flush {
-      padding-top: 64px;
+      padding: calc(14px + env(safe-area-inset-top)) 12px 16px 72px;
     }
   }
 </style>

@@ -185,7 +185,7 @@
   <div
     class="canvas"
     bind:this={box}
-    bind:clientWidth={null, (w) => (width = Math.max(300, w ?? 0))}
+    bind:clientWidth={null, (w) => (width = Math.max(240, w ?? 0))}
     role="application"
     aria-label="Genome map. Drag to move, Ctrl and scroll or pinch to zoom, arrow keys move, plus and minus zoom."
     tabindex="0"

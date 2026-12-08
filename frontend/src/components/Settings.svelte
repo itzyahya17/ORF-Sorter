@@ -8,6 +8,7 @@
     setupFolder,
     type AppSettings,
   } from "../lib/desktop";
+  import { getLevel, LEVELS, setLevel, type Level } from "../lib/experience";
   import { applyThemePref, themePref, type ThemePref } from "../lib/theme";
   import { navigate } from "../lib/router";
   import { EBI_DEFAULT_EMAIL, isEmail, savedEbiEmail, setEbiEmail } from "../lib/config";
@@ -38,6 +39,12 @@
     { v: "dark", t: "Dark", d: "Dark background, easier on the eyes at night." },
     { v: "system", t: "Match my computer", d: "Follows the light or dark setting of your system." },
   ];
+
+  let level = $state<Level>(getLevel());
+  function pickLevel(v: Level) {
+    level = v;
+    setLevel(v);
+  }
 
   function setPref(next: ThemePref) {
     pref = next;
@@ -109,6 +116,18 @@
   {#if error}
     <p class="err" role="alert">{error}</p>
   {/if}
+
+  <section>
+    <h2>Walkthroughs</h2>
+    <div class="pcards" role="radiogroup" aria-label="Walkthroughs">
+      {#each LEVELS as o}
+        <button type="button" role="radio" aria-checked={level === o.v} onclick={() => pickLevel(o.v)}>
+          <b>{o.t}</b>
+          <span>{o.d}</span>
+        </button>
+      {/each}
+    </div>
+  </section>
 
   <section>
     <h2>Theme</h2>

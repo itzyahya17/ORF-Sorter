@@ -4,6 +4,12 @@ export type WalkStep =
   | { id: string; kind: "info"; title: string; body: string; bullets?: { title: string; text: string }[] }
   | {
       id: string;
+      kind: "level";
+      title: string;
+      body: string;
+    }
+  | {
+      id: string;
       kind: "theme";
       title: string;
       body: string;
@@ -61,21 +67,27 @@ export function clearSeen(key: string): void {
 
 export const appWalkthrough: WalkStep[] = [
   {
-    id: "welcome",
-    kind: "info",
+    id: "level",
+    kind: "level",
     title: "Welcome to BioLoom",
-    body: "A bioinformatics workbench. Files stay on your device. Pick a tool on Home to start.",
-    bullets: [
-      { title: "Home", text: "Open any tool from the cards, grouped by section." },
-      { title: "Projects", text: "Save files and results into a project that every tool can use." },
-      { title: "Walkthrough", text: "Replay tips any time from Walkthrough in the menu." },
-    ],
+    body: "How well do you know tools like these? This decides how many walkthroughs you see. You can change it later in Settings.",
   },
   {
     id: "theme",
     kind: "theme",
     title: "Light or dark?",
     body: "Pick how the app looks. You can change it later in Settings.",
+  },
+  {
+    id: "welcome",
+    kind: "info",
+    title: "What is in BioLoom",
+    body: "A bioinformatics workbench. Files stay on your device. Pick a tool on Home to start.",
+    bullets: [
+      { title: "Home", text: "Open any tool from the cards, grouped by section." },
+      { title: "Projects", text: "Save files and results into a project that every tool can use." },
+      { title: "Walkthrough", text: "Replay tips any time from Walkthrough in the menu." },
+    ],
   },
   {
     id: "tips",
@@ -93,15 +105,10 @@ export const appWalkthrough: WalkStep[] = [
 
 export const desktopAppWalkthrough: WalkStep[] = [
   {
-    id: "welcome",
-    kind: "info",
+    id: "level",
+    kind: "level",
     title: "Welcome to BioLoom",
-    body: "A bioinformatics workbench on this computer. Files stay in folders you choose. Pick a tool on Home to start.",
-    bullets: [
-      { title: "Home", text: "Open any tool from the cards, grouped by section." },
-      { title: "Projects", text: "A folder on disk holds every project so tools can share files." },
-      { title: "Walkthrough", text: "Replay tips any time from Walkthrough in the menu." },
-    ],
+    body: "How well do you know tools like these? This decides how many walkthroughs you see. You can change it later in Settings.",
   },
   {
     id: "theme",
@@ -120,6 +127,17 @@ export const desktopAppWalkthrough: WalkStep[] = [
     kind: "structures",
     title: "How should 3D structures load?",
     body: "Every gene can show its real protein in 3D, from UniProt, RCSB PDB, AlphaFold or ESMFold.",
+  },
+  {
+    id: "welcome",
+    kind: "info",
+    title: "What is in BioLoom",
+    body: "A bioinformatics workbench on this computer. Files stay in folders you choose. Pick a tool on Home to start.",
+    bullets: [
+      { title: "Home", text: "Open any tool from the cards, grouped by section." },
+      { title: "Projects", text: "A folder on disk holds every project so tools can share files." },
+      { title: "Walkthrough", text: "Replay tips any time from Walkthrough in the menu." },
+    ],
   },
   {
     id: "tips",

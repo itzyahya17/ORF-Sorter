@@ -83,6 +83,12 @@
 {/if}
 
 <style>
+  @media (max-width: 860px) {
+    .install {
+      /* Keep clear of the sidebar's icon strip on phones. */
+      left: 72px !important;
+    }
+  }
   .install {
     position: fixed;
     z-index: 35;

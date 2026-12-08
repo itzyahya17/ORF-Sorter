@@ -10,6 +10,7 @@
     open = false,
     slim = false,
     onToggleSlim,
+    onOpen,
     onWalkthrough,
     onClose,
     onCloseTool,
@@ -18,6 +19,8 @@
     open?: boolean;
     slim?: boolean;
     onToggleSlim?: () => void;
+    /** Phones: widen the icon strip over the page. */
+    onOpen?: () => void;
     onWalkthrough: () => void;
     onClose?: () => void;
     onCloseTool?: (id: string) => void;
@@ -47,6 +50,14 @@
     return () => mq.removeEventListener("change", sync);
   });
 
+  // Computers: the user picks wide or icons only. Phones: always the icon strip, widened over the page when open.
+  const isSlim = $derived(narrow ? !open : slim);
+  function toggle() {
+    if (!narrow) onToggleSlim?.();
+    else if (open) onClose?.();
+    else onOpen?.();
+  }
+
   function go(path: string) {
     navigate(path);
     onClose?.();
@@ -65,15 +76,14 @@
   <button type="button" class="scrim" aria-label="Close menu" onclick={() => onClose?.()}></button>
 {/if}
 
-<aside class:open class:slim={slim && !narrow} aria-hidden={narrow && !open ? true : undefined}>
+<aside class:open class:slim={isSlim}>
   <div class="brand">
     <button type="button" class="home-link" onclick={() => go("/")} aria-label="BioLoom home">
       <img src="/brand/logos/bioloom-mark-dark.svg" width="30" height="30" alt="" />
       <span>BioLoom</span>
     </button>
-    <button type="button" class="close-nav" onclick={() => onClose?.()}>Close</button>
-    <button type="button" class="slim-toggle" onclick={() => onToggleSlim?.()} aria-label={slim ? "Widen the sidebar" : "Shrink the sidebar"} title={slim ? "Widen the sidebar" : "Shrink the sidebar"} aria-pressed={slim}>
-      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d={slim ? "M6 3.5 10.5 8 6 12.5" : "M10 3.5 5.5 8l4.5 4.5"} fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    <button type="button" class="slim-toggle" onclick={toggle} aria-label={isSlim ? "Widen the sidebar" : "Shrink the sidebar"} title={isSlim ? "Widen the sidebar" : "Shrink the sidebar"} aria-expanded={!isSlim}>
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d={isSlim ? "M6 3.5 10.5 8 6 12.5" : "M10 3.5 5.5 8l4.5 4.5"} fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></svg>
     </button>
   </div>
 
@@ -205,16 +215,6 @@
     border-radius: 8px;
   }
 
-  .close-nav {
-    display: none;
-    margin-left: auto;
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #fff;
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 13px;
-  }
   nav {
     display: flex;
     flex-direction: column;
@@ -466,22 +466,21 @@
       border: 0;
       padding: 0;
     }
+    /* Phones: a strip of icons that is always there, widened over the page with the arrow. */
     aside {
       position: fixed;
       inset: 0 auto 0 0;
       width: min(300px, 86vw);
       z-index: 50;
-      transform: translateX(-105%);
-      transition: transform 0.2s ease;
+      padding-top: calc(14px + env(safe-area-inset-top));
+      padding-bottom: calc(14px + env(safe-area-inset-bottom));
       box-shadow: var(--shadow);
     }
-    aside.open {
-      transform: translateX(0);
-      visibility: visible;
-    }
-    aside:not(.open) {
-      visibility: hidden;
-      pointer-events: none;
+    aside.slim {
+      width: 60px;
+      padding-left: 8px;
+      padding-right: 8px;
+      box-shadow: none;
     }
     .tool {
       min-height: 44px;
@@ -495,12 +494,8 @@
       height: 44px;
     }
     .slim-toggle {
-      display: none;
-    }
-    .close-nav {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
+      width: 40px;
+      height: 40px;
     }
   }
 </style>

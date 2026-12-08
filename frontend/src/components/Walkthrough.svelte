@@ -1,5 +1,6 @@
 <script lang="ts">
   import { markTourDone, setStructuresMode, setupFolder } from "../lib/desktop";
+  import { getLevel, LEVELS, setLevel, type Level } from "../lib/experience";
   import { applyThemePref, themePref, type ThemePref } from "../lib/theme";
   import type { WalkStep } from "../lib/walkthrough";
   import { markSeen } from "../lib/walkthrough";
@@ -27,6 +28,7 @@
   let step = $state(0);
   let theme = $state<ThemePref>(themePref());
   let structures = $state<"online" | "offline">("online");
+  let level = $state<Level>(getLevel());
   let folderPath = $state("");
   let folderError = $state("");
   let pickerOpen = $state(false);
@@ -36,14 +38,17 @@
     if (open) {
       step = 0;
       theme = themePref();
+      level = getLevel();
       structures = "online";
       folderPath = "";
       folderError = "";
     }
   });
 
-  const current = $derived(steps[step]);
-  const last = $derived(step === steps.length - 1);
+  // An expert gets only the choices of the welcome walkthrough, no tips.
+  const list = $derived(level === "pro" && steps.some((s) => s.kind === "level") ? steps.filter((s) => s.kind !== "info" && s.kind !== "tips") : steps);
+  const current = $derived(list[step]);
+  const last = $derived(step === list.length - 1);
 
   async function finish() {
     markSeen(storageKey);
@@ -58,6 +63,7 @@
   }
 
   async function next() {
+    if (current?.kind === "level") setLevel(level);
     if (current?.kind === "theme") applyThemePref(theme);
     if (current?.kind === "folder") {
       if (!folderPath) {
@@ -108,10 +114,10 @@
   <div class="tour" role="dialog" aria-modal="true" aria-label="Walkthrough">
     <div class="tour-in">
       <div class="tour-dots">
-        {#each steps as _, i}
+        {#each list as _, i}
           <i class:on={i === step} class:done={i < step}></i>
         {/each}
-        <span>Step {step + 1} of {steps.length}</span>
+        <span>Step {step + 1} of {list.length}</span>
       </div>
 
       <div class="tour-body">
@@ -135,6 +141,19 @@
               {/each}
             </ul>
           {/if}
+        {:else if current.kind === "level"}
+          <div class="hero">
+            <img src="/brand/logos/bioloom-app.svg" width="64" height="64" alt="" />
+            <h2>{current.title}</h2>
+            <p>{current.body}</p>
+          </div>
+          <div class="pcards" role="radiogroup" aria-label="Experience">
+            {#each LEVELS as o}
+              <button type="button" role="radio" aria-checked={level === o.v} onclick={() => (level = o.v)}>
+                <b>{o.t}</b><span>{o.d}</span>
+              </button>
+            {/each}
+          </div>
         {:else if current.kind === "theme"}
           <h2>{current.title}</h2>
           <p class="sub">{current.body}</p>

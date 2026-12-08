@@ -439,5 +439,9 @@
       overflow: visible;
       min-height: auto;
     }
+    /* Wide tables scroll sideways inside their box instead of poking out of it. */
+    .results :global(.panel) {
+      overflow-x: auto;
+    }
   }
 </style>
