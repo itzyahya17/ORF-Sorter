@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BioLoom - Product Report</title>
+<style>
+@page{size:A4;margin:0}
+:root{--teal:#0E7C74;--deep:#0F3B39;--amber:#D9962B;--ink:#16202A;--ink2:#4C5A67;--rule:#E2E8EE;--soft:#F4F8F9}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,Arial,sans-serif;color:var(--ink);font-size:10.4pt;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#ccc}
+.page{width:210mm;height:297mm;background:#fff;position:relative;overflow:hidden;page-break-after:always;break-after:page;padding:20mm 18mm 22mm;margin:0 auto 8mm}
+.page:last-child{page-break-after:auto;break-after:auto}
+@media print{body{background:#fff}.page{margin:0}}
+.hd{position:absolute;top:9mm;left:18mm;right:18mm;display:flex;justify-content:space-between;font-size:9pt;font-weight:600;color:var(--deep);border-bottom:2px solid var(--teal);padding-bottom:2mm}
+.hd b{color:var(--teal)}
+.ft{position:absolute;bottom:9mm;left:18mm;right:18mm;display:flex;justify-content:space-between;font-size:8.5pt;color:var(--ink2);border-top:1px solid var(--rule);padding-top:2mm}
+.sec{background:var(--teal);color:#fff;display:flex;align-items:center;gap:4mm;padding:2.6mm 4mm;margin:0 0 3mm;font-weight:700;letter-spacing:.06em;font-size:13pt;text-transform:uppercase}
+.sec span{background:var(--deep);padding:.6mm 2.6mm;font-size:12pt}
+.sub{font-size:12pt;color:var(--ink2);margin:0 0 4mm}
+h3{border-left:4px solid var(--amber);padding-left:3mm;color:var(--deep);font-size:12.5pt;margin:5mm 0 2.5mm}
+p{margin:0 0 2.6mm}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin:4mm 0}
+.stats div{border-top:3px solid var(--teal);padding-top:2mm;font-size:8.6pt;color:var(--ink2);line-height:1.35}
+.stats div:nth-child(2){border-color:var(--amber)}.stats div:nth-child(3){border-color:#9AA7B1}.stats div:nth-child(4){border-color:var(--deep)}
+.stats b{display:block;font-size:19pt;color:var(--ink);line-height:1.15}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:3.5mm}
+.cards div{background:var(--soft);border:1px solid var(--rule);border-radius:3mm;padding:3mm 3.6mm;font-size:9.2pt;color:var(--ink2);line-height:1.45}
+.cards b{display:block;color:var(--ink);font-size:10pt;margin-bottom:1mm}
+table{width:100%;border-collapse:collapse;font-size:9.2pt;margin:1mm 0 2mm}
+th{background:var(--soft);text-align:left;font-weight:600;color:var(--deep);padding:1.8mm 2.4mm;border-bottom:1px solid var(--rule)}
+td{padding:1.6mm 2.4mm;border-bottom:1px solid var(--rule);vertical-align:top;line-height:1.4}
+td:first-child{font-weight:600;white-space:nowrap}
+.shot{width:100%;border:1px solid var(--rule);border-radius:2mm;display:block}
+.cap{font-size:8.6pt;color:var(--ink2);font-style:italic;margin:1.4mm 0 3mm}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+ul{margin:0 0 2mm;padding-left:5mm}
+li{margin:0 0 1.2mm}
+.flow{display:grid;grid-template-columns:1fr 9mm 1fr 9mm 1fr;align-items:center;margin:3mm 0}
+.flow .box{border:1.5px solid var(--teal);border-radius:3mm;padding:3mm;text-align:center;font-size:8.8pt;color:var(--ink2);line-height:1.4}
+.flow .box b{display:block;color:var(--ink);font-size:9.6pt}
+.flow .mid{background:var(--teal);color:#d9f1ed;border-color:var(--teal)}
+.flow .mid b{color:#fff}
+.flow .ar{text-align:center;color:var(--teal);font-size:14pt}
+.code{background:#0F3B39;color:#d9f1ed;font-family:Consolas,monospace;padding:3mm 4mm;border-radius:2mm;font-size:10pt;margin:2mm 0 3mm}
+.toc{list-style:none;padding:0;margin:6mm 0 0}
+.toc li{display:flex;align-items:baseline;gap:3mm;padding:3mm 0;border-bottom:1px solid var(--rule);font-size:11.5pt;margin:0}
+.toc li span:first-child{display:inline-block;width:9mm;height:9mm;line-height:9mm;text-align:center;background:var(--teal);color:#fff;font-weight:700;border-radius:1.5mm;font-size:10pt}
+.toc li i{flex:1;border-bottom:1px dotted #b9c4cc;transform:translateY(-1mm)}
+.note{background:#FFF7E6;border:1px solid #F1D9A6;border-radius:2mm;padding:2.6mm 3.4mm;font-size:9pt;color:#5b4511}
+
+/* cover */
+.cover{background:radial-gradient(130mm 110mm at 10% 0%,#17756a 0%,transparent 70%),radial-gradient(120mm 100mm at 100% 100%,#3a2f12 0%,transparent 70%),linear-gradient(160deg,#05161d 0%,#0a3533 50%,#0b4a43 100%);color:#fff;padding:26mm 20mm}
+.cover .ring{position:absolute;right:-40mm;top:70mm;width:150mm;height:150mm;opacity:.13}
+.cover .logo{width:24mm;height:24mm}
+.cover .kick{color:var(--amber);font-weight:700;letter-spacing:.14em;font-size:9.5pt;margin:40mm 0 4mm}
+.cover h1{font-size:46pt;margin:0;line-height:1.05;font-weight:700;letter-spacing:-.5pt}
+.cover h1 em{font-style:normal;color:#5fd3c3}
+.cover .by{font-size:16pt;margin:3mm 0 12mm;color:#e3efed}
+.cover .by b{color:var(--amber)}
+.cover .lead{font-size:12.5pt;line-height:1.6;max-width:135mm;color:#e3efed}
+.cover .lead b{color:#5fd3c3;font-weight:600}
+.cover .chips{display:flex;flex-wrap:wrap;gap:2.4mm;margin-top:12mm;max-width:150mm}
+.cover .chips span{border:1px solid rgba(255,255,255,.28);border-radius:20mm;padding:1.4mm 3.6mm;font-size:9.5pt;color:#e3efed}
+.cover .bot{position:absolute;left:20mm;right:20mm;bottom:20mm;border-top:1px solid rgba(255,255,255,.25);padding-top:5mm;display:flex;justify-content:space-between;align-items:flex-end}
+.cover .bot small{display:block;color:#b8d4cf;font-size:9pt;margin-bottom:1.5mm}
+.cover .bot b{color:var(--amber);font-size:15pt}
+.cover .bot .r{text-align:right;color:#b8d4cf;font-size:9.5pt}
+.cover .bot .r b{display:block;color:#5fd3c3;font-size:11pt;margin-bottom:1.5mm}
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<section class="page cover">
+  <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#fff" stroke-width="16"/></svg>
+  <img class="logo" src="../../brand/logos/bioloom-app.svg" alt="">
+  <div class="kick">PRODUCT REPORT · DECEMBER 2026</div>
+  <h1>Bio<em>Loom</em></h1>
+  <div class="by">by <b>Yahya Automation</b></div>
+  <p class="lead">A bioinformatics workbench that runs in the browser, on phones and as a Windows app. <b>33 tools</b> for <b>searching databases</b>, working with <b>sequences</b>, <b>alignments</b>, <b>proteins</b>, <b>genomes</b> and <b>RNA</b>, with nothing to install.</p>
+  <div class="chips"><span>Search</span><span>Sequences</span><span>Alignment</span><span>Proteins</span><span>Genomes</span><span>RNA</span><span>Learn</span></div>
+  <div class="bot">
+    <div><small>Designed and developed by</small><b>Yahya Automation</b></div>
+    <div class="r"><b>Version 1.0</b>bioloom.pages.dev</div>
+  </div>
+</section>
+
+<!-- CONTENTS -->
+<section class="page">
+  <div class="hd"><b>BioLoom</b><span>Product report</span></div>
+  <div class="sec">Contents</div>
+  <ul class="toc">
+    <li><span>1</span>Executive summary<i></i>3</li>
+    <li><span>2</span>The problem it solves<i></i>4</li>
+    <li><span>3</span>The app at a glance<i></i>5</li>
+    <li><span>4</span>Search and sequences<i></i>6</li>
+    <li><span>5</span>Alignment and proteins<i></i>7</li>
+    <li><span>6</span>Genomes and RNA<i></i>8</li>
+    <li><span>7</span>ORF Sorter and Learn<i></i>9</li>
+    <li><span>8</span>Accuracy checks<i></i>10</li>
+    <li><span>9</span>How it works<i></i>11</li>
+    <li><span>10</span>Getting started, specifications and licence<i></i>12</li>
+  </ul>
+  <div class="ft"><span>2</span><span>© Yahya Automation</span></div>
+</section>
+
+<!-- 1 -->
+<section class="page">
+  <div class="hd"><b>BioLoom</b><span>Product report</span></div>
+  <div class="sec"><span>1</span>Executive summary</div>
+  <p class="sub">The everyday bioinformatics toolkit in one place, running on your own device.</p>
+  <p>A student or researcher working on genes and proteins usually moves between ten or more websites and programs: NCBI and UniProt to find a sequence, one site to translate it, another to align it, a third to predict its structure, and command line programs for genomes. Each has its own input format, its own limits and its own way of showing results.</p>
+  <p>BioLoom brings these jobs into one app with one look. It searches the main public databases, and runs the standard programs (Prodigal, ARAGORN, PILER-CR, AMRFinderPlus, BLAST and ViennaRNA RNAfold) on the device itself, compiled to WebAssembly. Jobs that need large databases go to the European Bioinformatics Institute (EBI) or NCBI. Results move from tool to tool with one tap and can be kept in projects.</p>
+  <div class="stats">
+    <div><b>33</b>tools in seven sections</div>
+    <div><b>6</b>standard programs run on the device</div>
+    <div><b>11</b>public science services it can ask</div>
+    <div><b>0</b>things to install, it runs in the browser</div>
+  </div>
+  <h3>Key capabilities</h3>
+  <div class="cards">
+    <div><b>One search for every database</b>NCBI, UniProt, RCSB PDB, AlphaFold DB and Ensembl at the same time, plus PubMed, hit counts in 28 NCBI databases and RNAcentral.</div>
+    <div><b>Whole genomes on a laptop</b>Genes, tRNAs, CRISPR arrays and resistance genes of a 4.4 Mb bacterial genome in about 30 seconds, drawn on a zoomable map.</div>
+    <div><b>Proteins in 3D</b>Lab structures, AlphaFold models or a fresh ESMFold prediction, with properties, domains and signal peptides.</div>
+    <div><b>Learn by seeing the working</b>Alignment tables filled cell by cell, scoring matrices explained, and the sums behind GC content, fragment sizes and ORFs.</div>
+  </div>
+  <h3>Who it is for</h3>
+  <p>Students learning bioinformatics, teachers who want one tool for a whole course, and researchers who need a quick, checked answer without setting up software. It works on Windows, Mac and Linux computers, and on phones and tablets.</p>
+  <div class="ft"><span>3</span><span>© Yahya Automation</span></div>
+</section>
+
+<!-- 2 -->
+<section class="page">
+  <div class="hd"><b>BioLoom</b><span>Product report</span></div>
+  <div class="sec"><span>2</span>The problem it solves</div>
+  <p class="sub">Good tools exist, but they are scattered and hard to start with.</p>
+  <p>The standard bioinformatics programs are free and well tested, but most of them are command line programs for Linux, or websites that each do one step. Getting from a gene name to an aligned, annotated and folded protein means learning many interfaces, converting files between them and keeping track of what came from where.</p>
+  <h3>Why it is hard today</h3>
+  <div class="cards">
+    <div><b>Many sites, many formats</b>FASTA, GenBank, GFF3, Clustal, PHYLIP, Newick, mmCIF and PDB files all appear in one simple project, and each tool accepts only some of them.</div>
+    <div><b>Command line programs</b>Gene prediction, tRNA and CRISPR finders and resistance gene search usually need Linux, installs and scripts.</div>
+    <div><b>Results without the working</b>Most tools show a number or a picture, but not how it was worked out, which makes them hard to learn from or check.</div>
+    <div><b>Phones and lab computers</b>Many classrooms have locked computers or only phones, where nothing can be installed.</div>
+  </div>
+  <h3>How BioLoom answers this</h3>
+  <ul>
+    <li><b>One app, one look.</b> Every tool has the same layout: input on the left, results on the right, the same buttons to copy, download, save or open in another tool.</li>
+    <li><b>Real programs, no installs.</b> The same code as the standard programs runs inside the browser, and its output was checked to be identical to the native builds.</li>
+    <li><b>Explained results.</b> Every tool names the well-known tool it matches ("Like: ..."), has a short first-time walkthrough, and many show the working step by step.</li>
+    <li><b>Private by default.</b> Files stay on the device. Only searches and jobs that need a large database are sent to public services, and the page says so each time.</li>
+  </ul>
+  <div class="ft"><span>4</span><span>© Yahya Automation</span></div>
+</section>
+
+<!-- 3 -->
+<section class="page">
+  <div class="hd"><b>BioLoom</b><span>Product report</span></div>
+  <div class="sec"><span>3</span>The app at a glance</div>
+  <p class="sub">Seven sections, every tool one tap from Home.</p>
+  <img class="shot" src="img/home.png" alt="">
+  <p class="cap">Home: the tools grouped by section, each with its own icon. The menu also has Projects, Settings and Walkthrough.</p>
+  <table>
+    <tr><th>Section</th><th>Tools</th></tr>
+    <tr><td>Search</td><td>Search (NCBI, UniProt, PDB, AlphaFold, Ensembl), NCBI databases, PubMed, Species genomes</td></tr>
+    <tr><td>Sequences</td><td>Reverse complement, Translate, Find ORFs, GC content, Codon usage, Restriction sites, Primer design, Sequence stats</td></tr>
+    <tr><td>Alignment</td><td>Pairwise align, Multiple align, BLAST, Tree, Dot plot</td></tr>
+    <tr><td>Proteins</td><td>Structure, Protein properties, Domains, Signal peptide</td></tr>
+    <tr><td>Genomes</td><td>ORF Sorter, Gene prediction, Eukaryote genes, tRNA, CRISPR, Resistance, Compare genomes</td></tr>
+    <tr><td>RNA</td><td>RNA structure, ncRNA search</td></tr>
+    <tr><td>Learn</td><td>Scoring matrices, Alignment step by step, Reading results</td></tr>
+  </table>
+  <p><b>Projects</b> keep files and results together so any tool can open them. In the browser they are stored on the device; in the Windows app they are a folder on disk.</p>
+  <div class="ft"><span>5</span><span>© Yahya Automation</span></div>
+</section>
+
+<!-- 4 -->
+<section class="page">
+  <div class="hd"><b>BioLoom</b><span>Product report</span></div>
+  <div class="sec"><span>4</span>Search and sequences</div>
+  <p class="sub">Find a sequence, then work with it straight away.</p>
+  <h3>Search</h3>
+  <p>One search box asks NCBI Gene, Protein, Nucleotide and Genome, UniProt, RCSB PDB, AlphaFold DB and Ensembl at the same time. Each source loads on its own, so a slow site never holds up the rest. It understands IDs (P69905, 4HHB, NM_000558) and species words such as "human" or "E. coli".</p>
+  <ul>
+    <li><b>Result details:</b> Function, gene and protein links, UniProt families and domains, related proteins, PROSITE motifs, PDB method, resolution, mass and pI per chain.</li>
+    <li><b>NCBI databases:</b> Hit counts for one search across 28 NCBI databases, with links to each.</li>
+    <li><b>PubMed:</b> Articles with authors, journal, year and abstract; exports CSV, RIS and a reference list.</li>
+    <li><b>Species genomes:</b> Chromosome count, genome size, N50 and a chromosome chart for any Ensembl species, with gene lookup.</li>
+  </ul>
+  <h3>Sequences</h3>
+  <table>
+    <tr><th>Tool</th><th>What it does</th></tr>
+    <tr><td>Reverse complement</td><td>Flips and complements DNA, IUPAC codes included.</td></tr>
+    <tr><td>Translate</td><td>Six frames or a coding sequence, with all NCBI genetic codes.</td></tr>
+    <tr><td>Find ORFs</td><td>Open reading frames on a map and a table, and the steps codon by codon.</td></tr>
+    <tr><td>GC content</td><td>Overall GC, a sliding window chart, GC skew and cumulative skew.</td></tr>
+    <tr><td>Codon usage</td><td>The classic codon table: per thousand, count, fraction and RSCU.</td></tr>
+    <tr><td>Restriction sites</td><td>61 common enzymes on a linear or circular map, with fragment sizes.</td></tr>
+    <tr><td>Primer design</td><td>Designs a primer pair around a region or checks pasted primers: Tm, GC, hairpins, dimers.</td></tr>
+    <tr><td>Sequence stats</td><td>Length, composition, mass, N50 and L50 for DNA, RNA or protein.</td></tr>
+  </table>
+  <p>Every job runs in a background worker with a progress bar and Cancel, so the page never freezes. A whole 4.4 Mb genome is read in 33 ms and all its ORFs are found in under a second.</p>
+  <div class="ft"><span>6</span><span>© Yahya Automation</span></div>
+</section>
+
+<!-- 5 -->
+<section class="page">
+  <div class="hd"><b>BioLoom</b><span>Product report</span></div>
+  <div class="sec"><span>5</span>Alignment and proteins</div>
+  <p class="sub">Compare sequences and look inside the proteins they make.</p>
+  <img class="shot" src="img/dot-plot.png" alt="">
+  <p class="cap">Dot plot of human haemoglobin alpha against beta: the long diagonal pieces show where the two chains are alike.</p>
+  <div class="two">
+    <div>
+      <h3>Alignment</h3>
+      <ul>
+        <li><b>Pairwise align:</b> Global or local, BLOSUM, PAM or DNA scores, with the score worked out.</li>
+        <li><b>Multiple align:</b> Clustal Omega, MUSCLE or T-Coffee at EBI, or a quick aligner that works offline.</li>
+        <li><b>BLAST:</b> NCBI or EBI databases, hit map, alignments and exports.</li>
+        <li><b>Tree:</b> Neighbour joining or UPGMA with bootstrap.</li>
+        <li><b>Dot plot:</b> Window and threshold like EMBOSS dotmatcher; two whole bacterial genomes in seconds.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Proteins</h3>
+      <ul>
+        <li><b>Structure:</b> 3D view from RCSB PDB, AlphaFold DB, an ESMFold prediction or your own file.</li>
+        <li><b>Protein properties:</b> Mass, pI, charge, extinction coefficients, GRAVY and a hydropathy plot, the same methods as ExPASy ProtParam.</li>
+        <li><b>Domains:</b> InterPro and InterProScan (Pfam, SMART, PROSITE and more) drawn along the protein.</li>
+        <li><b>Signal peptide:</b> Phobius, with signal peptides and membrane helices told apart.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft"><span>7</span><span>© Yahya Automation</span></div>
+</section>
+
+<!-- 6 -->
+<section class="page">
+  <div class="hd"><b>BioLoom</b><span>Product report</span></div>
+  <div class="sec"><span>6</span>Genomes and RNA</div>
+  <p class="sub">Command line genome programs, now with a map and a tap.</p>
+  <img class="shot" src="img/gene-predict.png" alt="">
+  <p class="cap">Gene prediction on the example Mycobacterium tuberculosis genome: 4,102 genes, 52 tRNAs and 3 CRISPR arrays, found on the device.</p>
+  <table>
+    <tr><th>Tool</th><th>Program inside</th><th>What you get</th></tr>
+    <tr><td>Gene prediction</td><td>Prodigal 2.6.3</td><td>Genes with start codons, largest and smallest gene, map, proteins, GFF3.</td></tr>
+    <tr><td>tRNA</td><td>ARAGORN 1.2.41</td><td>tRNA and tmRNA genes with their anticodons.</td></tr>
+    <tr><td>CRISPR</td><td>PILER-CR 1.06</td><td>CRISPR arrays, repeats and spacers.</td></tr>
+    <tr><td>Resistance</td><td>BLAST + AMRFinderPlus</td><td>Known resistance genes with drug class, identity and coverage.</td></tr>
+    <tr><td>Compare genomes</td><td>BLAST</td><td>Shared and unique genes of two to six genomes, gene order and start codons.</td></tr>
+    <tr><td>Eukaryote genes</td><td>Reads GENSCAN, AUGUSTUS</td><td>Genes, exons and introns explained, with proteins.</td></tr>
+    <tr><td>RNA structure</td><td>ViennaRNA RNAfold 2.7.2</td><td>Folded structure, energy, pair probabilities, dot-bracket and CT files.</td></tr>
+    <tr><td>ncRNA search</td><td>RNAcentral</td><td>microRNAs, tRNAs, rRNAs and other RNAs with links to miRBase and Rfam.</td></tr>
+  </table>
+  <div class="ft"><span>8</span><span>© Yahya Automation</span></div>
+</section>
+
+<!-- 7 -->
+<section class="page">
+  <div class="hd"><b>BioLoom</b><span>Product report</span></div>
+  <div class="sec"><span>7</span>ORF Sorter and Learn</div>
+  <p class="sub">The tool BioLoom grew from, and tools made for teaching.</p>
+  <h3>ORF Sorter, now one of the Genomes tools</h3>
+  <p>ORF Sorter sorts the predicted genes of a bacterium by their start codon: the standard ATG, or the alternatives GTG, TTG and others. It writes each group to its own FASTA file and shows the whole genome on a map, a searchable gene table and start codon charts, with the 3D protein of any gene.</p>
+  <p>Inside BioLoom it no longer needs a gene file from elsewhere: Gene prediction finds the genes with Prodigal and "Open in ORF Sorter" sends the genome and genes across in one tap. The old ORF Sorter address now opens this tool.</p>
+  <img class="shot" src="img/rna-structure.png" alt="">
+  <p class="cap">RNA structure: the human miR-21 precursor hairpin folded with ViennaRNA RNAfold, bases coloured by how sure the fold is.</p>
+  <h3>Learn</h3>
+  <div class="cards">
+    <div><b>Scoring matrices</b>BLOSUM and PAM tables grouped by amino acid property. Tap a cell to read what the score means.</div>
+    <div><b>Alignment step by step</b>Needleman-Wunsch or Smith-Waterman filled one cell at a time, with the sum for each cell and the traceback.</div>
+    <div><b>Reading results</b>Short guides to dot plots, alignments, BLAST tables and gene predictions.</div>
+    <div><b>The working shown</b>GC content, fragment sizes, alignment scores and ORF translation show the numbers behind the answer.</div>
+  </div>
+  <div class="ft"><span>9</span><span>© Yahya Automation</span></div>
+</section>
+
+<!-- 8 -->
+<section class="page">
+  <div class="hd"><b>BioLoom</b><span>Product report</span></div>
+  <div class="sec"><span>8</span>Accuracy checks</div>
+  <p class="sub">Every science tool was compared with the standard program on public data.</p>
+  <table>
+    <tr><th>Tool</th><th>Compared with</th><th>Result</th></tr>
+    <tr><td>Gene prediction</td><td>Native Prodigal 2.6.3</td><td>Identical output on four bacterial genomes.</td></tr>
+    <tr><td>Gene prediction</td><td>NCBI RefSeq annotation</td><td>Same stop codon for 95.9% of 15,218 NCBI genes, same start and stop for 84.7%.</td></tr>
+    <tr><td>tRNA</td><td>NCBI tRNAs (tRNAscan-SE)</td><td>Every NCBI tRNA found in all four genomes (276 of 276).</td></tr>
+    <tr><td>Resistance</td><td>Native BLAST + AMRFinderPlus</td><td>Identical reports on four genomes; only genes found by the 230 MB HMM library are missing, and the page says so.</td></tr>
+    <tr><td>RNA structure</td><td>Native RNAfold 2.7.2</td><td>Every output line identical on 42 RNAs, energies included.</td></tr>
+    <tr><td>Pairwise align</td><td>Biopython PairwiseAligner</td><td>Identical scores on 954 alignments.</td></tr>
+    <tr><td>Multiple align (offline)</td><td>FAMSA</td><td>84 to 98% of FAMSA's aligned pairs on protein families. EBI's Clustal Omega is the default.</td></tr>
+    <tr><td>Tree</td><td>Biopython</td><td>Same groups and branch lengths (differences under 0.000001).</td></tr>
+    <tr><td>Protein properties</td><td>Biopython ProtParam</td><td>Equal on 4,294 proteins (largest mass difference 0.00000001 Da).</td></tr>
+    <tr><td>Sequences tools</td><td>Biopython, Primer3</td><td>Translation, GC, masses, codon counts and 350,097 restriction cuts identical; primer Tm identical to Primer3.</td></tr>
+    <tr><td>Compare genomes</td><td>Gene names in E. coli K-12 and BL21</td><td>99.7% of same-name genes paired with each other.</td></tr>
+  </table>
+  <p>The checks are scripts in the source code, so they can be run again after any change. A fuller set of checks for a scientific paper is planned next.</p>
+  <h3>Speed</h3>
+  <p>Home shows in 0.15 seconds (2 seconds on a slow phone connection). Each tool loads on its own, 3 to 9 KB. Gene prediction of a 4.4 Mb genome takes about 14 seconds, and the page stays smooth while it runs.</p>
+  <div class="ft"><span>10</span><span>© Yahya Automation</span></div>
+</section>
+
+<!-- 9 -->
+<section class="page">
+  <div class="hd"><b>BioLoom</b><span>Product report</span></div>
+  <div class="sec"><span>9</span>How it works</div>
+  <p class="sub">A web app that carries its own science programs.</p>
+  <div class="flow">
+    <div class="box"><b>The page</b>Svelte app: one layout for all 33 tools, works on phones</div>
+    <div class="ar">→</div>
+    <div class="box mid"><b>Workers on the device</b>Prodigal, ARAGORN, PILER-CR, BLAST, AMRFinderPlus and RNAfold in WebAssembly</div>
+    <div class="ar">→</div>
+    <div class="box"><b>Public services</b>NCBI, EBI, UniProt, RCSB PDB, AlphaFold DB, Ensembl, ESMFold</div>
+  </div>
+  <h3>Design choices</h3>
+  <ul>
+    <li><b>Nothing to install.</b> The site works in any modern browser and can be added to a phone's home screen. The Windows app is the same site with a small local server.</li>
+    <li><b>Files stay on the device.</b> Genomes, results and projects are never uploaded. Only searches, and jobs that need a big database, go to the public service named on the page.</li>
+    <li><b>No freezing.</b> Long jobs run in background workers with a progress bar and Cancel. Big tables load in pages.</li>
+    <li><b>Polite to services.</b> NCBI is asked fewer than three times a second, as NCBI asks, and slow sources show a Try again button.</li>
+    <li><b>Strict security.</b> A content security policy lets the page talk only to the listed science services; no cookies, no tracking, no sign-in.</li>
+  </ul>
+  <img class="shot" src="img/structure.png" alt="" style="width:78%;margin:3mm auto 0">
+  <p class="cap" style="text-align:center">Structure: human haemoglobin (PDB 4HHB) from RCSB PDB, coloured by chain.</p>
+  <div class="ft"><span>11</span><span>© Yahya Automation</span></div>
+</section>
+
+<!-- 10 -->
+<section class="page">
+  <div class="hd"><b>BioLoom</b><span>Product report</span></div>
+  <div class="sec"><span>10</span>Getting started and specifications</div>
+  <h3>Use it</h3>
+  <p>Open the website in Chrome, Edge, Firefox or Safari, on a computer or a phone:</p>
+  <div class="code">bioloom.pages.dev</div>
+  <p>A short walkthrough opens the first time, and each tool has its own. Every tool has an Example button. The Windows app is at bioloom.pages.dev/download.</p>
+  <h3>Specifications</h3>
+  <table>
+    <tr><td>Requirement</td><td>A recent web browser. Nothing to install.</td></tr>
+    <tr><td>Platforms</td><td>Windows, macOS, Linux, phones and tablets in the browser; Windows app for Windows 10 and 11</td></tr>
+    <tr><td>Input formats</td><td>FASTA, GenBank, GFF3, Clustal, PHYLIP, Newick, PDB, mmCIF, GENSCAN and AUGUSTUS output</td></tr>
+    <tr><td>Output</td><td>FASTA, GFF3, CSV, TSV, Clustal, PHYLIP, Newick, CT, SVG and PNG pictures</td></tr>
+    <tr><td>Genetic codes</td><td>All NCBI genetic codes</td></tr>
+    <tr><td>Programs inside</td><td>Prodigal, ARAGORN, PILER-CR, NCBI BLAST, AMRFinderPlus, ViennaRNA RNAfold, 3Dmol.js</td></tr>
+    <tr><td>Online services</td><td>NCBI, EBI (Clustal Omega, MUSCLE, T-Coffee, BLAST, InterProScan, Phobius), UniProt, RCSB PDB, AlphaFold DB, ESMFold, Ensembl, RNAcentral</td></tr>
+  </table>
+  <h3>Licence</h3>
+  <p>BioLoom's own code is released under the MIT licence. The programs inside run unchanged and keep their own licences: Prodigal and ARAGORN are GPL-3.0, PILER-CR, NCBI BLAST and AMRFinderPlus are public domain, 3Dmol.js is BSD-3-Clause, and ViennaRNA is free to share with credit to its authors (a paid product needs their permission). All are credited in Settings, About.</p>
+  <h3>About</h3>
+  <p>BioLoom is designed and built by Yahya Automation. It is free to use at bioloom.pages.dev.</p>
+  <div class="ft"><span>12</span><span>© Yahya Automation</span></div>
+</section>
+
+</body>
+</html>

@@ -36,3 +36,7 @@ android/twa/
 # copied from app/ by build/build.py
 web/3Dmol-min.js
 web/icons/
+
+# release folders made by build/make_site.py
+build/site/
+build/site-orf-sorter/
