@@ -1,22 +1,20 @@
 """
-Make the two folders that go to Cloudflare Pages for a release.
+Make the folder that goes to Cloudflare Pages for a BioLoom release.
 
   build/site/             The BioLoom site (new Pages project). The built shell from
                           frontend/dist, plus ORF Sorter's web build at /orf-embed/ and
                           the files it asks for at the site root, the sample genome,
                           the product reports and the Windows setup.
-  build/site-orf-sorter/  The old orf-sorter.pages.dev project. Every address sends the
-                          visitor to the ORF Sorter tool inside BioLoom; /report,
-                          /download and the old setup file go to their new places.
+
+orf-sorter.pages.dev stays ORF Sorter's own site (the user's decision, 2026-12-08): it is
+deployed from web/ as before and is not redirected to BioLoom.
 
 Usage, from the repo root:
   python build/make_site.py                    build the frontend and web/ first
   python build/make_site.py --no-build         use the current frontend/dist and web/
-  python build/make_site.py --host my.pages.dev   address of the BioLoom site
 
 Deploy (asks for a Cloudflare login the first time):
   npx wrangler pages deploy build/site --project-name bioloom --branch main
-  npx wrangler pages deploy build/site-orf-sorter --project-name orf-sorter --branch main
 """
 from __future__ import annotations
 
@@ -31,7 +29,6 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 DIST = ROOT / "frontend" / "dist"
 SITE = ROOT / "build" / "site"
-OLD = ROOT / "build" / "site-orf-sorter"
 
 # Cloudflare Pages refuses files over 25 MiB and projects over 20,000 files.
 MAX_FILE = 25 * 1024 * 1024
@@ -152,43 +149,6 @@ def make_site() -> list[str]:
     return warnings
 
 
-def make_old_site(host: str) -> None:
-    if OLD.exists():
-        shutil.rmtree(OLD)
-    OLD.mkdir(parents=True)
-    new = f"https://{host}"
-    # First matching rule wins. /sw.js serves a worker that removes the old one from returning visitors.
-    (OLD / "_redirects").write_text(
-        "/sw.js /sw-remove.js 200\n"
-        f"/report {new}/report 302\n"
-        f"/download {new}/download 302\n"
-        f"/download.html {new}/download 302\n"
-        f"/ORF-Sorter-Setup.exe {new}/{SETUP} 302\n"
-        f"/ORF-Sorter-Product-Report.pdf {new}/orf-sorter-report 302\n"
-        f"/* {new}/tools/orf-sorter 302\n",
-        encoding="utf-8",
-    )
-    (OLD / "sw-remove.js").write_text(
-        "// ORF Sorter moved into BioLoom. This removes the old ORF Sorter worker.\n"
-        "self.addEventListener('install', () => self.skipWaiting());\n"
-        "self.addEventListener('activate', (e) => e.waitUntil(self.registration.unregister()));\n",
-        encoding="utf-8",
-    )
-    (OLD / "_headers").write_text(
-        "/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n"
-        "/sw-remove.js\n  Cache-Control: no-cache\n",
-        encoding="utf-8",
-    )
-    (OLD / "index.html").write_text(
-        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
-        f"<meta http-equiv=\"refresh\" content=\"0; url={new}/tools/orf-sorter\">"
-        "<title>ORF Sorter is now part of BioLoom</title></head><body>"
-        f"<p>ORF Sorter is now part of BioLoom: <a href=\"{new}/tools/orf-sorter\">open it here</a>.</p>"
-        "</body></html>\n",
-        encoding="utf-8",
-    )
-
-
 def check(folder: Path) -> list[str]:
     problems = []
     files = [p for p in folder.rglob("*") if p.is_file()]
@@ -205,7 +165,6 @@ def check(folder: Path) -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--no-build", action="store_true", help="use the current frontend/dist and web/")
-    ap.add_argument("--host", default="bioloom.pages.dev", help="address of the BioLoom site")
     args = ap.parse_args()
 
     if not args.no_build:
@@ -216,8 +175,7 @@ def main() -> int:
         return 1
 
     warnings = make_site()
-    make_old_site(args.host)
-    problems = check(SITE) + check(OLD)
+    problems = check(SITE)
     for w in warnings:
         print("Note:", w)
     for p in problems:

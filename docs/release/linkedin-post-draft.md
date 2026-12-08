@@ -4,7 +4,7 @@ Rough base only. Finish it once the site is live and the UI is final: check the 
 
 ---
 
-ORF Sorter has grown into BioLoom, a bioinformatics workbench that runs in the browser.
+After ORF Sorter, my first project, I built BioLoom: a bioinformatics workbench that runs in the browser. ORF Sorter is one of its tools and also stays its own app.
 
 It has 33 tools in seven sections: Search, Sequences, Alignment, Proteins, Genomes, RNA and Learn. You can search NCBI, UniProt, PDB, AlphaFold and Ensembl at once, align sequences, look at proteins in 3D, find the genes, tRNAs and CRISPR arrays of a whole bacterial genome, and fold RNA.
 
