@@ -3,6 +3,15 @@
   import { alphafoldFor, ensemblBySymbols, searchSource } from "./client";
   import { ensemblSpecies, formatLength, parseQuery, SOURCES, type Hit, type ParsedQuery, type SourceId } from "./sources";
   import ResultDetail from "./ResultDetail.svelte";
+  import { getTool } from "../../lib/tools";
+
+  // Opened from another tool's "Find online" button: that tool's input is what the user is looking for.
+  // The page stays open between visits, so this is read again on every visit.
+  const readFor = () => {
+    const t = getTool(new URL(location.href).searchParams.get("for") || "");
+    return t?.status === "ready" && t.id !== "search" ? t : undefined;
+  };
+  let forTool = $state(readFor());
 
   type SourceState = {
     status: "idle" | "loading" | "done" | "error";
@@ -194,8 +203,13 @@
       if (e.key === "Escape" && selected) selected = null;
     };
     window.addEventListener("keydown", onKey);
+    const onPop = () => {
+      if (location.pathname.startsWith("/tools/search")) forTool = readFor();
+    };
+    window.addEventListener("popstate", onPop);
     return () => {
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("popstate", onPop);
       controller?.abort();
     };
   });
@@ -207,6 +221,13 @@
       <h1>Search</h1>
       <p>NCBI, UniProt, RCSB PDB, AlphaFold DB and Ensembl at the same time.</p>
     </header>
+
+    {#if forTool}
+      <div class="for" role="note">
+        <img src={forTool.icon} width="28" height="28" alt="" />
+        <p><b>Finding input for {forTool.name}.</b> {forTool.section === "Genomes" ? "Search a species with the words complete genome, for example Escherichia coli complete genome. " : ""}Open a result, then press Use in {forTool.name}.</p>
+      </div>
+    {/if}
 
     <form class="bar" role="search" onsubmit={submit}>
       <label class="sr-only" for="search-q">Search term</label>
@@ -309,11 +330,29 @@
   </div>
 
   {#if selected}
-    <ResultDetail hit={selected} onClose={() => (selected = null)} />
+    <ResultDetail hit={selected} onClose={() => (selected = null)} forTool={forTool?.id} />
   {/if}
 </div>
 
 <style>
+  .for {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border: 1px solid color-mix(in srgb, var(--std) 35%, var(--rule));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--std) 8%, var(--panel));
+  }
+  .for p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink2);
+  }
+  .for b {
+    color: var(--ink);
+  }
   .search {
     height: 100%;
     min-height: 0;

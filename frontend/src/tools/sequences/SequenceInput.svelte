@@ -17,7 +17,14 @@
   import { onMount, untrack } from "svelte";
   import { takeHandoff, type Handoff } from "../../lib/handoff";
   import { formatBytes, getActiveProjectId, getFileBlob, listFiles, ensureDefaultProject, type ProjectFile } from "../../lib/projects";
-  import { getTool, type DataKind } from "../../lib/tools";
+  import { getTool, toolFromPath, type DataKind } from "../../lib/tools";
+  import { navigate } from "../../lib/router";
+
+  /** Opens Search for this tool, which offers "Use in <tool>" on each result. */
+  function findOnline() {
+    const here = toolFromPath(location.pathname);
+    navigate(here ? `/tools/search?for=${here.id}` : "/tools/search");
+  }
   import { Cancelled, type Runner } from "./runner";
 
   let {
@@ -199,6 +206,7 @@
     <div class="actions">
       <button type="button" class="btn small" onclick={() => fileInput?.click()}>Load file</button>
       <button type="button" class="btn small" aria-expanded={picking} onclick={openPicker}>From project</button>
+      <button type="button" class="btn small" title="Find a sequence in NCBI, UniProt, PDB or Ensembl, then bring it back here" onclick={findOnline}>Find online</button>
       {#if example}
         <button type="button" class="btn small" onclick={() => setText(example.text, "Example", "")}>Example</button>
       {/if}

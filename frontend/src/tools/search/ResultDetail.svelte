@@ -8,7 +8,8 @@
   import type { DetailSection } from "./details";
   import { sourceInfo, type DataKind, type Hit, type PdbChain, type SaveOption } from "./sources";
 
-  let { hit, onClose }: { hit: Hit; onClose: () => void } = $props();
+  /** forTool: the tool that sent the user here to find its input; it is offered first. */
+  let { hit, onClose, forTool = "" }: { hit: Hit; onClose: () => void; forTool?: string } = $props();
 
   const BIG = 20_000_000;
   const PHONE_BIG = 2_000_000;
@@ -34,7 +35,12 @@
     ),
   );
 
-  const readyTargets = $derived(openTargets.filter((t) => t.tool.status === "ready"));
+  const readyTargets = $derived(
+    openTargets
+      .filter((t) => t.tool.status === "ready")
+      .sort((a, b) => Number(b.tool.id === forTool) - Number(a.tool.id === forTool)),
+  );
+  const backTarget = $derived(readyTargets.find((t) => t.tool.id === forTool));
   const soonTargets = $derived(openTargets.filter((t) => t.tool.status !== "ready"));
 
   $effect(() => {
@@ -210,6 +216,13 @@
       <p class="status" class:bad={statusError} role="status">{status}</p>
     {/if}
 
+    {#if backTarget}
+      <button type="button" class="use" disabled={!!busy} onclick={() => openIn(backTarget.tool, backTarget.kind)}>
+        <img src={backTarget.tool.icon} width="22" height="22" alt="" />
+        <span>{busy === `open-${backTarget.tool.id}` ? "Opening…" : `Use in ${backTarget.tool.name}`}</span>
+      </button>
+    {/if}
+
     {#if openTargets.length}
       <h3>Open in</h3>
       {#if readyTargets.length}
@@ -238,6 +251,25 @@
 </aside>
 
 <style>
+  .use {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    margin: 4px 0 6px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--std);
+    color: var(--on-std);
+    font-weight: 650;
+    font-size: 15px;
+  }
+  .use img {
+    border-radius: 6px;
+    background: #fff;
+  }
   .detail {
     min-height: 0;
     display: flex;
