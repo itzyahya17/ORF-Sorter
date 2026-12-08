@@ -49,7 +49,9 @@ function cspPlugin(): Plugin {
     apply: "build",
     transformIndexHtml: {
       order: "post",
-      handler(html) {
+      handler(raw) {
+        // One kind of line ending, so the hash matches the page on every computer (Git may write CRLF on Windows).
+        const html = raw.replace(/\r\n/g, "\n");
         const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
           (m) => `'sha256-${createHash("sha256").update(m[1], "utf8").digest("base64")}'`,
         );
