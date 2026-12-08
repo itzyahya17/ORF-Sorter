@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
 
-const TOOLS = ["gene-predict", "trna", "crispr", "resistance"];
+const TOOLS = ["gene-predict", "trna", "crispr", "resistance", "compare-genomes"];
 // The first 60 kb of the sample M. tuberculosis genome: dnaA to the first tRNAs.
 const genome = readFileSync("sample_data/NZ_CP154657.1_Mycobacterium_tuberculosis_TDR188.fasta", "utf8");
 const SEQ = genome.split("\n").slice(1).join("");
@@ -55,6 +55,24 @@ test.describe("BioLoom genome tools", () => {
     await page.getByRole("button", { name: "aac(2')-Ic", exact: true }).click();
     await expect(page.getByText(/Same as the reference: 100.0% identical/)).toBeVisible();
     await expect(page.getByRole("link", { name: "WP_003899880.1" })).toBeVisible();
+  });
+
+  test("compare genomes finds the shared and the unique genes of two overlapping pieces", async ({ page }) => {
+    await quiet(page);
+    await page.goto("/tools/compare-genomes");
+    const boxes = page.getByPlaceholder(/Paste DNA/);
+    // 0 to 180 kb and 90 to 270 kb share the middle 90 kb (each under the 200,000 letter text box limit).
+    await boxes.nth(0).fill(">first\n" + SEQ.slice(0, 180000) + "\n");
+    await boxes.nth(1).fill(">second\n" + SEQ.slice(90000, 270000) + "\n");
+    await page.getByRole("button", { name: "Compare genomes" }).click();
+    const both = page.locator(".tile", { hasText: "In both" }).locator(".v");
+    await expect(both).toHaveText(/^\d+$/, { timeout: 90_000 });
+    expect(Number(await both.textContent())).toBeGreaterThan(50);
+    const onlyFirst = Number(await page.locator(".tile", { hasText: "Only in first" }).locator(".v").textContent());
+    expect(onlyFirst).toBeGreaterThan(50);
+    await expect(page.getByRole("img", { name: "Genome comparison" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Start codons" })).toBeVisible();
+    await expect(page.locator("table.data").last().locator("tbody tr").first()).toBeVisible();
   });
 
   test("every genome tool fits a phone screen", async ({ page }) => {

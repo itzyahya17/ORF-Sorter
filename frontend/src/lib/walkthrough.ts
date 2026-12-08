@@ -498,6 +498,20 @@ export const genomeWalkthroughs: Record<string, WalkStep[]> = {
     [MAP_TIP, SAVE_TIP],
     LOCAL,
   ),
+  "compare-genomes": seqTour(
+    "Compare genomes",
+    "Finds the genes two to six genomes share, the ones only one has, and how their start codons differ.",
+    [
+      { title: "Genomes in", text: "Add a FASTA or GenBank file per genome. Genes are found with Prodigal, or loaded from an NCBI or Prodigal GFF3 file." },
+      { title: "Same gene", text: "Two genes count as the same when their proteins are each other's best BLAST match. Pick a lower identity for distant species." },
+    ],
+    [
+      { title: "Read the picture", text: "Bands join stretches of genes in the same order. Amber bands are turned round. Red marks genes no other genome has." },
+      { title: "Start codons", text: "The table compares start codon use, and the matrix shows shared genes that start with different codons or at a different place." },
+      SAVE_TIP,
+    ],
+    LOCAL,
+  ),
   resistance: seqTour(
     "Resistance",
     "Finds known antibiotic resistance genes with NCBI's AMRFinderPlus.",

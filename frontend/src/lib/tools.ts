@@ -246,9 +246,10 @@ export const tools: ToolDef[] = [
     name: "Compare genomes",
     section: "Genomes",
     icon: "/brand/icons/compare-genomes.svg",
-    status: "soon",
+    status: "ready",
     route: "/tools/compare-genomes",
-    blurb: "Compare two or more genomes.",
+    accepts: ["dna"],
+    blurb: "Shared and unique genes and start codons of two to six genomes.",
   },
   {
     id: "rna-structure",

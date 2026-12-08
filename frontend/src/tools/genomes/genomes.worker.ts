@@ -2,6 +2,7 @@
 import { guessKind, parseSequences, type SeqKind } from "../sequences/dna.ts";
 import { AMR_DB_FILES, MAX_SEQ, MIN_SINGLE, parseAmrReport, parseAragorn, parsePilercr, parseProdigalGff, type Feature, type ProdigalGene, type ProdigalModel } from "./features.ts";
 import { runProgram } from "./wasm.ts";
+import { BLAST_ARGS, blocks, compareGenomes, genesFromGff, genesFromProdigal, startCounts, startMatrix, type Block, type CGenome, type Family, type FamilySummary, type PairSet, type StartMatrix } from "./compare.ts";
 
 type Msg = { id: number; op: string; payload: any };
 type Progress = (f: number, note?: string) => void;
@@ -176,9 +177,71 @@ async function predict(p: PredictInput, progress: Progress): Promise<PredictResu
   return out;
 }
 
+export type CompareInput = {
+  genomes: { name: string; text: string; gff?: string }[];
+  table: number;
+  minIdentity: number;
+  minCoverage: number;
+};
+
+export type CompareResult = {
+  genomes: CGenome[];
+  sets: PairSet[];
+  families: Family[];
+  summary: FamilySummary;
+  starts: Record<string, number>[];
+  /** For each genome pair, in the order of `sets`. */
+  matrices: StartMatrix[];
+  /** Blocks between each genome and the next one, for the comparison picture. */
+  blocks: Block[][];
+};
+
+async function compare(p: CompareInput, progress: Progress): Promise<CompareResult> {
+  if (p.genomes.length < 2) throw new Error("Add at least two genomes.");
+  const genomes: CGenome[] = [];
+  const geneShare = 0.45;
+  for (const [g, inp] of p.genomes.entries()) {
+    const step = (f: number, note?: string) => progress((geneShare * (g + f)) / p.genomes.length, note);
+    if (inp.gff) {
+      step(0, `Reading the genes of ${inp.name}`);
+      const { records } = parseSequences(inp.text);
+      if (!records.length) throw new Error(`${inp.name}: no DNA sequence found.`);
+      const genes = genesFromGff(inp.gff, records, g, p.table);
+      if (!genes.length) throw new Error(`${inp.name}: no protein-coding genes in the gene file match this genome's sequence names.`);
+      genomes.push({ name: inp.name, source: "file", names: records.map((r) => r.id), lengths: Object.fromEntries(records.map((r) => [r.id, r.seq.length])), total: records.reduce((a, r) => a + r.seq.length, 0), genes });
+    } else {
+      const r = await predict({ text: inp.text, table: p.table, meta: false, closed: false, genes: true, trna: false, crispr: false, amr: false }, (f) => step(f, `Finding the genes of ${inp.name}`));
+      genomes.push({ name: inp.name, source: "prodigal", names: r.names, lengths: r.lengths, total: r.total, genes: genesFromProdigal(r.genes, r.proteins, g) });
+    }
+  }
+  const blast = async (query: string, subject: string) => {
+    const r = await runProgram("blastp", ["-query", "/q.faa", "-subject", "/s.faa", ...BLAST_ARGS, "-out", "/o.tsv"], { "/q.faa": query, "/s.faa": subject }, ["/o.tsv"]);
+    if (r.code !== 0 || r.files["/o.tsv"] === undefined) throw new Error(`BLAST stopped: ${r.log.slice(-2).join(" ") || "no output"}`);
+    return r.files["/o.tsv"];
+  };
+  const names = (a: number, b: number) => `${genomes[a].name} and ${genomes[b].name}`;
+  const jobs: [number, number][] = [];
+  for (let a = 0; a < genomes.length; a++) for (let b = a + 1; b < genomes.length; b++) jobs.push([a, b]);
+  const r = await compareGenomes(genomes, blast, { minIdentity: p.minIdentity, minCoverage: p.minCoverage }, (done, total) => {
+    if (done < total) progress(geneShare + ((1 - geneShare) * done) / total, `Matching the genes of ${names(...jobs[done])}`);
+  });
+  progress(0.99, "Grouping the genes");
+  const next = genomes.slice(1).map((_, k) => r.sets.find((s) => s.ga === k && s.gb === k + 1)!);
+  return {
+    genomes,
+    sets: r.sets,
+    families: r.families,
+    summary: r.summary,
+    starts: genomes.map((gn) => startCounts(gn.genes)),
+    matrices: r.sets.map((set) => startMatrix(set, genomes)),
+    blocks: next.map((set) => blocks(set, genomes)),
+  };
+}
+
 const ops: Record<string, (payload: any, progress: Progress) => unknown> = {
   summary: (p) => summary(p.text),
   predict,
+  compare,
   /** The plain sequence of one record, for the ORF Sorter hand-off. */
   fasta: (p: { text: string }) => plainFasta(p.text).fasta,
 };
