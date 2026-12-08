@@ -49,7 +49,7 @@ VIAddVersionKey "LegalCopyright" "© ${PUB}"
 !define MUI_FINISHPAGE_SHOWREADME
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "Add a shortcut to the desktop"
 !define MUI_FINISHPAGE_SHOWREADME_FUNCTION DeskLink
-!define MUI_FINISHPAGE_LINK "Open the ORF Sorter website"
+!define MUI_FINISHPAGE_LINK "Open the BioLoom website"
 !define MUI_FINISHPAGE_LINK_LOCATION "https://bioloom.pages.dev"
 
 !insertmacro MUI_PAGE_WELCOME

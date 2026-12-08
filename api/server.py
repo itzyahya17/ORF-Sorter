@@ -9,7 +9,7 @@ import threading
 import time
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 from core.analysis import analyse, add_upstream, has_sd, payload, fasta_text
 from core.export import organism_name, save_results, result_files, run_folder_name
@@ -314,6 +314,12 @@ def run_app(port=0, open_browser=True):
                     html = f.read()
                 # Soften nested chrome: keep tool usable inside BioLoom iframe.
                 return self.reply(200, html, "text/html; charset=utf-8")
+            if use_bioloom and u.path.startswith("/sample_data/"):
+                # The Example genome buttons fetch the sample genome (same path as on the website).
+                p = safe_join(os.path.join(project, "sample_data"), unquote(u.path[len("/sample_data/"):]))
+                if p and os.path.isfile(p):
+                    return self.reply(200, read_bytes(p), "text/plain; charset=utf-8")
+                return self.reply(404, {"error": "File not found"})
             if use_bioloom:
                 spa = resolve_spa(ui_root, u.path)
                 if spa:

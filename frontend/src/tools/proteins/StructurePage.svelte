@@ -137,8 +137,13 @@
   async function openPicker() {
     picking = !picking;
     if (!picking) return;
-    const id = getActiveProjectId() || (await ensureDefaultProject()).id;
-    files = (await listFiles(id)).filter((f) => STRUCT_FILE.test(f.name));
+    try {
+      const id = getActiveProjectId() || (await ensureDefaultProject()).id;
+      files = (await listFiles(id)).filter((f) => STRUCT_FILE.test(f.name));
+    } catch (e) {
+      picking = false;
+      error = e instanceof Error ? e.message : String(e);
+    }
   }
 
   async function pickFile(f: ProjectFile) {

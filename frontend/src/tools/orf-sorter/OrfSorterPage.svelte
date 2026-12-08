@@ -25,6 +25,8 @@
   let gateReady = $state(false);
   let allowHeavy = $state(false);
   let frame: HTMLIFrameElement | undefined = $state();
+  /** Set when the project files cannot be listed, for example before a projects folder is chosen. */
+  let filesNote = $state("");
 
   /** Files sent by another tool (Gene prediction): analyse them as soon as ORF Sorter is up. */
   async function sendPending() {
@@ -49,12 +51,18 @@
   }
 
   async function refresh() {
-    projectId = getActiveProjectId();
-    if (!projectId) {
-      const p = await ensureDefaultProject();
-      projectId = p.id;
+    try {
+      projectId = getActiveProjectId();
+      if (!projectId) {
+        const p = await ensureDefaultProject();
+        projectId = p.id;
+      }
+      files = projectId ? await listFiles(projectId) : [];
+      filesNote = "";
+    } catch (e) {
+      files = [];
+      filesNote = e instanceof Error ? e.message : String(e);
     }
-    files = projectId ? await listFiles(projectId) : [];
   }
 
   onMount(() => {
@@ -170,7 +178,9 @@
       <aside class="files" aria-label="Project files">
         <h2>Project files</h2>
         <p class="hint">Export from ORF Sorter, then Save to project to keep copies here.</p>
-        {#if files.length === 0}
+        {#if filesNote}
+          <p class="empty">{filesNote} <a href="/settings" onclick={(e) => { e.preventDefault(); navigate("/settings"); }}>Open Settings</a></p>
+        {:else if files.length === 0}
           <p class="empty">No files in the current project yet.</p>
         {:else}
           <ul>
