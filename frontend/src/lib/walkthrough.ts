@@ -375,6 +375,19 @@ export const alignmentWalkthroughs: Record<string, WalkStep[]> = {
     ],
     "Your sequence is sent to NCBI or EBI to be searched.",
   ),
+  "dot-plot": seqTour(
+    "Dot plot",
+    "Draws two sequences against each other, so matches, gaps, inversions and repeats show up as lines.",
+    [
+      { title: "One or two sequences", text: "Add two sequences, or only one to see its repeats. DNA and protein both work, up to whole bacterial genomes." },
+      { title: "Window and threshold", text: "A window is drawn when enough of its letters match. Raise them to hide noise." },
+    ],
+    [
+      { title: "Read the plot", text: "Teal lines are matches on the same strand, amber ones on the other strand. Tap the plot to read the positions." },
+      SAVE_TIP,
+    ],
+    LOCAL,
+  ),
   tree: seqTour(
     "Tree",
     "Draws how aligned sequences are related, with neighbour joining or UPGMA.",
@@ -529,6 +542,41 @@ export const genomeWalkthroughs: Record<string, WalkStep[]> = {
   ),
 };
 
+/** Learn tools start from ready-made examples, so their tips do not begin with adding a sequence. */
+function learnTour(title: string, body: string, bullets: { title: string; text: string }[], steps: { title: string; text: string }[]): WalkStep[] {
+  return [
+    { id: "welcome", kind: "info", title, body, bullets },
+    { id: "tips", kind: "tips", title: `How to use ${title}`, body: "A normal session:", steps, note: LOCAL },
+  ];
+}
+
+export const learnWalkthroughs: Record<string, WalkStep[]> = {
+  "scoring-matrix": learnTour(
+    "Scoring matrices",
+    "Shows the BLOSUM and PAM tables that alignment and BLAST use to score amino acid pairs.",
+    [{ title: "Colours", text: "Teal cells are swaps seen often in related proteins, red ones are rare swaps." }],
+    [
+      { title: "Pick a matrix", text: "Start with BLOSUM62, then compare BLOSUM45 and BLOSUM80." },
+      { title: "Tap a cell", text: "The sentence above the table explains that score." },
+    ],
+  ),
+  "align-algorithms": learnTour(
+    "Alignment step by step",
+    "Fills the Needleman-Wunsch or Smith-Waterman table one cell at a time, with the working shown.",
+    [{ title: "Short sequences", text: "Up to 20 letters each, so the whole table fits." }],
+    [
+      { title: "Next cell or Play", text: "Each step shows the three moves and which one wins." },
+      { title: "Read the alignment", text: "When the table is full, the path back through the arrows is the alignment." },
+    ],
+  ),
+  guides: learnTour(
+    "Reading results",
+    "Short guides to dot plots, alignments, BLAST results and gene predictions.",
+    [{ title: "Pick a guide", text: "Each guide ends with a button to try it in the matching tool." }],
+    [{ title: "Pick a guide", text: "Use the list on the left, or at the top on a phone." }],
+  ),
+};
+
 const toolWalkthroughs: Record<string, WalkStep[]> = {
   "orf-sorter": orfSorterWalkthrough,
   search: searchWalkthrough,
@@ -536,6 +584,7 @@ const toolWalkthroughs: Record<string, WalkStep[]> = {
   ...alignmentWalkthroughs,
   ...proteinWalkthroughs,
   ...genomeWalkthroughs,
+  ...learnWalkthroughs,
 };
 
 export type TourChoice = {

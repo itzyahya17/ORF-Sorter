@@ -13,6 +13,7 @@ import {
   type PairwiseOptions,
 } from "./align.ts";
 import { buildTree, looksLikeNewick, type TreeOptions } from "./tree.ts";
+import { dotPlot, type DotOptions } from "./dotplot.ts";
 
 /** Every heavy job of the Alignment tools runs here, so the page never freezes. */
 
@@ -55,6 +56,20 @@ const ops: Record<string, (payload: any, progress: (f: number) => void) => unkno
     if (!a || !b) throw new Error("Add both sequences.");
     const r = alignPair(a.seq.replace(/[-*]/g, ""), b.seq.replace(/[-*]/g, ""), p.options, progress);
     return { ...r, aId: a.id, bId: b.id, aLength: a.seq.length, bLength: b.seq.length };
+  },
+
+  /** Dot plot of a against b, or of a against itself when b is empty. */
+  dotplot: (p: { a: string; b: string; aRecord: number; bRecord: number; options: DotOptions }, progress) => {
+    const ra = parseSequences(p.a).records;
+    const a = ra[Math.min(p.aRecord || 0, ra.length - 1)];
+    if (!a) throw new Error("Add a sequence.");
+    const rb = p.b.trim() ? parseSequences(p.b).records : [a];
+    const b = rb[Math.min(p.bRecord || 0, rb.length - 1)];
+    if (!b) throw new Error("No sequence found in the second box.");
+    const clean = (s: string) => s.replace(/[-*\s]/g, "");
+    const kind = guessKind(clean(a.seq).slice(0, 5000) + clean(b.seq).slice(0, 5000)) === "protein" ? "protein" : "dna";
+    const r = dotPlot(clean(a.seq), clean(b.seq), kind, p.options, progress);
+    return { ...r, kind, aId: a.id, bId: b.id, aLength: clean(a.seq).length, bLength: clean(b.seq).length, self: !p.b.trim() };
   },
 
   /** Sequences without gaps, as FASTA, for EBI. */

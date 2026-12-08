@@ -2,9 +2,9 @@
   "id": "alignment",
   "name": "Alignment",
   "section": "Alignment",
-  "tools": ["pairwise-align", "multiple-align", "blast", "tree"],
+  "tools": ["pairwise-align", "multiple-align", "blast", "tree", "dot-plot"],
   "status": "ready",
   "ui": "frontend/src/tools/alignment/",
-  "runs": "Pairwise, the quick multiple aligner and trees run in the browser in a web worker. Clustal Omega, MUSCLE and EBI BLAST run at EBI. NCBI BLAST runs at NCBI through the desktop app.",
+  "runs": "Pairwise, the quick multiple aligner, trees and dot plots run in the browser in a web worker. Clustal Omega, MUSCLE and EBI BLAST run at EBI. NCBI BLAST runs at NCBI through the desktop app.",
   "checks": "tools/alignment/crosscheck.py compares results with Biopython."
 }

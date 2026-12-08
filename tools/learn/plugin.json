@@ -1,0 +1,10 @@
+{
+  "id": "learn",
+  "name": "Learn",
+  "section": "Learn",
+  "tools": ["scoring-matrix", "align-algorithms", "guides"],
+  "status": "ready",
+  "ui": "frontend/src/tools/learn/",
+  "runs": "All in the browser. The step-by-step tables (dp.ts) use the same scoring as Pairwise align.",
+  "checks": "frontend/tests/learn.test.ts compares the step-by-step scores with Pairwise align."
+}

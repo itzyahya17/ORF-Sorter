@@ -161,6 +161,10 @@ GLYPHS: dict[str, tuple[str, str]] = {
 <circle cx="35" cy="13" r="3" fill="{A}"/>
 <circle cx="31" cy="30" r="2.5" fill="{SOFT}"/>
 <circle cx="19" cy="15" r="2.5" fill="{SOFT}"/>"""),
+    "guides": ("Reading results", f"""
+<path d="M24 14 C19 10 13 10 8 11 V36 C13 35 19 35 24 39 Z" fill="{T}"/>
+<path d="M24 14 C29 10 35 10 40 11 V36 C35 35 29 35 24 39 Z" fill="{D}"/>
+<path d="M29 10.5 V20 L32 17.5 L35 20 V10.2" fill="{A}"/>"""),
     "pubmed": ("PubMed", f"""
 <rect x="11" y="8" width="26" height="32" rx="4" fill="{T}"/>
 <rect x="16" y="16" width="16" height="3.5" rx="1.75" fill="{TILE}"/>
