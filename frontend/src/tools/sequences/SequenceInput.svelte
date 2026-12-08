@@ -352,6 +352,8 @@
     gap: 2px;
     font-size: 13px;
     min-height: 18px;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .muted {
     color: var(--ink3);
